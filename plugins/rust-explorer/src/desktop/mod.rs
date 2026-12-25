@@ -277,8 +277,8 @@ pub(super) fn claim_desktop_instance() -> Option<DesktopGuard> {
     {
         return None;
     }
-    claim_named_desktop_mutex(r"Local\WinRust-RustExplorer-Desktop").filter(|_| unsafe {
-        FindWindowW(w("Progman").as_ptr(), w("rs-desktop").as_ptr()).is_null()
+    claim_named_desktop_mutex(r"Local\WinRust-RustExplorer-Desktop").filter(|_| {
+        winrust_common::desktop::find_winrust_desktop().is_null()
     })
 }
 

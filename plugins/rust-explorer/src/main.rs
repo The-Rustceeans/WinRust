@@ -163,16 +163,16 @@ fn main() {
         RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(proc), hInstance: inst, lpszClassName: cls.as_ptr(), hCursor: LoadCursorW(0 as _, IDC_ARROW), hIcon: LoadIconW(inst, 1 as _), hbrBackground: bg, ..std::mem::zeroed() });
         let browser = if desktop {
             DESKTOP.store(true, Relaxed);
-            // the whole screen: it paints the wallpaper too; the icon list sits above the bar (desk_top / desk_bottom)
-            // class "Progman" like explorer's desktop, so Wallpaper Engine & co. find it; title "rs-desktop" tells it apart
-            // from explorer's ("Program Manager") for rs-shell
+            // class "Progman" / title "Program Manager" like Explorer's desktop so Wallpaper Engine & co. find it; WinRustDesktop marks ours
             let pm = w("Progman");
             RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(proc), hInstance: inst, lpszClassName: pm.as_ptr(), hCursor: LoadCursorW(0 as _, IDC_ARROW), hIcon: LoadIconW(inst, 1 as _), hbrBackground: bg, ..std::mem::zeroed() });
             RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(desk::workerw_proc), hInstance: inst, lpszClassName: w("WorkerW").as_ptr(), ..std::mem::zeroed() });
             RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(desk::defview_proc), hInstance: inst, lpszClassName: w("SHELLDLL_DefView").as_ptr(), ..std::mem::zeroed() });
             let (vx, vy, vw, vh) = virt(); // every monitor: the wallpaper reaches the secondary ones too (#67)
-            let d = CreateWindowExW(WS_EX_TOOLWINDOW, pm.as_ptr(), w("rs-desktop").as_ptr(), WS_POPUP, vx, vy, vw, vh, 0 as _, 0 as _, inst, ptr::null());
+            let d = CreateWindowExW(desk::desktop_ex_style(), pm.as_ptr(), w("Program Manager").as_ptr(), WS_POPUP | WS_CLIPCHILDREN | WS_CLIPSIBLINGS, vx, vy, vw, vh, 0 as _, 0 as _, inst, ptr::null());
+            SetPropW(d, w(winrust_common::desktop::DESKTOP_PROP).as_ptr(), 1 as _);
             SetWindowPos(d, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+            desk::init_hosts(d);
             ptr::null_mut()
         } else {
             // where it was last closed, maximized again if it was (#71); a first start gets the default size
@@ -249,7 +249,7 @@ fn main() {
                 let is_redo = winrust_common::shortcuts::get(winrust_common::shortcuts::Action::ExplorerRedo).matches(mods, msg.wParam as u32);
                 if is_undo || is_redo {
                     let root = GetAncestor(msg.hwnd, GA_ROOT);
-                    let target = if !browser.is_null() { browser } else if desk() { FindWindowW(w("Progman").as_ptr(), w("rs-desktop").as_ptr()) } else { ptr::null_mut() };
+                    let target = if !browser.is_null() { browser } else if desk() { winrust_common::desktop::find_winrust_desktop() } else { ptr::null_mut() };
                     if !target.is_null() && root == target && IsWindowEnabled(target) != 0 && !focus_is_text_input(target) {
                         if msg.lParam & (1 << 30) == 0 {
                             if is_undo { undo_last(target); } else { redo_last(target); }

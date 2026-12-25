@@ -128,10 +128,10 @@ pub(crate) fn run_shell() {
     thread::spawn(set_wallpaper); // the first conversion takes a second or two; do not hold up autostart
     // the desktop first: with no explorer the screen stays black until it is up
     let desktop = find_explorer_exe().unwrap_or_else(|| dir().join("rust-explorer.exe"));
-    // the rust-explorer desktop: class "Progman" (so Wallpaper Engine finds it), title "rs-desktop" (explorer's is "Program Manager")
-    let desktop_up = || unsafe { !FindWindowW(wide("Progman").as_ptr(), wide("rs-desktop").as_ptr()).is_null() };
+    let desktop_up = crate::overlay_boot::desktop_up;
     log(&format!("desktop exe {} exists={} up={}", desktop.display(), desktop.exists(), desktop_up()));
     if desktop.exists() && !desktop_up() { let ok = winrust_common::launch::executable_args(&desktop, &["--desktop"]); log(&format!("desktop spawn (user token) -> {ok}")); }
+    if desktop.exists() || desktop_up() { crate::overlay_boot::wait_for_desktop_ready(Duration::from_secs(3)); }
     let list = autostart();
     log(&format!("autostart: {} entries", list.len()));
     for c in list { launch(&c); }

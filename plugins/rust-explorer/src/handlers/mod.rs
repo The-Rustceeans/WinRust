@@ -64,7 +64,8 @@ pub(super) unsafe fn on_create(h: HWND) -> LRESULT {
         let view = if desk() { desk::LIST_VIEW } else { LVS_REPORT };
         let mut glist: HWND = ptr::null_mut();
         let mut ghiml: isize = 0;
-        let list = CreateWindowExW(0, w("SysListView32").as_ptr(), ptr::null(), WS_CHILD | WS_VISIBLE | view | if desk() { 0 } else { LVS_OWNERDATA } | LVS_EDITLABELS | LVS_SHOWSELALWAYS | LVS_SHAREIMAGELISTS, 0, 0, 0, 0, h, 0 as _, inst, ptr::null());
+        let list_title = if desk() { Some(w("FolderView")) } else { None };
+        let list = CreateWindowExW(0, w("SysListView32").as_ptr(), list_title.as_ref().map_or(ptr::null(), |s| s.as_ptr()), WS_CHILD | WS_VISIBLE | view | if desk() { 0 } else { LVS_OWNERDATA } | LVS_EDITLABELS | LVS_SHOWSELALWAYS | LVS_SHAREIMAGELISTS, 0, 0, 0, 0, h, 0 as _, inst, ptr::null());
         put(list, LVM_SETEXTENDEDLISTVIEWSTYLE, 0, (LVS_EX_FULLROWSELECT | LVS_EX_DOUBLEBUFFER) as isize);
         let mut fi: SHFILEINFOW = std::mem::zeroed();
         let il = SHGetFileInfoW(w("C:\\").as_ptr(), 0, &mut fi, size_of::<SHFILEINFOW>() as u32, SHGFI_SYSICONINDEX | SHGFI_SMALLICON);
@@ -80,8 +81,11 @@ pub(super) unsafe fn on_create(h: HWND) -> LRESULT {
             put(list, LVM_SETTEXTCOLOR, 0, 0x00FF_FFFF);
             desk_alpha::attach(list);
             reload_wall();
-            // like explorer's desktop: wallpaper apps look for a SHELLDLL_DefView under Progman
-            CreateWindowExW(WS_EX_LAYERED, w("SHELLDLL_DefView").as_ptr(), ptr::null(), WS_CHILD, 0, 0, 0, 0, h, 0 as _, inst, ptr::null());
+            if winrust_common::desktop::desktop_topology() == winrust_common::desktop::DesktopTopology::Raised {
+                // Win11 24H2+: raised desktop keeps SHELLDLL_DefView under Progman, directly below the icon list.
+                let dv = CreateWindowExW(WS_EX_LAYERED, w("SHELLDLL_DefView").as_ptr(), ptr::null(), WS_CHILD, 0, 0, 0, 0, h, 0 as _, inst, ptr::null());
+                if !dv.is_null() { SetWindowPos(dv, list, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE); }
+            }
             watch_desktop(h as isize);
             fences::start_hang_watchdog(h as isize); // dumps the process if the UI thread ever hangs
             fences::load_and_show(h); // the saved fences appear with the desktop
@@ -283,15 +287,20 @@ fn utf16_prefix_len(s: &str, limit: usize) -> usize {
     n
 }
 
-#[test]
-fn a_rename_lands_on_its_own_row_when_the_rows_moved_meanwhile() {
-    let dir = Path::new(r"C:\folder");
-    let row = |name: &str| Row { display_date: None, name: name.into(), dir: false, size: 0, time: 0, icon: -1, thumb: -2, hdr: false, grp: 0 };
-    ST.with_borrow_mut(|st| { st.dir = dir.into(); st.rows = ["b.txt", "c.txt"].map(row).into(); }); // a.txt above them was deleted while the question was open
-    let names = || ST.with_borrow(|st| st.rows.iter().map(|r| r.name.clone()).collect::<Vec<_>>());
-    unsafe { renamed(ptr::null_mut(), "b.txt", &dir.join("b.txt"), "c (2).txt", dir, false) };
-    assert_eq!(names(), ["c (2).txt", "c.txt"]);
-    let left = Path::new(r"C:\left"); // the window went on to another folder that has a c.txt too
-    unsafe { renamed(ptr::null_mut(), "c.txt", &left.join("c.txt"), "d.txt", left, false) };
-    assert_eq!(names(), ["c (2).txt", "c.txt"]);
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_rename_lands_on_its_own_row_when_the_rows_moved_meanwhile() {
+        let dir = Path::new(r"C:\folder");
+        let row = |name: &str| Row { display_date: None, name: name.into(), dir: false, size: 0, time: 0, icon: -1, thumb: -2, hdr: false, grp: 0 };
+        ST.with_borrow_mut(|st| { st.dir = dir.into(); st.rows = ["b.txt", "c.txt"].map(row).into(); }); // a.txt above them was deleted while the question was open
+        let names = || ST.with_borrow(|st| st.rows.iter().map(|r| r.name.clone()).collect::<Vec<_>>());
+        unsafe { renamed(ptr::null_mut(), "b.txt", &dir.join("b.txt"), "c (2).txt", dir, false) };
+        assert_eq!(names(), ["c (2).txt", "c.txt"]);
+        let left = Path::new(r"C:\left"); // the window went on to another folder that has a c.txt too
+        unsafe { renamed(ptr::null_mut(), "c.txt", &left.join("c.txt"), "d.txt", left, false) };
+        assert_eq!(names(), ["c (2).txt", "c.txt"]);
+    }
 }

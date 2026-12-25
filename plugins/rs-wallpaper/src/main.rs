@@ -7,7 +7,7 @@ use std::{ptr::null, ptr::null_mut, time::SystemTime};
 use windows::Win32::{Media::MediaFoundation::*, System::Com::*};
 use windows_core::{BSTR, Interface, implement};
 use windows_sys::Win32::{
-    Foundation::{ERROR_ALREADY_EXISTS, GetLastError, HWND, LPARAM, POINT},
+    Foundation::{ERROR_ALREADY_EXISTS, GetLastError, HWND, POINT},
     Graphics::Gdi::*,
     System::{LibraryLoader::GetModuleHandleW, Threading::{CreateMutexW, GetCurrentThreadId}},
     UI::{HiDpi::*, WindowsAndMessaging::*},
@@ -39,34 +39,16 @@ impl IMFMediaEngineNotify_Impl for Notify_Impl {
 
 /// The window behind the desktop icons, asking the desktop to make it first.
 fn host() -> Option<HWND> {
-    unsafe {
-        let (progman, worker) = (wide("Progman"), wide("WorkerW"));
-        let p = FindWindowW(progman.as_ptr(), null());
-        if p.is_null() {
-            return None;
-        }
-        SendMessageTimeoutW(p, 0x052C, 0xD, 1, SMTO_ABORTIFHUNG, 1000, null_mut());
-        // rust-explorer's desktop and Windows 11 24H2: a child of Progman
-        // shortcut: only tried on rust-explorer's desktop; Explorer's layered Progman may need a layered window here
-        let child = FindWindowExW(p, null_mut(), worker.as_ptr(), null());
-        if !child.is_null() {
-            return Some(child);
-        }
-        // older Explorer: the top-level WorkerW after the one that holds the icons
-        unsafe extern "system" fn find(w: HWND, out: LPARAM) -> i32 {
-            unsafe {
-                let view = wide("SHELLDLL_DefView");
-                if FindWindowExW(w, null_mut(), view.as_ptr(), null()).is_null() {
-                    return 1;
-                }
-                *(out as *mut HWND) = FindWindowExW(null_mut(), w, wide("WorkerW").as_ptr(), null());
-                0
-            }
-        }
-        let mut found: HWND = null_mut();
-        EnumWindows(Some(find), &mut found as *mut _ as LPARAM);
-        Some(found).filter(|h| !h.is_null())
+    let mut p = winrust_common::desktop::find_winrust_desktop();
+    if p.is_null() {
+        p = unsafe { FindWindowW(wide("Progman").as_ptr(), null()) };
     }
+    if p.is_null() {
+        return None;
+    }
+    unsafe { SendMessageTimeoutW(p, 0x052C, 0xD, 1, SMTO_ABORTIFHUNG, 1000, null_mut()) };
+    let h = winrust_common::desktop::find_wallpaper_host(p);
+    (!h.is_null()).then_some(h)
 }
 
 struct Surface {

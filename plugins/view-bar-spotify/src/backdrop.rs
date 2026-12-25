@@ -29,7 +29,33 @@ fn refresh(desktop: HWND) { unsafe { SendMessageTimeoutW(desktop, 0x052C, WPARAM
 fn screen() -> (i32, i32) { unsafe { (GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN)) } }
 
 /// A area de trabalho do WinRust; sem ela nao ha onde abrir.
-pub fn desktop() -> Option<HWND> { unsafe { FindWindowW(w!("Progman"), w!("rs-desktop")).ok() } }
+pub fn desktop() -> Option<HWND> {
+    unsafe {
+        let mut cur = None;
+        while let Ok(h) = FindWindowExW(None, cur, w!("Progman"), PCWSTR::null()) {
+            let p = GetPropW(h, w!("WinRustDesktop"));
+            if !p.is_invalid() && !p.0.is_null() { return Some(h); }
+            cur = Some(h);
+        }
+        FindWindowW(w!("Progman"), w!("rs-desktop")).ok()
+    }
+}
+
+fn wallpaper_host(desktop: HWND) -> Option<HWND> {
+    if let Some(h) = child(desktop, w!("WorkerW"), PCWSTR::null()) { return Some(h); }
+    unsafe extern "system" fn find(top: HWND, lp: LPARAM) -> BOOL {
+        if child(top, w!("SHELLDLL_DefView"), PCWSTR::null()).is_some() {
+            if let Ok(w) = unsafe { FindWindowExW(None, Some(top), w!("WorkerW"), PCWSTR::null()) } {
+                unsafe { *(lp.0 as *mut Option<HWND>) = Some(w); }
+                return false.into();
+            }
+        }
+        true.into()
+    }
+    let mut host = None;
+    unsafe { let _ = EnumWindows(Some(find), LPARAM(&raw mut host as isize)); }
+    host
+}
 
 pub fn run(pid: u32) -> Result<()> {
     unsafe {
@@ -37,7 +63,7 @@ pub fn run(pid: u32) -> Result<()> {
         let inst: HINSTANCE = GetModuleHandleW(None)?.into();
         RegisterClassW(&WNDCLASSW { style: CS_DBLCLKS, lpfnWndProc: Some(proc), hInstance: inst, lpszClassName: CLASS, hbrBackground: HBRUSH(GetStockObject(BLACK_BRUSH).0), ..Default::default() });
         refresh(desktop);
-        let Some(host) = child(desktop, w!("WorkerW"), PCWSTR::null()) else { return Ok(()) };
+        let Some(host) = wallpaper_host(desktop) else { return Ok(()) };
         let (wide, high) = screen();
         let mut origin = POINT::default(); // canto do monitor principal dentro da area de trabalho
         let _ = ScreenToClient(host, &mut origin);
@@ -254,7 +280,7 @@ impl Back {
             (0..54).any(|i| {
                 let (x, y) = (i % 9, i / 9);
                 let h = WindowFromPoint(POINT { x: (2 * x + 1) * self.wide / 18, y: (2 * y + 1) * (self.high - 40) / 12 });
-                !h.is_invalid() && GetAncestor(h, GA_ROOT) == self.desktop
+                !h.is_invalid() && { let r = GetAncestor(h, GA_ROOT); r == self.desktop || r == self.host }
             })
         }
     }

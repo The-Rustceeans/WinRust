@@ -7,7 +7,7 @@ use std::{
     thread::{sleep, spawn},
     time::Duration,
 };
-use winapi::um::{processthreadsapi::ProcessIdToSessionId, winuser::{FindWindowW, GetShellWindow, GetWindowThreadProcessId}};
+use winapi::um::{processthreadsapi::ProcessIdToSessionId, winuser::{GetShellWindow, GetWindowThreadProcessId}};
 use winrust_common::{proc, settings};
 
 static BUSY: AtomicBool = AtomicBool::new(false);
@@ -30,8 +30,7 @@ fn shell_pid() -> Option<u32> {
 }
 
 fn rust_desktop_up() -> bool {
-    let w = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
-    unsafe { !FindWindowW(w("Progman").as_ptr(), w("rs-desktop").as_ptr()).is_null() }
+    !winrust_common::desktop::find_winrust_desktop().is_null()
 }
 
 fn is_explorer(exe: Option<&str>) -> bool {
