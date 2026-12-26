@@ -184,7 +184,7 @@ pub fn perf_kinds(d: &Data) -> Vec<PerfKind> {
     let mut v = vec![PerfKind::Cpu, PerfKind::Mem];
     v.extend(disk_perf_kinds(&d.disks, &d.pools));
     v.extend((0..d.nics.len()).map(PerfKind::Nic));
-    v.extend((0..d.gpus.len()).map(PerfKind::Gpu));
+    v.extend(crate::gpu::filter::visible_gpu_indices(&d.gpus, &d.cfg).into_iter().map(PerfKind::Gpu));
     v
 }
 

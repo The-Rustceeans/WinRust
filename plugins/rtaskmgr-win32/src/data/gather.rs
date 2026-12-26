@@ -95,7 +95,7 @@ impl Data {
     pub fn sources(&mut self) -> Arc<Mutex<Sources>> {
         self.take_warm();
         let temps = self.want_gpu_temp || self.cfg.gpu_temp_always;
-        let of = self.gpus.iter().filter(|_| temps).map(|g| (g.adapter.luid, g.adapter.vendor)).collect();
+        let of = self.gpus.iter().filter(|g| temps && !crate::gpu::filter::is_hidden(g, &self.cfg)).map(|g| (g.adapter.luid, g.adapter.vendor)).collect();
         self.src().slow.temps_of = of;
         self.src.clone()
     }

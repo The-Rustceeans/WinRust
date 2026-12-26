@@ -137,16 +137,25 @@ impl App {
             self.hit_test(&ui, x, y)
         };
         if self.ui.borrow().page == Page::Performance {
-            let inside = self.ui.borrow().lay.as_ref().is_some_and(|l| l.body.contains(x, y));
+            let (inside, on_sidebar_empty) = self.ui.borrow().lay.as_ref().map_or((false, false), |l| {
+                (l.body.contains(x, y), l.perf_list.contains(x, y) && !matches!(hit, Hit::PerfItem(_)))
+            });
             if inside {
                 if let Hit::PerfItem(i) = hit {
                     let kinds = perf_kinds(&self.data.borrow());
-                    if let Some(k) = kinds.get(i) {
-                        self.ui.borrow_mut().perf_sel = *k;
+                    if let Some(&k) = kinds.get(i) {
+                        let mut ui = self.ui.borrow_mut();
+                        if ui.perf_sel != k {
+                            ui.perf_sel = k;
+                            ui.scroll = 0.0;
+                            ui.drag = None;
+                        }
+                        drop(ui);
+                        self.data.borrow_mut().want_gpu_temp = matches!(k, PerfKind::Gpu(_));
                     }
                     self.invalidate();
                 }
-                let items = self.perf_menu();
+                let items = self.perf_menu(!on_sidebar_empty);
                 self.popup(hwnd, &items, x, y);
             }
             return;

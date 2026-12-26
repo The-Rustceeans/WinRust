@@ -31,6 +31,7 @@ pub fn perf_items_for<'a>(d: &'a Data, only: Option<PerfKind>) -> Vec<PerfItem<'
     let kinds = perf_kinds(d);
     let only = only.map(|k| if kinds.contains(&k) { k } else { PerfKind::Cpu }); // a kind that is gone shows the CPU, as the painter does
     let mut v = vec![];
+    let (mut gpu_num, mut npu_num) = (0usize, 0usize);
 
     // для одинаковых названий подключений добавляем номер: «Wi-Fi», «Wi-Fi 2»
     let nic_titles: Vec<String> = {
@@ -140,7 +141,10 @@ pub fn perf_items_for<'a>(d: &'a Data, only: Option<PerfKind>) -> Vec<PerfItem<'
                     indent: 0,
                 });
             }
-            PerfKind::Gpu(i) if d.gpus[i].adapter.npu => v.push(super::perf_npu::item(d, i, col(4), full)),
+            PerfKind::Gpu(i) if d.gpus[i].adapter.npu => {
+                v.push(super::perf_npu::item(d, i, npu_num, col(4), full));
+                npu_num += 1;
+            }
             PerfKind::Gpu(i) => {
                 let g = &d.gpus[i];
                 let a = &g.adapter;
@@ -148,7 +152,8 @@ pub fn perf_items_for<'a>(d: &'a Data, only: Option<PerfKind>) -> Vec<PerfItem<'
                 let shared_total = a.shared;
                 let temp = g.temp.map(|t| format!("{} °C", dec(t as f64, 0)));
                 let name = a.name.clone();
-                let title = format!("GPU {i}");
+                let title = format!("GPU {gpu_num}");
+                gpu_num += 1;
                 let vram_mb = (vram >> 20).max(1) as f32;
                 v.push(PerfItem {
                     kind,

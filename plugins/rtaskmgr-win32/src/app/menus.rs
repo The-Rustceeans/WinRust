@@ -90,34 +90,10 @@ impl App {
 
     /// Меню по правой кнопке на странице «Производительность», как в диспетчере задач Windows.
     /// «Изменить график на» и «Показать время ядра» относятся только к ЦП.
-    pub(super) fn perf_menu(&self) -> Vec<MI> {
+    pub(super) fn perf_menu(&self, include_selected_gpu: bool) -> Vec<MI> {
         let d = self.data.borrow();
-        let cpu = self.ui.borrow().perf_sel == PerfKind::Cpu;
-        let g = d.cfg.cpu_graph;
-        let mut v: Vec<MI> = vec![];
-        if cpu {
-            v.push(MI::Sub(t!("Изменить график на", "Change graph to", ar: "تغيير الرسم البياني إلى", ja: "グラフの変更", pt: "Alterar gráfico para", zh: "将图形更改为", es: "Cambiar gráfico a", de: "Diagramm ändern in", fr: "Modifier le graphique en", tr: "Grafiği şuna değiştir", tw: "變更圖表為", uk: "Змінити графік на"), vec![
-                MI::Radio(t!("Общая загрузка", "Overall utilization", ar: "الاستخدام الإجمالي", ja: "全体の使用率", pt: "Utilização geral", zh: "总体利用率", es: "Uso general", de: "Gesamtauslastung", fr: "Utilisation globale", tr: "Genel kullanım", tw: "整體使用率", uk: "Загальне завантаження"), Act::CpuGraph(0), g == 0),
-                MI::Radio(t!("Логические процессоры", "Logical processors", ar: "المعالجات المنطقية", ja: "論理プロセッサ", pt: "Processadores lógicos", zh: "逻辑处理器", es: "Procesadores lógicos", de: "Logische Prozessoren", fr: "Processeurs logiques", tr: "Mantıksal işlemciler", tw: "邏輯處理器", uk: "Логічні процесори"), Act::CpuGraph(1), g == 1),
-                // вида по узлам NUMA пока нет: пункт серый на любой машине, а не включённый, но рисующий общую загрузку
-                MI::Dim(t!("Узлы NUMA", "NUMA nodes", ar: "عقد NUMA", ja: "NUMA ノード", pt: "Nós NUMA", zh: "NUMA 节点", es: "Nodos NUMA", de: "NUMA-Knoten", fr: "Nœuds NUMA", tr: "NUMA düğümleri", tw: "NUMA 節點", uk: "Вузли NUMA")),
-            ]));
-            v.push(MI::Check(t!("Показать время ядра", "Show kernel times", ar: "إظهار أوقات النواة", ja: "カーネル時間を表示", pt: "Mostrar tempos de kernel", zh: "显示内核时间", es: "Mostrar tiempos de kernel", de: "Kernelzeiten anzeigen", fr: "Afficher les temps du noyau", tr: "Çekirdek sürelerini göster", tw: "顯示核心時間", uk: "Показувати час ядра"), Act::ToggleKernelTimes, d.cfg.kernel_times));
-            v.push(MI::Sep);
-        }
-        v.push(MI::Check(t!("Сводка графиков", "Graph summary view", ar: "عرض ملخص الرسم البياني", ja: "グラフ概要ビュー", pt: "Exibição de resumo do gráfico", zh: "图表摘要视图", es: "Vista de resumen de gráficos", de: "Diagrammzusammenfassung", fr: "Vue résumée du graphique", tr: "Grafik özeti görünümü", tw: "圖表摘要檢視", uk: "Зведений перегляд графіків"), Act::ToggleSummary, d.cfg.summary));
-        v.push(MI::Sub(t!("Вид", "View", ar: "عرض", ja: "表示", pt: "Exibir", zh: "查看", es: "Ver", de: "Ansicht", fr: "Affichage", tr: "Görünüm", tw: "檢視", uk: "Вигляд"), vec![
-            MI::Item(t!("Обновить сейчас", "Refresh now", ar: "التحديث الآن", ja: "今すぐ更新", pt: "Atualizar agora", zh: "立即刷新", es: "Actualizar ahora", de: "Jetzt aktualisieren", fr: "Actualiser maintenant", tr: "Şimdi yenile", tw: "立即重新整理", uk: "Оновити зараз"), Act::RefreshNow),
-            MI::Sub(t!("Частота обновления", "Update speed", ar: "سرعة التحديث", ja: "更新頻度", pt: "Velocidade de atualização", zh: "更新速度", es: "Velocidad de actualización", de: "Aktualisierungsgeschwindigkeit", fr: "Vitesse de mise à jour", tr: "Güncelleme hızı", tw: "更新速度", uk: "Частота оновлення"), vec![
-                MI::Radio(t!("Высокая", "High", ar: "عالية", ja: "高", pt: "Alta", zh: "高", es: "Alta", de: "Hoch", fr: "Élevée", tr: "Yüksek", tw: "高", uk: "Висока"), Act::SetSpeed(0), d.cfg.speed == 0),
-                MI::Radio(t!("Обычная", "Normal", ar: "عادي", ja: "標準", pt: "Normal", zh: "正常", es: "Normal", de: "Normal", fr: "Normale", tr: "Normal", tw: "一般", uk: "Звичайна"), Act::SetSpeed(1), d.cfg.speed == 1),
-                MI::Radio(t!("Низкая", "Low", ar: "منخفضة", ja: "低", pt: "Baixa", zh: "低", es: "Baja", de: "Niedrig", fr: "Faible", tr: "Düşük", tw: "低", uk: "Низька"), Act::SetSpeed(2), d.cfg.speed == 2),
-                MI::Radio(t!("Приостановлено", "Paused", ar: "متوقف مؤقتًا", ja: "一時停止", pt: "Pausado", zh: "已暂停", es: "En pausa", de: "Angehalten", fr: "Suspendu", tr: "Duraklatıldı", tw: "已暫停", uk: "Призупинено"), Act::SetSpeed(3), d.cfg.speed == 3),
-            ]),
-        ]));
-        v.push(MI::Sep);
-        v.push(MI::Item(t!("Копировать\tCtrl+C", "Copy\tCtrl+C", ar: "نسخ\tCtrl+C", ja: "コピー\tCtrl+C", pt: "Copiar\tCtrl+C", zh: "复制\tCtrl+C", es: "Copiar\tCtrl+C", de: "Kopieren\tStrg+C", fr: "Copier\tCtrl+C", tr: "Kopyala\tCtrl+C", tw: "複製\tCtrl+C", uk: "Копіювати\tCtrl+C"), Act::CopyPerf));
-        v
+        let sel = self.ui.borrow().perf_sel;
+        perf_menu_items(sel, &d.gpus, &d.cfg, include_selected_gpu)
     }
 
     /// Текст выбранного ресурса для буфера обмена: заголовок, устройство, показатели и сведения.
@@ -246,5 +222,124 @@ pub(super) fn shared<T: PartialEq>(pids: &[u32], of: impl Fn(u32) -> Option<T>) 
 
 pub(super) fn priority_rule_menu(current: Option<u32>) -> MI {
     MI::Sub(t!("Всегда использовать приоритет", "Always use priority", ar: "استخدام الأولوية دائمًا", ja: "常に使用する優先度", pt: "Sempre usar prioridade", zh: "始终使用优先级", es: "Usar siempre la prioridad", de: "Priorität immer verwenden", fr: "Toujours utiliser la priorité", tr: "Her zaman bu önceliği kullan", tw: "一律使用優先順序", ko: "항상 우선순위 사용", uk: "Завжди використовувати пріоритет"), sys::PRIORITIES.iter().map(|p| MI::Radio(p.0, Act::RulePriority(p.1), current == Some(p.1))).collect())
+}
+
+fn push_gpu_visibility_items(v: &mut Vec<MI>, cfg: &store::Settings) {
+    v.push(MI::Check(
+        t!("Скрывать виртуальные GPU", "Hide virtual GPUs", ar: "إخفاء وحدات GPU الافتراضية", ja: "仮想 GPU を非表示にする", pt: "Ocultar GPUs virtuais", zh: "隐藏虚拟 GPU", cs: "Skrýt virtuální GPU", es: "Ocultar GPUs virtuales", de: "Virtuelle GPUs ausblenden", fr: "Masquer les GPU virtuels", tr: "Sanal GPU'ları gizle", tw: "隱藏虛擬 GPU", ko: "가상 GPU 숨기기", uk: "Приховувати віртуальні GPU"),
+        Act::ToggleHideVirtualGpus,
+        cfg.hide_virtual_gpu,
+    ));
+    if !cfg.hide_gpu.is_empty() {
+        v.push(MI::Item(
+            t!("Показать скрытые GPU", "Show hidden GPUs", ar: "إظهار وحدات GPU المخفية", ja: "非表示の GPU を表示する", pt: "Mostrar GPUs ocultas", zh: "显示已隐藏的 GPU", cs: "Zobrazit skrytá GPU", es: "Mostrar GPUs ocultas", de: "Ausgeblendete GPUs anzeigen", fr: "Afficher les GPU masqués", tr: "Gizli GPU'ları göster", tw: "顯示已隱藏的 GPU", ko: "숨겨진 GPU 표시", uk: "Показати приховані GPU"),
+            Act::ShowHiddenGpus,
+        ));
+    }
+}
+
+pub(super) fn perf_menu_items(sel: PerfKind, gpus: &[GpuState], cfg: &store::Settings, include_selected_gpu: bool) -> Vec<MI> {
+    let cpu = sel == PerfKind::Cpu;
+    let gpu_sel = include_selected_gpu
+        .then(|| match sel {
+            PerfKind::Gpu(i) if gpus.get(i).is_some_and(|g| !g.adapter.npu && !crate::gpu::filter::is_hidden(g, cfg)) => Some(i),
+            _ => None,
+        })
+        .flatten();
+    let g = cfg.cpu_graph;
+    let mut v: Vec<MI> = vec![];
+    if cpu {
+        v.push(MI::Sub(t!("Изменить график на", "Change graph to", ar: "تغيير الرسم البياني إلى", ja: "グラフの変更", pt: "Alterar gráfico para", zh: "将图形更改为", es: "Cambiar gráfico a", de: "Diagramm ändern in", fr: "Modifier le graphique en", tr: "Grafiği şuna değiştir", tw: "變更圖表為", uk: "Змінити графік на"), vec![
+            MI::Radio(t!("Общая загрузка", "Overall utilization", ar: "الاستخدام الإجمالي", ja: "全体の使用率", pt: "Utilização geral", zh: "总体利用率", es: "Uso general", de: "Gesamtauslastung", fr: "Utilisation globale", tr: "Genel kullanım", tw: "整體使用率", uk: "Загальне завантаження"), Act::CpuGraph(0), g == 0),
+            MI::Radio(t!("Логические процессоры", "Logical processors", ar: "المعالجات المنطقية", ja: "論理プロセッサ", pt: "Processadores lógicos", zh: "逻辑处理器", es: "Procesadores lógicos", de: "Logische Prozessoren", fr: "Processeurs logiques", tr: "Mantıksal işlemciler", tw: "邏輯處理器", uk: "Логічні процесори"), Act::CpuGraph(1), g == 1),
+            // вида по узлам NUMA пока нет: пункт серый на любой машине, а не включённый, но рисующий общую загрузку
+            MI::Dim(t!("Узлы NUMA", "NUMA nodes", ar: "عقد NUMA", ja: "NUMA ノード", pt: "Nós NUMA", zh: "NUMA 节点", es: "Nodos NUMA", de: "NUMA-Knoten", fr: "Nœuds NUMA", tr: "NUMA düğümleri", tw: "NUMA 節點", uk: "Вузли NUMA")),
+        ]));
+        v.push(MI::Check(t!("Показать время ядра", "Show kernel times", ar: "إظهار أوقات النواة", ja: "カーネル時間を表示", pt: "Mostrar tempos de kernel", zh: "显示内核时间", es: "Mostrar tiempos de kernel", de: "Kernelzeiten anzeigen", fr: "Afficher les temps du noyau", tr: "Çekirdek sürelerini göster", tw: "顯示核心時間", uk: "Показувати час ядра"), Act::ToggleKernelTimes, cfg.kernel_times));
+        v.push(MI::Sep);
+    }
+    if let Some(i) = gpu_sel {
+        v.push(MI::Item(
+            t!("Скрыть этот GPU", "Hide this GPU", ar: "إخفاء هذا GPU", ja: "この GPU を非表示にする", pt: "Ocultar esta GPU", zh: "隐藏此 GPU", cs: "Skrýt toto GPU", es: "Ocultar esta GPU", de: "Diese GPU ausblenden", fr: "Masquer ce GPU", tr: "Bu GPU'yu gizle", tw: "隱藏此 GPU", ko: "이 GPU 숨기기", uk: "Приховати цей GPU"),
+            Act::HideGpu(i),
+        ));
+        push_gpu_visibility_items(&mut v, cfg);
+        v.push(MI::Sep);
+    }
+    v.push(MI::Check(t!("Сводка графиков", "Graph summary view", ar: "عرض ملخص الرسم البياني", ja: "グラフ概要ビュー", pt: "Exibição de resumo do gráfico", zh: "图表摘要视图", es: "Vista de resumen de gráficos", de: "Diagrammzusammenfassung", fr: "Vue résumée du graphique", tr: "Grafik özeti görünümü", tw: "圖表摘要檢視", uk: "Зведений перегляд графіків"), Act::ToggleSummary, cfg.summary));
+    v.push(MI::Sub(t!("Вид", "View", ar: "عرض", ja: "表示", pt: "Exibir", zh: "查看", es: "Ver", de: "Ansicht", fr: "Affichage", tr: "Görünüm", tw: "檢視", uk: "Вигляд"), vec![
+        MI::Item(t!("Обновить сейчас", "Refresh now", ar: "التحديث الآن", ja: "今すぐ更新", pt: "Atualizar agora", zh: "立即刷新", es: "Actualizar ahora", de: "Jetzt aktualisieren", fr: "Actualiser maintenant", tr: "Şimdi yenile", tw: "立即重新整理", uk: "Оновити зараз"), Act::RefreshNow),
+        MI::Sub(t!("Частота обновления", "Update speed", ar: "سرعة التحديث", ja: "更新頻度", pt: "Velocidade de atualização", zh: "更新速度", es: "Velocidad de actualización", de: "Aktualisierungsgeschwindigkeit", fr: "Vitesse de mise à jour", tr: "Güncelleme hızı", tw: "更新速度", uk: "Частота оновлення"), vec![
+            MI::Radio(t!("Высокая", "High", ar: "عالية", ja: "高", pt: "Alta", zh: "高", es: "Alta", de: "Hoch", fr: "Élevée", tr: "Yüksek", tw: "高", uk: "Висока"), Act::SetSpeed(0), cfg.speed == 0),
+            MI::Radio(t!("Обычная", "Normal", ar: "عادي", ja: "標準", pt: "Normal", zh: "正常", es: "Normal", de: "Normal", fr: "Normale", tr: "Normal", tw: "一般", uk: "Звичайна"), Act::SetSpeed(1), cfg.speed == 1),
+            MI::Radio(t!("Низкая", "Low", ar: "منخفضة", ja: "低", pt: "Baixa", zh: "低", es: "Baja", de: "Niedrig", fr: "Faible", tr: "Düşük", tw: "低", uk: "Низька"), Act::SetSpeed(2), cfg.speed == 2),
+            MI::Radio(t!("Приостановлено", "Paused", ar: "متوقف مؤقتًا", ja: "一時停止", pt: "Pausado", zh: "已暂停", es: "En pausa", de: "Angehalten", fr: "Suspendu", tr: "Duraklatıldı", tw: "已暫停", uk: "Призупинено"), Act::SetSpeed(3), cfg.speed == 3),
+        ]),
+    ]));
+    if gpu_sel.is_none() {
+        v.push(MI::Sep);
+        push_gpu_visibility_items(&mut v, cfg);
+    }
+    v.push(MI::Sep);
+    v.push(MI::Item(t!("Копировать\tCtrl+C", "Copy\tCtrl+C", ar: "نسخ\tCtrl+C", ja: "コピー\tCtrl+C", pt: "Copiar\tCtrl+C", zh: "复制\tCtrl+C", es: "Copiar\tCtrl+C", de: "Kopieren\tStrg+C", fr: "Copier\tCtrl+C", tr: "Kopyala\tCtrl+C", tw: "複製\tCtrl+C", uk: "Копіювати\tCtrl+C"), Act::CopyPerf));
+    v
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn acts(items: &[MI]) -> Vec<Act> {
+        let mut out = vec![];
+        for it in items {
+            match it {
+                MI::Item(_, a) | MI::Check(_, a, _) | MI::Radio(_, a, _) => out.push(*a),
+                MI::Sub(_, sub) => out.extend(acts(sub)),
+                MI::Dim(_) | MI::Sep => {}
+            }
+        }
+        out
+    }
+
+    fn mk_gpu(name: &str, npu: bool) -> GpuState {
+        GpuState {
+            adapter: crate::gpu::Adapter { name: name.into(), npu, ..Default::default() },
+            reg: Default::default(),
+            util: 0.0,
+            ded_used: 0,
+            shr_used: 0,
+            temp: None,
+            series: Default::default(),
+        }
+    }
+
+    #[test]
+    fn perf_menu_offers_gpu_hide_on_gpu_tile_and_restore_everywhere() {
+        let gpus = vec![mk_gpu("AMD Radeon(TM) 610M", false), mk_gpu("NPU Compute Accelerator Device", true)];
+        let mut cfg = store::Settings::default();
+
+        // GPU tile with nothing hidden yet: Hide this GPU + Hide virtual GPUs, no Show hidden GPUs.
+        let gpu_acts = acts(&perf_menu_items(PerfKind::Gpu(0), &gpus, &cfg, true));
+        assert!(gpu_acts.contains(&Act::HideGpu(0)));
+        assert!(gpu_acts.contains(&Act::ToggleHideVirtualGpus));
+        assert!(!gpu_acts.contains(&Act::ShowHiddenGpus));
+
+        // Empty sidebar area while GPU is selected: no Hide this GPU, still offers Hide virtual GPUs.
+        let empty_acts = acts(&perf_menu_items(PerfKind::Gpu(0), &gpus, &cfg, false));
+        assert!(!empty_acts.contains(&Act::HideGpu(0)));
+        assert!(empty_acts.contains(&Act::ToggleHideVirtualGpus));
+
+        // NPU tile: no Hide this GPU.
+        let npu_acts = acts(&perf_menu_items(PerfKind::Gpu(1), &gpus, &cfg, true));
+        assert!(!npu_acts.contains(&Act::HideGpu(1)));
+        assert!(npu_acts.contains(&Act::ToggleHideVirtualGpus));
+
+        // Once a GPU is hidden by name, CPU/Memory/empty sidebar menu exposes Show hidden GPUs.
+        cfg.hide_gpu.push("AMD Radeon(TM) 610M".into());
+        let cpu_acts = acts(&perf_menu_items(PerfKind::Cpu, &gpus, &cfg, true));
+        assert!(!cpu_acts.contains(&Act::HideGpu(0)));
+        assert!(cpu_acts.contains(&Act::ToggleHideVirtualGpus));
+        assert!(cpu_acts.contains(&Act::ShowHiddenGpus));
+    }
 }
 

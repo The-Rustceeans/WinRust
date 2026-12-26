@@ -229,7 +229,7 @@ mod tests {
 
     fn gpu(name: &str, vendor: u32) -> GpuState {
         GpuState {
-            adapter: crate::gpu::Adapter { name: name.into(), vendor, luid: (vendor, 0), dedicated: 4 << 30, shared: 8 << 30, dx: "DirectX 12 (FL 12_1)".into(), location: "PCI-шина 0, устройство 2, функция 0".into(), npu: false },
+            adapter: crate::gpu::Adapter { name: name.into(), vendor, luid: (vendor, 0), dedicated: 4 << 30, shared: 8 << 30, dx: "DirectX 12 (FL 12_1)".into(), location: "PCI-шина 0, устройство 2, функция 0".into(), npu: false, software: false },
             reg: Default::default(),
             util: 0.0,
             ded_used: 0,
@@ -273,6 +273,50 @@ mod tests {
         assert_eq!((g.title.as_str(), g.graphs.len()), ("GPU 0", 6));
         assert_eq!((n.title.as_str(), n.line2.as_str(), n.graphs.len()), ("NPU 0", "42%", 2));
         assert_eq!(perf_metrics(&d, n.kind), n.metrics());
+    }
+
+    #[test]
+    fn hidden_gpus_are_skipped_with_contiguous_numbering_and_intact_indices() {
+        let mut d = Data::new(crate::store::Settings::default());
+        let mut gv = gpu("GameViewer Virtual Display Adapter", 0);
+        gv.adapter.dedicated = 0;
+        let mut rdp = gpu("Microsoft Remote Display Adapter", 0);
+        rdp.adapter.dedicated = 0;
+        d.gpus = vec![
+            gv,
+            gpu("AMD Radeon(TM) 610M", 0x1002),
+            rdp,
+            gpu("NVIDIA GeForce RTX 4090 Laptop GPU", 0x10DE),
+        ];
+
+        // Hide the two virtual adapters via hide_virtual_gpu: remaining GPUs keep raw indices 1 and 3,
+        // while titles are contiguously numbered GPU 0 and GPU 1.
+        d.cfg.hide_virtual_gpu = true;
+        let kinds = perf_kinds(&d);
+        assert_eq!(kinds, [PerfKind::Cpu, PerfKind::Mem, PerfKind::Gpu(1), PerfKind::Gpu(3)]);
+        let items = perf_items(&d);
+        let gpu_items: Vec<(&str, &str, PerfKind)> = items
+            .iter()
+            .filter(|it| matches!(it.kind, PerfKind::Gpu(_)))
+            .map(|it| (it.title.as_str(), it.device.as_str(), it.kind))
+            .collect();
+        assert_eq!(
+            gpu_items,
+            [
+                ("GPU 0", "AMD Radeon(TM) 610M", PerfKind::Gpu(1)),
+                ("GPU 1", "NVIDIA GeForce RTX 4090 Laptop GPU", PerfKind::Gpu(3)),
+            ]
+        );
+        // Selecting a hidden GPU index safely falls back to CPU in perf_metrics and perf_items_for.
+        assert_eq!(perf_metrics(&d, PerfKind::Gpu(0)), perf_metrics(&d, PerfKind::Cpu));
+        let partial = perf_items_for(&d, Some(PerfKind::Gpu(0)));
+        assert_eq!(partial.len(), 4);
+        assert!(!partial[0].stats.is_empty());
+
+        // Unhiding restores all 4 adapters immediately without re-enumeration.
+        d.cfg.hide_virtual_gpu = false;
+        assert_eq!(perf_kinds(&d).len(), 6);
+        assert_eq!(d.gpus.len(), 4);
     }
 
     #[test]

@@ -136,7 +136,7 @@ impl App {
         };
         self.invalidate();
         if let Some((x, y)) = at {
-            self.popup(hwnd, &if perf { self.perf_menu() } else { self.row_menu() }, x, y);
+            self.popup(hwnd, &if perf { self.perf_menu(true) } else { self.row_menu() }, x, y);
         }
     }
 

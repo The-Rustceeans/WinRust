@@ -3,10 +3,10 @@
 use super::{GLayout, GraphSpec, PerfItem, PerfKind, perf_items::gb, ru_date};
 use crate::{data::*, model::*, ui::*};
 
-pub(super) fn item(d: &Data, i: usize, color: Rgb, full: bool) -> PerfItem<'_> {
+pub(super) fn item(d: &Data, i: usize, num: usize, color: Rgb, full: bool) -> PerfItem<'_> {
     let g = &d.gpus[i];
     let a = &g.adapter;
-    let title = format!("NPU {}", d.gpus[..i].iter().filter(|g| g.adapter.npu).count());
+    let title = format!("NPU {num}");
     let usage = t!("Использование", "Utilization", ar: "الاستخدام", ja: "使用率", pt: "Utilização", zh: "利用率", es: "Uso", de: "Auslastung", fr: "Utilisation", tr: "Kullanım", tw: "使用率", ko: "사용률", uk: "Використання");
     let memory = t!("Общая память", "Shared memory", ar: "الذاكرة المشتركة", ja: "共有メモリ", pt: "Memória compartilhada", zh: "共享内存", es: "Memoria compartida", de: "Gemeinsam genutzter Speicher", fr: "Mémoire partagée", tr: "Paylaşılan bellek", tw: "共用記憶體", ko: "공유 메모리", uk: "Спільна пам'ять");
     let graph = |label: &str, right: String, q, ymax| GraphSpec { label: label.into(), right, series: vec![(q, color)], shade: None, ymax, tag: None };
