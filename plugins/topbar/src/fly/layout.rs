@@ -205,7 +205,15 @@ pub(super) fn rects(k: Kind) -> Vec<(RECT, Act)> {
                     })
                     .collect()
             } else {
-                start_content_rects(w)
+                let mut nodes_v = start_content_rects(w);
+                if !start_letters_active() {
+                    let layout = start_layout(w);
+                    for (i, item) in layout.rail.iter().enumerate() {
+                        let rc = r(item.left, item.top, item.right, item.bottom);
+                        if let Some(rc) = clip_to_vp(rc) { nodes_v.push((rc, Act::StartLetter(i))); }
+                    }
+                }
+                nodes_v
             };
             v.extend(start_bar::strip().map(|rc| (rc, Act::StartScroll))); // over the rows, under an open card or menu
             if !crate::start_win7() {
@@ -269,4 +277,3 @@ pub(super) fn act_at(k: Kind, x: i32, y: i32) -> Option<(RECT, Act)> {
 }
 
 // ---------- open / close ----------
-

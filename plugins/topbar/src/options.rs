@@ -140,6 +140,11 @@ pub(crate) unsafe fn win_title(w: HWND) -> String {
 }
 
 pub(crate) fn set_opt(o: Opt, v: u32) {
+    // StartGrid moved into the typed shared Start preferences; keep this old entry point as a compatible writer.
+    if matches!(o, Opt::StartGrid) {
+        crate::start_prefs::set_grid(v != 0);
+        return;
+    }
     opt_vals()[o as usize].store(v, Relaxed);
     if matches!(o, Opt::Attention) {
         let bar = BAR.load(Relaxed) as HWND;

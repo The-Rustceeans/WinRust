@@ -127,7 +127,8 @@ enum Act {
     NoteOpen(u32), // read it in full (#339)
     NoteClear,
     App(usize), // index into the filtered list
-    StartScroll, // the strip of Start's scrollbar
+    StartLetter(usize), // fixed first-letter navigation rail of the grouped All list
+    StartScroll, // the strip of Start’s scrollbar
     LetterHeader(usize), // clickable Start All-apps letter header: opens the letter-jump grid
     JumpLetter(usize), // enabled cell in the Start letter-jump grid
     PinItem(usize), // top-level Pinned Start App or Pinned Group index
@@ -192,7 +193,6 @@ const START_FOOT: i32 = 112;
 const GRID_COLS: usize = 6;
 const GRID_H: i32 = 82;
 
-
 const GROUP: &str = "group:";
 static OPEN_GROUP: Mutex<String> = Mutex::new(String::new());
 
@@ -236,19 +236,14 @@ pub fn has_text_input() -> bool {
     matches!(FLY.get(), Some(Kind::Start)) || FLY.get() == Some(Kind::Wifi) && PASS.with_borrow(|pass| pass.is_some())
 }
 
-pub fn any_open() -> bool {
-    FLY.get().is_some()
-}
+pub fn any_open() -> bool { FLY.get().is_some() }
 
 /// A flyout is open on the monitor `m`: it keeps the bar there, and only that one.
 pub(crate) unsafe fn open_on(m: windows_sys::Win32::Graphics::Gdi::HMONITOR) -> bool {
     current_hwnd().is_some_and(|h| MonitorFromWindow(h, MONITOR_DEFAULTTONEAREST) == m)
 }
 
-pub(crate) fn current_hwnd() -> Option<HWND> {
-    let h = FH.get();
-    (!h.is_null() && FLY.get().is_some()).then_some(h)
-}
+pub(crate) fn current_hwnd() -> Option<HWND> { let h = FH.get(); (!h.is_null() && FLY.get().is_some()).then_some(h) }
 
 #[cfg(test)]
 pub(crate) fn start_hwnd() -> HWND { START_HW.load(Acquire) as HWND }
@@ -256,6 +251,12 @@ pub(crate) fn start_hwnd() -> HWND { START_HW.load(Acquire) as HWND }
 pub(super) unsafe fn invalidate() {
     let h = FH.get();
     if !h.is_null() { InvalidateRect(h, null(), 0); }
+}
+
+/// Shared Start prefs changed in rust-settings: reload, clamp the open panel's scroll range, repaint in place.
+pub(super) unsafe fn start_preferences_changed() {
+    crate::start_prefs::reload();
+    if is_open(Kind::Start) && !crate::mac() { clear_tile_glide(); OVER.set(None); clamp_start_scroll(size(Kind::Start).0); invalidate(); }
 }
 
 pub(crate) fn clear_windows_recent() { start::clear_windows_recent(); }
@@ -290,7 +291,6 @@ pub(super) fn fly_glass_of(glass: bool, k: Kind, start_win7: bool) -> bool { gla
 pub fn note(s: &str) {
     NOTE.set(s.to_string());
 }
-
 
 /// Shared by the projection tile and Win+P.
 pub(super) unsafe fn project() {

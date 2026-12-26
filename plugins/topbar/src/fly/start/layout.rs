@@ -161,7 +161,7 @@ pub(in crate::fly) fn start_rows() -> usize {
 
 /// Start as a grid of tiles, like Windows 11's (Settings), while nothing is typed: search results stay a list.
 pub(in crate::fly) fn grid() -> bool {
-    crate::opt(crate::Opt::StartGrid) != 0 && QUERY.with_borrow(|q| q.is_empty())
+    crate::start_prefs::grid() && QUERY.with_borrow(|q| q.is_empty())
 }
 
 /// Apps per step of the arrow keys and the wheel: a row of tiles in the grid, one row of the list.

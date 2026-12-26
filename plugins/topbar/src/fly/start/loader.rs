@@ -172,13 +172,13 @@ pub fn load_apps() {
         });
     }
     *LNK_SEEN.lock().unwrap() = Some(links);
-    v.sort_unstable_by(|a, b| a.lower.cmp(&b.lower));
+    v.sort_unstable_by(|a, b| crate::start_index::compare_names(&a.name, &b.name));
     v.dedup_by(|a, b| a.lower == b.lower);
     // a row for every Start menu folder with several apps in it (#273): "group:<folder>" opens and closes it
     let mut count = std::collections::BTreeMap::<String, u32>::new();
     v.iter().filter_map(|a| a.group.clone()).for_each(|g| *count.entry(g).or_default() += 1);
     v.extend(count.into_iter().filter(|c| c.1 > 1).map(|(g, _)| { let id = wide(&format!("{GROUP}{g}")); AppEntry::new(g, id, false) }));
-    v.sort_unstable_by(|a, b| a.lower.cmp(&b.lower));
+    v.sort_unstable_by(|a, b| crate::start_index::compare_names(&a.name, &b.name));
     // Pre-warm every app icon so opening Start and scrolling down shows icons at once: warming only the first
     // screenful left the rows below it iconless until the worker caught up (a screenshot taken right after
     // scrolling caught blank rows).

@@ -59,6 +59,8 @@ mod workarea; // the strip a monitor's bar reserves: pure geometry, testable on 
 mod barmon; // which monitor hosts the main bar (topbar-bar-monitor.txt)
 mod pinmatch; // which pin a window belongs to: pure, testable on the host
 mod start_pins; // Start menu Pinned Start Apps and Pinned Groups: pure, testable on the host
+mod start_prefs; // live Start layout/grouping preferences shared with rust-settings
+mod start_index; // locale-aware first-letter index and navigation arithmetic (pure, tested)
 mod loose; // which loose .exe files rust-search finds become Start rows: pure, testable on the host
 mod dropopen; // what a drop on an app's button does: pure, testable on the host
 mod notif; // notifications under the calendar

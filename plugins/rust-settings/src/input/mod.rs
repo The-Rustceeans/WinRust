@@ -182,6 +182,7 @@ pub(super) unsafe fn display_or_mute(_hwnd: HWND, op: Op) {
                 unsafe { frame(_hwnd) };
             }
         }
+        Op::StartList | Op::StartGroups => startmenu_rows::toggle(op, _hwnd),
         _ => {}
     }
 }
