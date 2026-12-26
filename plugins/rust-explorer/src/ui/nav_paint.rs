@@ -36,14 +36,13 @@ pub(crate) unsafe fn paint_nav(hwnd: HWND) {
     let spacing = compact::cur();
     NAV.with_borrow(|n| {
         let here = n.iter().enumerate().filter(|(_, it)| !it.path.as_os_str().is_empty() && is_inside(&cur, &it.path.to_string_lossy().to_lowercase())).max_by_key(|(_, it)| (it.path.as_os_str().len(), it.glyph != FAVORITE_GLYPH)).map(|(i, _)| i);
-        let mut y = sc(8) - NAVSCROLL.get();
-        for (i, it) in n.iter().enumerate() {
+        for (i, it, y) in pane_rows(n, cr.bottom, NAVSCROLL.get()) {
+            if this_pc(&it.path) { fill(dc, rc(sc(12), y, cr.right - sc(12), y + 1), pal().line, 0); }
             if it.path.as_os_str().is_empty() {
                 let drop = pin_hot && i == 0; // the Quick access heading is the drop target for pinning
                 if drop { fill(dc, rc(sc(8), y, cr.right - sc(8), y + sc(spacing.nav_head)), pal().hover, sc(8)); }
                 SelectObject(dc, f_head);
                 text(dc, &it.title.to_uppercase(), rc(sc(18), y + sc(6), cr.right - sc(8), y + sc(spacing.nav_head)), if drop { pal().accent } else { pal().dim }, DT_LEFT);
-                y += sc(spacing.nav_head);
                 continue;
             }
             let hgt = nav_h(it);
@@ -79,7 +78,6 @@ pub(crate) unsafe fn paint_nav(hwnd: HWND) {
             }
             if is_pin(i) && gap == Some(i - FIRST_PIN) { gap_line(dc, y); }
             if is_pin(i) && gap == Some(i + 1 - FIRST_PIN) && !is_pin(i + 1) { gap_line(dc, y + hgt); } // below the last pin
-            y += hgt;
         }
     });
     let grip = hv(4999, NAV_DRAG.get().is_some() || NAV_GRIP_HOT.get());
@@ -165,7 +163,7 @@ pub unsafe extern "system" fn nav_proc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) 
             if let Some((i, y0, moving)) = NAVDRAG.get() {
                 if moving || (y - y0).abs() >= GetSystemMetrics(SM_CYDRAG) {
                     NAVDRAG.set(Some((i, y0, true)));
-                    let gap = in_pane(h, x).then(|| pin_gap(y)); // off the pane: no gap, a release there cancels
+                    let gap = in_pane(h, x, y).then(|| pin_gap(y)); // off the pane: no gap, a release there cancels
                     if NAVGAP.replace(gap) != gap || !moving { InvalidateRect(h, ptr::null(), 0); }
                 }
             }
@@ -182,7 +180,7 @@ pub unsafe extern "system" fn nav_proc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) 
                 // the rows moved under a dragged pin: its gap follows (the wheel gives screen coordinates)
                 let mut pt = POINT { x, y };
                 ScreenToClient(h, &mut pt);
-                NAVGAP.set(in_pane(h, pt.x).then(|| pin_gap(pt.y)));
+                NAVGAP.set(in_pane(h, pt.x, pt.y).then(|| pin_gap(pt.y)));
                 InvalidateRect(h, ptr::null(), 0);
             }
         }
@@ -243,7 +241,7 @@ pub unsafe extern "system" fn nav_proc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) 
                 places::save_nav_w(nav_w_cur());
                 InvalidateRect(h, ptr::null(), 0);
             } else if let Some((i, _, moving)) = NAVDRAG.take() {
-                let gap = NAVGAP.take().filter(|_| in_pane(h, x));
+                let gap = NAVGAP.take().filter(|_| in_pane(h, x, y));
                 ReleaseCapture();
                 InvalidateRect(h, ptr::null(), 0);
                 if !moving {

@@ -98,11 +98,13 @@ pub(crate) fn cancel_nav_drag() {
     }
 }
 
-/// `x` (client) is over the pane: a pin let go elsewhere goes back where it was.
-pub(crate) unsafe fn in_pane(h: HWND, x: i32) -> bool {
+/// Ignore pin reordering over a docked drive. The covered pin rows are not drop targets.
+pub(crate) unsafe fn in_pane(h: HWND, x: i32, y: i32) -> bool {
     let mut cr: RECT = std::mem::zeroed();
     GetClientRect(h, &mut cr);
-    x >= 0 && x < cr.right
+    x >= 0 && x < cr.right && NAV.with_borrow(|rows| {
+        docked_drives(rows, cr.bottom, NAVSCROLL.get()).is_none_or(|(_, top)| y < top)
+    })
 }
 
 /// The gap between the pins nearest to height `y`: 0 above the first pin, PIN_COUNT below the last.
