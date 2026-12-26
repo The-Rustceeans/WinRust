@@ -15,7 +15,7 @@ use windows_sys::Win32::{
 };
 
 pub(crate) const WM_GO: u32 = WM_APP + 1; // address bar: Enter (wp 13) / Esc (wp 27)
-pub(crate) const WM_THUMB: u32 = WM_APP + 2; // worker -> UI: wp = Box<(era, row, HBITMAP)>
+pub(crate) const WM_THUMB: u32 = WM_APP + 2; // thumbnail workers -> UI: ready bitmaps waiting in pictures inbox
 pub(crate) const WM_NAV: u32 = WM_APP + 3; // wp: 1 back, 2 forward, 3 properties, 4 up, 5 address bar
 pub(crate) const WM_UI: u32 = WM_APP + 4; // chrome -> window: wp = action (see Hit), lp = tab index
 pub(crate) const WM_JOB: u32 = WM_APP + 5; // jobs.rs worker finished: wp = Box<jobs::JobDone>
@@ -44,6 +44,7 @@ pub(crate) const WM_LOOK: u32 = WM_APP + 46; // pictures are missing on screen: 
 pub(crate) const WM_ROWS: u32 = WM_APP + 48; // folder reader -> UI: wp = Box<listing::Answer>
 pub(crate) const WM_LINK_MADE: u32 = WM_APP + 49; // worker of the New shortcut dialog -> dialog: wp = Box<Result<file, error text>>
 pub(crate) const WM_PREVIEW: u32 = WM_APP + 47; // details preview worker -> pane: picture or icon waiting in PREVIEW_DONE
+pub(crate) const WM_THUMB_ICON: u32 = WM_APP + 50; // thumbicons workers -> UI: ready placeholder icons waiting in inbox
 pub(crate) const WM_FENCE_PROBE: u32 = WM_APP + 51; // fence hang watchdog -> desktop: answer the liveness probe
 pub(crate) const WM_FENCE_RENAME: u32 = WM_APP + 52; // fence menu -> fence: open the inline sheet-name box
 pub(crate) const WM_FENCE_EDIT_KILL: u32 = WM_APP + 53; // fence name box lost focus: commit on the next loop turn
@@ -92,7 +93,6 @@ impl<T> Msg<T> {
     }
 }
 
-pub(crate) const THUMB: Msg<(u32, usize, isize)> = Msg::new(WM_THUMB);
 pub(crate) const JOB: Msg<crate::jobs::JobDone> = Msg::new(WM_JOB);
 pub(crate) const SHELL_SELECT: Msg<PathBuf> = Msg::new(WM_SHELL_SELECT);
 pub(crate) const DIRSIZE: Msg<(u32, String, u64, u64)> = Msg::new(WM_DIRSIZE);
@@ -132,6 +132,8 @@ impl Epoch {
 pub(crate) static LISTING: Epoch = Epoch::new();
 /// Independent of thumbnail refresh: only a navigation supersedes a folder still being opened.
 pub(crate) static NETWORK_NAV: Epoch = Epoch::new();
+#[cfg(test)]
+pub(crate) static LISTING_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 #[cfg(test)]
 mod tests {
@@ -174,6 +176,8 @@ mod tests {
             ("WM_FENCE_RENAME", WM_FENCE_RENAME),
             ("WM_FENCE_EDIT_KILL", WM_FENCE_EDIT_KILL),
             ("WM_ROWS", WM_ROWS),
+            ("WM_LINK_MADE", WM_LINK_MADE),
+            ("WM_THUMB_ICON", WM_THUMB_ICON),
         ];
         let mut seen = HashSet::new();
         for &(name, id) in ids {

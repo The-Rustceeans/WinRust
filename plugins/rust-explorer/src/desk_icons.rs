@@ -132,11 +132,17 @@ pub(crate) unsafe fn scale_to_px(sw: i32, sh: i32, mut src_px: Vec<u32>, px: i32
     Some((out, dst))
 }
 
-/// The icon at `idx` of the system image list as a `px` x `px` 32-bit premultiplied DIB (high-DPI source, uncached);
-/// the caller deletes it. Null when GDI+ is not running or the icon cannot be read.
-pub unsafe fn icon_hbitmap(idx: i32, px: i32) -> HBITMAP {
-    let Some((buf, gp)) = build_scaled(idx, px) else { return ptr::null_mut() };
+/// Premultiplied `px` x `px` 32-bit ARGB pixels of system icon `idx` (high-DPI source, uncached).
+/// Safe to run on a COM-initialized background thread when GDI+ is active.
+pub(crate) unsafe fn icon_pixels(idx: i32, px: i32) -> Option<Box<[u32]>> {
+    let (buf, gp) = build_scaled(idx, px)?;
     GdipDisposeImage(gp as *mut GpImage);
+    Some(buf)
+}
+
+/// Copies a `px` x `px` 32-bit premultiplied ARGB buffer into a new top-down DIB section; the caller deletes it.
+pub(crate) unsafe fn pixels_to_hbitmap(buf: &[u32], px: i32) -> HBITMAP {
+    if px <= 0 || buf.len() < (px as usize).saturating_mul(px as usize) { return ptr::null_mut(); }
     let mut bi: BITMAPINFO = std::mem::zeroed();
     bi.bmiHeader = BITMAPINFOHEADER { biSize: size_of::<BITMAPINFOHEADER>() as u32, biWidth: px, biHeight: -px, biPlanes: 1, biBitCount: 32, biCompression: BI_RGB, ..std::mem::zeroed() };
     let mut bits: *mut core::ffi::c_void = ptr::null_mut();
@@ -144,6 +150,13 @@ pub unsafe fn icon_hbitmap(idx: i32, px: i32) -> HBITMAP {
     if dib.is_null() || bits.is_null() { return ptr::null_mut(); }
     ptr::copy_nonoverlapping(buf.as_ptr(), bits as *mut u32, (px * px) as usize);
     dib
+}
+
+/// The icon at `idx` of the system image list as a `px` x `px` 32-bit premultiplied DIB (high-DPI source, uncached);
+/// the caller deletes it. Null when GDI+ is not running or the icon cannot be read.
+pub unsafe fn icon_hbitmap(idx: i32, px: i32) -> HBITMAP {
+    let Some(buf) = icon_pixels(idx, px) else { return ptr::null_mut() };
+    pixels_to_hbitmap(&buf, px)
 }
 
 pub unsafe fn clear_cache(new_px: i32) {

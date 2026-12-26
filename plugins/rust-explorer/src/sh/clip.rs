@@ -22,9 +22,7 @@ pub fn start_thumbs(main: isize) {
                 let padded = pad(bmp.0, t, 0);
                 windows_sys::Win32::Graphics::Gdi::DeleteObject(bmp.0 as _);
                 if padded.is_null() { continue; }
-                if let Err((_, _, bmp)) = crate::wm::THUMB.post(main, (era, row, padded as isize)) {
-                    windows_sys::Win32::Graphics::Gdi::DeleteObject(bmp as _);
-                }
+                crate::listing::pictures::enqueue(main, era, row, padded as isize);
             }
         });
     }

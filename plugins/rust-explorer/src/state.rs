@@ -27,45 +27,6 @@ pub(crate) fn saved_thumb_size() -> i32 {
 pub(crate) static VIEW_SIZE: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(64);
 pub(crate) fn view_size() -> i32 { VIEW_SIZE.load(Relaxed) }
 pub(crate) const GROUP_HEAD_PAD: i32 = 20; // top padding of the grouped icon view's pictures, so its 36 px date heading clears them
-thread_local! {
-    /// Thumbnail view: the file-type icon shown until an item's picture arrives, per system icon -> its thumbnail-list index.
-    pub(crate) static THUMB_ICONS: RefCell<std::collections::HashMap<i32, i32>> = RefCell::new(std::collections::HashMap::new());
-    /// Grouped icon view: same cache for `ghiml` (padded at the top by `GROUP_HEAD_PAD`).
-    pub(crate) static THUMB_ICONS_GROUPED: RefCell<std::collections::HashMap<i32, i32>> = RefCell::new(std::collections::HashMap::new());
-}
-
-/// The thumbnail list's copy of system icon `sys` (made once per listing and size), shown while the item's picture
-/// loads, as Explorer does. Not under an ST borrow: making the icon can pump messages (#722).
-pub(crate) fn thumb_icon(himl: isize, sys: i32) -> Option<i32> {
-    if sys < 0 || himl == 0 { return None; }
-    if let Some(i) = THUMB_ICONS.with_borrow(|m| m.get(&sys).copied()) { return Some(i); }
-    let i = unsafe {
-        let bmp = desk_icons::icon_hbitmap(sys, thumb());
-        if bmp.is_null() { return None; }
-        let i = ImageList_Add(himl as _, bmp as _, ptr::null_mut());
-        windows_sys::Win32::Graphics::Gdi::DeleteObject(bmp as _);
-        i
-    };
-    (i >= 0).then(|| { THUMB_ICONS.with_borrow_mut(|m| { m.insert(sys, i); }); i })
-}
-
-/// Grouped icon view's copy of system icon `sys`, padded with `GROUP_HEAD_PAD` above it for `ghiml`.
-/// Not under an ST borrow: making the icon can pump messages (#722).
-pub(crate) fn thumb_icon_grouped(ghiml: isize, sys: i32) -> Option<i32> {
-    if sys < 0 || ghiml == 0 { return None; }
-    if let Some(i) = THUMB_ICONS_GROUPED.with_borrow(|m| m.get(&sys).copied()) { return Some(i); }
-    let i = unsafe {
-        let bmp = desk_icons::icon_hbitmap(sys, thumb());
-        if bmp.is_null() { return None; }
-        let padded = sh::pad_group(bmp as _);
-        windows_sys::Win32::Graphics::Gdi::DeleteObject(bmp as _);
-        if padded.is_null() { return None; }
-        let i = ImageList_Add(ghiml as _, padded as _, ptr::null_mut());
-        windows_sys::Win32::Graphics::Gdi::DeleteObject(padded as _);
-        i
-    };
-    (i >= 0).then(|| { THUMB_ICONS_GROUPED.with_borrow_mut(|m| { m.insert(sys, i); }); i })
-}
 pub(crate) static EDIT_OLD: std::sync::atomic::AtomicIsize = std::sync::atomic::AtomicIsize::new(0);
 pub(crate) static LABEL_OLD: std::sync::atomic::AtomicIsize = std::sync::atomic::AtomicIsize::new(0); // the rename box (only one exists at a time)
 

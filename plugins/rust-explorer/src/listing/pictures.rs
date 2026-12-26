@@ -1,25 +1,96 @@
 //! rust-explorer: the pictures of the icon views, in the image list of the list on screen. They stay when the same folder is read
 //! again, and only so many are kept: the ones furthest from the rows on screen make way for new ones.
+//! Finished bitmaps from worker threads arrive through a coalesced inbox and are drained in short UI-thread slices so
+//! input and `WM_PAINT` are never starved by a burst of cached thumbnails.
 
 use crate::*;
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
 
 /// The most memory the pictures take, in bytes (256 px: 512 pictures). A screen of them fits in many times over.
 const MOST: usize = 128 << 20;
+pub(crate) const DRAIN_TIMER: usize = 17;
+const MAX_PER_SLICE: usize = 32;
+const SLICE_BUDGET: Duration = Duration::from_millis(8);
+
+struct ThumbInbox {
+    items: VecDeque<(u32, usize, isize)>,
+    wake_posted: bool,
+}
+
+static INBOX: Mutex<ThumbInbox> = Mutex::new(ThumbInbox { items: VecDeque::new(), wake_posted: false });
 
 thread_local! { static FREE: RefCell<Vec<i32>> = const { RefCell::new(Vec::new()) }; } // places in the image list whose row is gone
+
+fn delete_bmp(bmp: isize) {
+    if bmp != 0 { unsafe { windows_sys::Win32::Graphics::Gdi::DeleteObject(bmp as _); } }
+}
+
+/// Immediately deletes every bitmap in the inbox whose era is no longer live.
+pub(crate) fn discard_stale() {
+    let mut dropped = Vec::new();
+    {
+        let mut g = INBOX.lock().unwrap_or_else(|e| e.into_inner());
+        let mut keep = VecDeque::new();
+        while let Some(item) = g.items.pop_front() {
+            if wm::LISTING.is_live(item.0) { keep.push_back(item); } else { dropped.push(item.2); }
+        }
+        g.items = keep;
+    }
+    for bmp in dropped { delete_bmp(bmp); }
+}
+
+/// Deletes every queued bitmap and resets wakeup state (window closing or failed wakeup post).
+pub(crate) fn clear_inbox() {
+    let dropped: Vec<isize> = {
+        let mut g = INBOX.lock().unwrap_or_else(|e| e.into_inner());
+        g.wake_posted = false;
+        g.items.drain(..).map(|(_, _, bmp)| bmp).collect()
+    };
+    for bmp in dropped { delete_bmp(bmp); }
+}
+
+/// Worker -> UI handoff: queues a finished padded thumbnail bitmap and posts at most one coalesced `WM_THUMB`.
+/// Takes ownership of `bmp` and guarantees `DeleteObject` on every exit path.
+pub(crate) fn enqueue(main: isize, era: u32, row: usize, bmp: isize) {
+    if main == 0 || icons_only::on() || !wm::LISTING.is_live(era) {
+        delete_bmp(bmp);
+        return;
+    }
+    let should_post = {
+        let mut g = INBOX.lock().unwrap_or_else(|e| e.into_inner());
+        if icons_only::on() || !wm::LISTING.is_live(era) {
+            drop(g);
+            delete_bmp(bmp);
+            return;
+        }
+        g.items.push_back((era, row, bmp));
+        if !g.wake_posted {
+            g.wake_posted = true;
+            true
+        } else {
+            false
+        }
+    };
+    if should_post && unsafe { PostMessageW(main as HWND, WM_THUMB, 0, 0) } == 0 {
+        clear_inbox();
+    }
+}
 
 /// The rows get other numbers: pictures and icons still being read for the old ones are not taken any more.
 pub(crate) fn renumber() {
     wm::LISTING.bump();
+    discard_stale();
+    thumbicons::on_renumber();
     forget_asked();
 }
 
 /// The image lists were emptied or replaced: no row has a picture, and the waiting icons went with them.
 pub(crate) fn forget() {
     FREE.take();
-    THUMB_ICONS.with_borrow_mut(HashMap::clear);
-    THUMB_ICONS_GROUPED.with_borrow_mut(HashMap::clear);
+    discard_stale();
+    thumbicons::forget_slots();
     ST.with_borrow_mut(|st| {
         let State { rows, hidden, .. } = st;
         rows.iter_mut().chain(hidden.iter_mut().flatten()).for_each(|r| r.thumb = -2);
@@ -56,17 +127,49 @@ fn victim(rows: &[Row], row: usize, away: impl Fn(usize) -> usize) -> Option<usi
     (away(far) > away(row)).then_some(far)
 }
 
-/// WM_THUMB: puts the picture `bmp` on row `row` of listing `era`. The bitmap is the caller's.
-pub(crate) unsafe fn arrived(era: u32, row: usize, bmp: isize) { unsafe {
+/// Merges row indices into sorted inclusive `(first, last)` ranges for batched `LVM_REDRAWITEMS`.
+pub(crate) fn merge_ranges(rows: &[usize]) -> Vec<(usize, usize)> {
+    if rows.is_empty() { return Vec::new(); }
+    let mut sorted = rows.to_vec();
+    sorted.sort_unstable();
+    sorted.dedup();
+    let mut out = Vec::new();
+    let (mut start, mut end) = (sorted[0], sorted[0]);
+    for &r in &sorted[1..] {
+        if r == end + 1 {
+            end = r;
+        } else {
+            out.push((start, end));
+            (start, end) = (r, r);
+        }
+    }
+    out.push((start, end));
+    out
+}
+
+/// Invalidates `rows` on `list` in merged contiguous `LVM_REDRAWITEMS` calls (or one full repaint when heavily scattered).
+pub(crate) unsafe fn redraw_rows(list: HWND, rows: &[usize]) {
+    if list.is_null() || rows.is_empty() { return; }
+    let ranges = merge_ranges(rows);
+    if ranges.len() > 16 {
+        unsafe { InvalidateRect(list, ptr::null(), 0); }
+    } else {
+        for (a, b) in ranges { put(list, LVM_REDRAWITEMS, a, b as isize); }
+    }
+}
+
+/// Installs one picture `bmp` on row `row` of listing `era`; returns `Some(row)` if it should be redrawn.
+unsafe fn arrived_one(era: u32, row: usize, bmp: isize) -> Option<usize> { unsafe {
     use windows_sys::Win32::Graphics::Gdi::{BITMAP, DeleteObject, GetObjectW};
     // a picture made for the size before a Ctrl+wheel step does not fit the new image list
     let mut bm: BITMAP = std::mem::zeroed();
     GetObjectW(bmp as _, size_of::<BITMAP>() as i32, &mut bm as *mut _ as _);
-    if icons_only::on() || !wm::LISTING.is_live(era) || bm.bmWidth != thumb() { return; }
-    let (list, images, grouped) = ST.with_borrow(|st| (st.list, if st.grouped_icons { st.ghiml } else { st.himl }, st.grouped_icons));
+    if icons_only::on() || !wm::LISTING.is_live(era) || bm.bmWidth != thumb() { return None; }
+    let (images, grouped) = ST.with_borrow(|st| (if st.grouped_icons { st.ghiml } else { st.himl }, st.grouped_icons));
+    if images == 0 { return None; }
     // the grouped icon view has its own taller image list, which leaves room above the picture for the heading
     let pic = if grouped { sh::pad_group(bmp as _) as isize } else { bmp };
-    if pic == 0 { return; }
+    if pic == 0 { return None; }
     let most = MOST / (bm.bmWidth as usize * bm.bmWidth as usize * 4).max(1);
     let place = FREE.with_borrow_mut(Vec::pop).or_else(|| {
         if (ImageList_GetImageCount(images as _) as usize) < most { return None; }
@@ -80,12 +183,63 @@ pub(crate) unsafe fn arrived(era: u32, row: usize, bmp: isize) { unsafe {
         _ => ImageList_Add(images as _, pic as _, ptr::null_mut()),
     };
     if grouped { DeleteObject(pic as _); }
-    if place < 0 { return; }
+    if place < 0 { return None; }
     // the icon shown while Windows was still making the picture leaves its place
-    let Some(old) = ST.with_borrow_mut(|st| st.rows.get_mut(row).map(|r| std::mem::replace(&mut r.thumb, place))) else { return release(vec![place]) };
+    let Some(old) = ST.with_borrow_mut(|st| st.rows.get_mut(row).map(|r| std::mem::replace(&mut r.thumb, place))) else {
+        release(vec![place]);
+        return None;
+    };
     if old >= 0 { release(vec![old]); }
-    put(list, LVM_REDRAWITEMS, row, row as isize);
+    Some(row)
 }}
+
+/// `WM_THUMB` / `DRAIN_TIMER`: applies ready thumbnails in bounded slices and yields via `DRAIN_TIMER` when more
+/// remain so user input and `WM_PAINT` stay responsive.
+pub(crate) unsafe fn drain(h: HWND) {
+    let start = Instant::now();
+    let mut dirty = Vec::new();
+    let mut applied = 0usize;
+    let mut more_left = false;
+
+    loop {
+        let batch: Vec<(u32, usize, isize)> = {
+            let mut g = INBOX.lock().unwrap_or_else(|e| e.into_inner());
+            if g.items.is_empty() {
+                g.wake_posted = false;
+                break;
+            }
+            let take = g.items.len().min(8);
+            g.items.drain(..take).collect()
+        };
+        for (era, row, bmp) in batch {
+            if let Some(r) = unsafe { arrived_one(era, row, bmp) } {
+                dirty.push(r);
+                applied += 1;
+            }
+            delete_bmp(bmp);
+        }
+        if applied >= MAX_PER_SLICE || start.elapsed() >= SLICE_BUDGET {
+            let mut g = INBOX.lock().unwrap_or_else(|e| e.into_inner());
+            if g.items.is_empty() {
+                g.wake_posted = false;
+            } else {
+                more_left = true;
+            }
+            break;
+        }
+    }
+
+    if more_left {
+        if unsafe { SetTimer(h, DRAIN_TIMER, 15, None) } == 0 {
+            let _ = unsafe { PostMessageW(h, WM_THUMB, 0, 0) };
+        }
+    } else if !h.is_null() {
+        unsafe { KillTimer(h, DRAIN_TIMER); }
+    }
+
+    let list = ST.with_borrow(|st| st.list);
+    unsafe { redraw_rows(list, &dirty); }
+}
 
 /// WM_PICTURE: the picture of a file is there now. Its row is asked for once more, unless it has not been near the screen yet.
 pub(crate) unsafe fn made_later(wp: WPARAM, lp: LPARAM) {
@@ -132,5 +286,39 @@ mod tests {
         let away = |i: usize| i.abs_diff(3);
         assert_eq!(victim(&rows, 4, away), Some(0));
         assert_eq!(victim(&rows, 0, away), None, "nothing further away than the new one");
+    }
+
+    #[test]
+    fn dirty_rows_merge_into_contiguous_redraw_ranges() {
+        assert_eq!(merge_ranges(&[]), []);
+        assert_eq!(merge_ranges(&[5, 2, 3, 4, 2, 10, 9]), [(2, 5), (9, 10)]);
+        assert_eq!(merge_ranges(&[7]), [(7, 7)]);
+    }
+
+    #[test]
+    fn enqueue_drops_stale_or_null_and_discard_stale_purges_old_eras() {
+        let _lock = wm::LISTING_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let _off = icons_only::force_for_test(false);
+        clear_inbox();
+        let era = wm::LISTING.bump();
+        let make_dib = || unsafe { desk_icons::pixels_to_hbitmap(&[0xFFFF_FFFF], 1) as isize };
+        let b1 = make_dib();
+        assert_ne!(b1, 0);
+        enqueue(0, era, 0, b1); // null hwnd drops & deletes immediately
+        assert!(INBOX.lock().unwrap().items.is_empty());
+
+        let b2 = make_dib();
+        enqueue(1, era.wrapping_sub(1), 0, b2); // stale era drops & deletes immediately
+        assert!(INBOX.lock().unwrap().items.is_empty());
+
+        let b3 = make_dib();
+        {
+            let mut g = INBOX.lock().unwrap();
+            g.items.push_back((era, 3, b3));
+        }
+        let _next = wm::LISTING.bump();
+        discard_stale();
+        assert!(INBOX.lock().unwrap().items.is_empty());
+        clear_inbox();
     }
 }

@@ -134,7 +134,7 @@ pub(super) fn load_rows(h: HWND, dir: PathBuf, seen: Option<std::time::SystemTim
     }
     unsafe { SetWindowTextW(edit, w(&address_text(&dir)).as_ptr()) };
     if !network_refresh { shellwin::navigated(h as isize, &dir); } // shell parsing can contact the server
-    if !desk() { list_view(list, this_pc(&dir)); unsafe { ui::measure_columns(main_list, same) }; ui::place_edit(tab); }
+    if !desk() { list_view(list, this_pc(&dir)); if !thumbs { unsafe { ui::measure_columns(main_list, same) }; } ui::place_edit(tab); }
     tab_text(tab, active, &label(&dir), false);
     ui::nav_dirty(); // the pane highlights where we are
     if desk() {

@@ -54,14 +54,14 @@ pub(crate) unsafe fn on_notify(h: HWND, lp: LPARAM) -> LRESULT {
                         // made below outside the borrow (#722), padded for ghiml in the grouped icon view.
                         if no_thumbs || r.thumb < 0 {
                             let target = if *grouped_icons { Some((*ghiml, true)) } else { Some((*himl, false)) };
-                            return Some((r.icon, (r.icon < 0).then(|| (dir.clone(), r.name.clone(), r.dir)), i, target));
+                            return Some((r.icon, r.dir, (r.icon < 0).then(|| (dir.clone(), r.name.clone(), r.dir)), i, target));
                         }
                     } else if it.mask & LVIF_IMAGE != 0 {
-                        return Some((r.icon, (r.icon < 0).then(|| (dir.clone(), r.name.clone(), r.dir)), i, None));
+                        return Some((r.icon, r.dir, (r.icon < 0).then(|| (dir.clone(), r.name.clone(), r.dir)), i, None));
                     }
                     None
                 });
-                if let Some((cached, fetch, i, thumb_list)) = need_icon {
+                if let Some((cached, is_dir, fetch, i, thumb_list)) = need_icon {
                     let sys = match fetch {
                         Some((dir, name, is_dir)) if !desk() => icon_soon(h, &dir, i, &name, is_dir),
                         Some((dir, name, is_dir)) => {
@@ -72,8 +72,7 @@ pub(crate) unsafe fn on_notify(h: HWND, lp: LPARAM) -> LRESULT {
                         None => cached,
                     };
                     it.iImage = match thumb_list {
-                        Some((himl, false)) => thumb_icon(himl, sys).unwrap_or(I_IMAGENONE),
-                        Some((ghiml, true)) => thumb_icon_grouped(ghiml, sys).unwrap_or(I_IMAGENONE),
+                        Some((himl, grouped)) => thumbicons::thumb_icon(h, himl, grouped, sys, is_dir).unwrap_or(I_IMAGENONE),
                         None if desk() => desktop_icon(sys),
                         None => sys,
                     };
