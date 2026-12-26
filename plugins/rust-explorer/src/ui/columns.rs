@@ -1,6 +1,30 @@
 #![allow(unsafe_op_in_unsafe_fn)]
 use super::*;
 
+// Scale each inset separately. The Size column ends inside the selection,
+// even in the frame that the vertical scrollbar appears.
+pub(crate) const CELL_LEFT: i32 = 10;
+pub(crate) const CELL_RIGHT: i32 = 8;
+pub(crate) const HEADER_RIGHT: i32 = 12;
+const SIZE_GAP: i32 = 10;
+
+pub(crate) fn size_inset() -> i32 { sc(CARD_X) + sc(SIZE_GAP) }
+
+pub(crate) fn size_cell(pill: RECT, column_width: i32) -> RECT {
+    let edge = pill.right - sc(SIZE_GAP);
+    let room = (column_width - sc(CELL_LEFT) - size_inset()).max(0);
+    rc((edge - room).max(pill.left), pill.top, edge, pill.bottom)
+}
+
+unsafe fn cell_width(dc: HDC, value: &str, right_px: i32) -> i32 {
+    label_width(dc, value) + sc(CELL_LEFT) + right_px + sc(3)
+}
+
+// When a pane is open, let Name shrink before losing the entire Size column.
+fn name_floor(avail: i32, size_min: i32) -> i32 {
+    (avail - size_min).clamp(sc(86), sc(200))
+}
+
 /// Which columns stay in a list too narrow for all: Size, the date, the type; of the drives the free space, the capacity, the type.
 fn column_order(drives: bool) -> [usize; 3] { if drives { [0, 2, 1] } else { [2, 0, 1] } }
 
@@ -58,8 +82,10 @@ pub unsafe fn fit_columns(list: HWND) {
     SendMessageW(list, LVM_SETCOLUMNWIDTH, 0, (cr.right - rest).max(sc(200)) as isize);
 }
 
-/// The list's client width already excludes the scrollbar. Leave the margin between it and the last divider.
-pub(crate) fn columns_right(client_width: i32) -> i32 { (client_width - sc(LIST_MARGIN)).max(0) }
+/// The native list already excludes its scrollbar from the client rectangle.
+/// Details fill the client area. Only grouped icons keep a separate drag strip.
+pub(crate) fn columns_right(client_width: i32) -> i32 { client_width.max(0) }
+pub(crate) fn grid_right(client_width: i32) -> i32 { (client_width - sc(LIST_MARGIN)).max(0) }
 
 /// Fits the browser list's columns to its width: Name takes what the other three leave; the other three never get
 /// narrower than the header and widest value they must show, and the user can make them wider by dragging.
@@ -76,7 +102,9 @@ pub(crate) unsafe fn fit_browser_columns_w(list: HWND, client_width: i32) {
         want = [1, 2, 3].map(|k| SendMessageW(list, LVM_GETCOLUMNWIDTH, k, 0) as i32);
         min = want;
     }
-    let widths = column_widths(columns_right(client_width), want, min, sc(200), column_order(ST.with_borrow(|st| this_pc(&st.dir)) && !searching()));
+    let avail = columns_right(client_width);
+    let order = column_order(ST.with_borrow(|st| this_pc(&st.dir)) && !searching());
+    let widths = column_widths(avail, want, min, name_floor(avail, min[order[0]]), order);
     let cur: [i32; 4] = [0, 1, 2, 3].map(|k| SendMessageW(list, LVM_GETCOLUMNWIDTH, k, 0) as i32);
     if widths == cur { return; }
     // all changed widths at once, then one complete repaint: a drag or a folder-size arrival never paints a column
@@ -165,28 +193,35 @@ pub unsafe fn measure_columns(list: HWND, keep: bool) {
         let mut label = wstr(buf.as_ptr());
         if sorted == i { label.push_str(if SORT_ASC.load(Relaxed) { "  \u{2191}" } else { "  \u{2193}" }); }
         let old = SelectObject(dc, if sorted == i { f_bold } else { f_reg } as HGDIOBJ);
-        *m = label_width(dc, &label) + sc(22);
+        *m = cell_width(dc, &label, if i == 3 { size_inset() } else { sc(HEADER_RIGHT) });
         SelectObject(dc, old);
     }
     let old = SelectObject(dc, f_reg as HGDIOBJ);
-    let mut fit = |k: usize, s: &str, pad: i32| {
-        let width = label_width(dc, s) + sc(pad);
+    let mut fit = |k: usize, s: &str| {
+        let width = cell_width(dc, s, if k == 2 { size_inset() } else { sc(CELL_RIGHT) });
         min[k] = min[k].max(width.min(sc(280)));
     };
     let mut with_bar = 0; // free space with the bar beside it: wanted, and the first thing to go in a narrow list
     let days = days_now(); // one "today" for every row measured
     ST.with_borrow(|st| {
+        // The expensive date/type sampling is bounded. Size can be determined
+        // from the format and the largest number, even after 2,000 subfolders.
+        if !drives {
+            for example in ["1024 KB", "1024.0 MB", "9999.99 GB"] { fit(2, example); }
+            if let Some(size) = st.rows.iter().filter(|r| !r.hdr && r.size != SIZE_UNKNOWN).map(|r| r.size).max() {
+                fit(2, &size_text(size));
+            }
+        }
         for r in st.rows.iter().filter(|r| !r.hdr).take(2000) {
             if drives {
                 let free = drive_text(&r.name, 1);
-                fit(0, &free, 18);
+                fit(0, &free);
                 if drive_info(&r.name).is_some_and(|d| d.2.is_some()) { with_bar = with_bar.max(label_width(dc, &free) + sc(32 + USAGE_W)); }
-                fit(1, &drive_text(&r.name, 2), 18);
-                fit(2, &drive_text(&r.name, 3), 24);
+                fit(1, &drive_text(&r.name, 2));
+                fit(2, &drive_text(&r.name, 3));
             } else {
-                fit(0, &friendly_date_in(date_text(r.shown_time()), &days), 18);
-                fit(1, &type_text(&r.name, r.dir), 18);
-                if r.size != SIZE_UNKNOWN { fit(2, &size_text(r.size), 24); }
+                fit(0, &friendly_date_in(date_text(r.shown_time()), &days));
+                fit(1, &type_text(&r.name, r.dir));
             }
         }
     });
@@ -207,7 +242,7 @@ pub unsafe fn folder_size_fits(list: HWND, size: u64) {
     let dc = GetDC(list);
     let f = list_fonts().1 as HFONT; // the cached detail font: one of these arrives per folder
     let old = SelectObject(dc, f as HGDIOBJ);
-    let width = (label_width(dc, &size_text(size)) + sc(24)).min(sc(280));
+    let width = cell_width(dc, &size_text(size), size_inset()).min(sc(280));
     SelectObject(dc, old);
     ReleaseDC(list, dc);
     let mut min = COL_MIN.with(|c| c.get());
@@ -231,5 +266,61 @@ pub fn drive_columns(list: HWND, drives: bool) {
         let mut text = w(txt);
         let col = LVCOLUMNW { mask: LVCF_TEXT, pszText: text.as_mut_ptr(), ..Default::default() };
         put(list, LVM_SETCOLUMNW, i, &col as *const _ as isize);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn details_end_at_the_scrollbar_with_no_trailing_column() {
+        for dpi in [96, 120, 144, 168, 192, 216, 240] {
+            set_dpi(dpi);
+            for scrollbar in [0, sc(17)] {
+                let client = sc(675) - scrollbar;
+                let side = [sc(118), sc(96), sc(100)];
+                let widths = column_widths(columns_right(client), side, side, sc(200), column_order(false));
+                assert_eq!(widths.into_iter().sum::<i32>(), client);
+                let area = rc(0, 0, client, sc(32));
+                let card = card_rect(area, area);
+                let size = size_cell(card, widths[3]);
+                assert_eq!(client - card.right, sc(CARD_X));
+                assert_eq!(client - size.right, size_inset());
+                assert_eq!(client - grid_right(client), sc(LIST_MARGIN));
+            }
+        }
+        set_dpi(96);
+    }
+
+    #[test]
+    fn size_measurement_covers_both_rounded_insets_and_units() {
+        unsafe {
+            let dc = CreateCompatibleDC(ptr::null_mut());
+            assert!(!dc.is_null());
+            for dpi in [96, 120, 144, 168, 192, 216, 240] {
+                set_dpi(dpi);
+                let font = font(13, 400, ui_face()) as HFONT;
+                let old = SelectObject(dc, font);
+                let width = ["1024 KB", "1024.0 MB", "9999.99 GB"].map(|s| cell_width(dc, s, size_inset())).into_iter().max().unwrap();
+                for s in ["750 KB", "7.2 MB", "7.4 MB", "101.0 MB", "999.9 MB", "1023.99 GB", "1.25 TB", "1024.00 TB"] {
+                    for scrollbar in [0, sc(17)] {
+                        let pill = rc(sc(CARD_X), 0, columns_right(sc(800) - scrollbar) - sc(CARD_X), sc(28));
+                        let cell = size_cell(pill, width);
+                        assert_eq!(pill.right - cell.right, sc(SIZE_GAP));
+                        assert!(cell.right - cell.left >= label_width(dc, s), "{s} at {dpi}");
+                    }
+                }
+                let avail = sc(220);
+                let sides = [sc(140), sc(80), width];
+                let cols = column_widths(avail, sides, sides, name_floor(avail, width), column_order(false));
+                assert_eq!(cols[3], width);
+                assert_eq!(cols.into_iter().sum::<i32>(), avail);
+                SelectObject(dc, old);
+                DeleteObject(font);
+            }
+            DeleteDC(dc);
+            set_dpi(96);
+        }
     }
 }

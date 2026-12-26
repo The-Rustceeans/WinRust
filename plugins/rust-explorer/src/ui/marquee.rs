@@ -17,7 +17,7 @@ pub unsafe fn over_list_area(list: HWND, lp: LPARAM) -> bool {
     in_list_area(r, lp as i16 as i32, ((lp >> 16) & 0xFFFF) as i16 as i32, margin)
 }
 
-/// A left press in the list margins (the gap left of the list and the strip right of the last column) is sent to the
+/// A left press in the list margins (the gap left of the list or either side of the cards) is sent to the
 /// list, so a drag from a margin selects rows the same way as a drag inside the list.
 pub unsafe fn forward_margin_press(h: HWND, wp: WPARAM, lp: LPARAM) -> bool {
     let list = ST.with(|c| c.try_borrow().ok().map_or(ptr::null_mut(), |s| s.list));
@@ -47,7 +47,7 @@ pub unsafe fn forward_margin_press(h: HWND, wp: WPARAM, lp: LPARAM) -> bool {
         return true;
     }
     let left_margin = pt.x < 0;
-    let right_margin = pt.x >= columns_right(cr.right) && pt.x < cr.right;
+    let right_margin = pt.x >= grid_right(cr.right) && pt.x < cr.right;
     if !left_margin && !right_margin { return false; }
     let l = (((pt.y & 0xFFFF) as isize) << 16) | ((pt.x & 0xFFFF) as isize);
     SendMessageW(list, WM_LBUTTONDOWN, wp | 1, l);

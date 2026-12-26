@@ -62,7 +62,9 @@ pub(crate) unsafe fn layout_nav_and_list(cw: i32, ch: i32) {
         if !main_list.is_null() { MoveWindow(main_list, lx, top, new_list_w, h, 1); }
         if !glist.is_null() { MoveWindow(glist, lx, top, new_list_w, h, 1); }
     }
-    if !main_list.is_null() && new_client_w >= old_client_w { fit_browser_columns_w(main_list, new_client_w); }
+    // A height change or a pane can add/remove the scrollbar. Refit to
+    // the actual client, even if the predicted width did not change.
+    if !main_list.is_null() { fit_browser_columns(main_list); }
     if live {
         if !active_list.is_null() {
             SendMessageW(active_list, WM_SETREDRAW, 1, 0);

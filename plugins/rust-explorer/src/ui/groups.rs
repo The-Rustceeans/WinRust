@@ -84,7 +84,7 @@ pub(crate) unsafe fn icon_heading_bands(list: HWND) -> Vec<(usize, RECT, bool)> 
     if header_h <= 0 { header_h = sc(26); }
     HDR_H.set(header_h);
     // small icons have no blank strip above their first row, as the pictures do: the heading keeps to its own band
-    heading_rows(found, columns_right(cr.right), cr.bottom, if viewmode::small() { header_h } else { sc(ROW_H) })
+    heading_rows(found, grid_right(cr.right), cr.bottom, if viewmode::small() { header_h } else { sc(ROW_H) })
 }
 
 /// Builds the heading rows from the groups' boxes: `found` holds (bucket, group top, folded, band bottom) in any order.
