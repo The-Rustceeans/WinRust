@@ -271,10 +271,7 @@ impl IDropTarget_Impl for DropT_Impl {
             return Ok(());
         }
         self.notify_drop(&o, pt, eff);
-        if crate::undo::shell_paste(self.main as *mut c_void, !copy, &paths, &to) {
-            unsafe { *e = eff }; // the source hears what was done only when it was
-        }
-        unsafe { let _ = PostMessageW(Some(HWND(self.main as *mut c_void)), crate::WM_APP, WPARAM(0), LPARAM(0)); }
+        unsafe { *e = super::drop_async::dispatch_drop(self.main, o.ok().ok(), paths, to, !copy, eff, crate::actions::AfterTransfer::Refresh) };
         Ok(())
     }
 }

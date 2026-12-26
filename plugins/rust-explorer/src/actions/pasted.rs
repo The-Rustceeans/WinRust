@@ -7,11 +7,15 @@ thread_local! {
     static ARRIVED: RefCell<Vec<PathBuf>> = const { RefCell::new(Vec::new()) };
 }
 
+/// Remembers the current selection before a drop transfer so items arriving in the current folder can be selected.
+pub(crate) fn remember_selection() {
+    BEFORE.set(selected().2);
+}
+
 /// Ctrl+V and the menus: pastes into `dir`, then lists the folder again.
 pub(crate) fn paste_here(h: HWND, dir: &PathBuf) {
-    BEFORE.set(selected().2);
-    paste(h, dir);
-    if ARRIVED.with_borrow(Vec::is_empty) && jobs::busy() { return; } // on its way: WM_JOB shows it
+    remember_selection();
+    if paste(h, dir) { return; } // on its way: WM_JOB / WM_SHELL_TRANSFER shows it
     show_pasted(h);
 }
 

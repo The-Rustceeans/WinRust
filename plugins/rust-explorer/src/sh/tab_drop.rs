@@ -81,10 +81,7 @@ impl IDropTarget_Impl for TabDrop_Impl {
         let copy = eff == DROPEFFECT_COPY;
         let paths: Vec<PathBuf> = to_do(paths, &to, copy).into_iter().filter(|p| !to.starts_with(p)).collect();
         if paths.is_empty() || eff == DROPEFFECT_NONE { return Ok(()); }
-        if crate::undo::shell_paste(self.main as *mut c_void, !copy, &paths, &to) {
-            unsafe { *e = eff };
-        }
-        unsafe { let _ = PostMessageW(Some(HWND(self.main as *mut c_void)), WM_APP, WPARAM(0), LPARAM(0)); }
+        unsafe { *e = super::drop_async::dispatch_drop(self.main, o.ok().ok(), paths, to, !copy, eff, crate::actions::AfterTransfer::Refresh) };
         Ok(())
     }
 }

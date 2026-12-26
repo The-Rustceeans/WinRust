@@ -204,7 +204,13 @@ pub fn can_fast_copy(from: &[PathBuf], to: &Path) -> bool {
         return false;
     }
     let to_c = fs::canonicalize(to).ok();
-    from.iter().all(|p| p.has_root() && fs::symlink_metadata(p).is_ok() && !same_or_inside(to, to_c.as_deref(), p))
+    from.iter().all(|p| {
+        if !p.has_root() { return false; }
+        let Ok(md) = fs::symlink_metadata(p) else { return false };
+        // Plain regular files cannot contain `to`; skip canonicalize (which opens a handle per file) for them.
+        if !md.is_dir() && !md.file_type().is_symlink() { return true; }
+        !same_or_inside(to, to_c.as_deref(), p)
+    })
 }
 
 /// `p` is the very item sitting at `dst` (same folder, maybe spelled differently: clipboard and address bar can differ).

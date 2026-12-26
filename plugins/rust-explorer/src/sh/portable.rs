@@ -1,5 +1,5 @@
 use std::{cell::RefCell, ffi::c_void, path::{Path, PathBuf}};
-use windows::{core::*, Win32::{Foundation::*, System::Com::*, UI::{Shell::*, WindowsAndMessaging::SW_SHOWNORMAL}}};
+use windows::{core::*, Win32::{Foundation::*, System::Com::*, UI::{Shell::{Common::ITEMIDLIST, *}, WindowsAndMessaging::SW_SHOWNORMAL}}};
 
 // ---------- phones, cameras and other portable (MTP) devices ----------
 // They are not drives: Windows shows them under This PC through the shell. Their folders get readable paths here
@@ -141,6 +141,50 @@ pub fn portable_rows(dir: &PathBuf) -> Option<Vec<(String, bool)>> {
             Some((shown, folder))
         }).collect())
     }
+}
+
+/// Apartment-agnostic shell item identifier for marshaling cached portable (MTP) items to a background STA worker.
+pub struct PortablePidl(*mut ITEMIDLIST);
+unsafe impl Send for PortablePidl {}
+impl Drop for PortablePidl {
+    fn drop(&mut self) {
+        if !self.0.is_null() { unsafe { CoTaskMemFree(Some(self.0 as *const c_void)) }; }
+    }
+}
+
+/// Captures PIDLs on the UI thread for any portable paths in `paths` or `dest` so a background STA worker can bind them.
+pub fn marshal_portable(paths: &[PathBuf], dest: &PathBuf) -> Vec<(PathBuf, PortablePidl)> {
+    let mut out = Vec::new();
+    for p in paths.iter().chain(std::iter::once(dest)) {
+        if !is_portable(p) || out.iter().any(|(seen, _)| seen == p) { continue; }
+        let Some(it) = ITEMS.with_borrow(|m| m.get(p).cloned()) else { continue };
+        if let Ok(pidl) = unsafe { SHGetIDListFromObject(&it) } {
+            out.push((p.clone(), PortablePidl(pidl)));
+        }
+    }
+    out
+}
+
+/// Keeps worker-thread `IShellItem` entries alive for the duration of a background transfer and drops them before `OleUninitialize`.
+pub struct PortableScope(Vec<PathBuf>);
+impl Drop for PortableScope {
+    fn drop(&mut self) {
+        ITEMS.with_borrow_mut(|m| {
+            for p in &self.0 { m.remove(p); }
+        });
+    }
+}
+
+/// Registers marshaled portable PIDLs in the calling STA thread's `ITEMS` map.
+pub fn enter_portable(pidls: Vec<(PathBuf, PortablePidl)>) -> PortableScope {
+    let mut keys = Vec::with_capacity(pidls.len());
+    for (path, pidl) in pidls {
+        if let Ok(item) = unsafe { SHCreateItemFromIDList::<IShellItem>(pidl.0) } {
+            ITEMS.with_borrow_mut(|m| { m.insert(path.clone(), item); });
+            keys.push(path);
+        }
+    }
+    PortableScope(keys)
 }
 
 /// Opens a file on a device with its default app (the shell copies it out first, as Explorer does).

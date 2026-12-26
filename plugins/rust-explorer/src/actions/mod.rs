@@ -157,8 +157,10 @@ mod open;
 pub(crate) use open::{is_lnk, link_runas, shell_execute_path};
 mod paste;
 mod pasted;
+mod shell_transfer;
 pub(super) use pasted::{arrived, paste_here, show_pasted};
 pub(super) use paste::*;
+pub(crate) use shell_transfer::{AfterTransfer, DropTransfer, ShellTransferDone, finish_shell_transfer};
 
 pub(super) fn in_zip() -> bool { zipx::split_zip(&cur_dir()).is_some() }
 

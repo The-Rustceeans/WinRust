@@ -2,7 +2,7 @@ use crate::*;
 use crate::exact as fs;
 use super::{HistoryEvent, UndoAction, record, record_unsupported};
 
-fn paste_plan(paths: &[PathBuf], dir: &Path, clash: bool) -> Vec<(PathBuf, PathBuf)> {
+pub(crate) fn paste_plan(paths: &[PathBuf], dir: &Path, clash: bool) -> Vec<(PathBuf, PathBuf)> {
     if clash {
         return Vec::new();
     }
@@ -18,48 +18,24 @@ fn paste_plan(paths: &[PathBuf], dir: &Path, clash: bool) -> Vec<(PathBuf, PathB
     plan
 }
 
-pub(crate) fn shell_paste(h: HWND, cut: bool, paths: &[PathBuf], dir: &Path) -> bool {
-    let clash = dir.starts_with(sh::PORTABLE) || jobs::clashes(paths, dir);
-    let selected;
-    let paths = if !cut && clash && dir.is_absolute() {
-        if let Some(taken) = copy_conflicts::local(paths, dir) {
-            match copy_conflicts::prompt(h, paths, dir, &taken) {
-                Ok(Some(keep)) if !keep.is_empty() => {
-                    selected = keep.into_iter().map(|i| paths[i].clone()).collect::<Vec<_>>();
-                    // Windows may rename or skip a late collision. Keep the original batch's conservative Undo behavior.
-                    &selected[..]
-                }
-                Ok(_) => return false,
-                Err(e) => { warn(h, &e); return false; }
-            }
-        } else { paths } // a mixed tree or unknown metadata: keep Windows' original conflict/recovery UI
-    } else { paths };
-    let plan = paste_plan(paths, dir, clash);
-    let outcome = sh::fileop(h, if cut { sh::Op::Move } else { sh::Op::Copy }, paths, &dir.to_path_buf());
-    let done = matches!(outcome, sh::Outcome::Done);
+/// Classifies a completed Shell copy/move into `(done, undo_action, invalidate_undo)` on the worker thread so
+/// metadata checks for large batches stay off the UI thread.
+pub(crate) fn classify_shell_outcome(outcome: &sh::Outcome, cut: bool, count: usize, plan: Vec<(PathBuf, PathBuf)>) -> (bool, Option<UndoAction>, bool) {
     match outcome {
         sh::Outcome::Done => {
-            if plan.len() == paths.len() && plan.iter().all(|(src, dst)| !pins::same_path(src, dst) && fs::symlink_metadata(dst).is_ok()) {
+            if plan.len() == count && plan.iter().all(|(src, dst)| !pins::same_path(src, dst) && fs::symlink_metadata(dst).is_ok()) {
                 let action = if cut { UndoAction::Move(plan) } else { UndoAction::Copy(plan) };
-                arrived(&action);
-                record(action);
+                (true, Some(action), false)
             } else {
-                record_unsupported();
+                (true, None, true)
             }
         }
         sh::Outcome::Cancelled | sh::Outcome::Failed(_) => {
             // A failed or cancelled operation may have completed part of the batch before it stopped.
-            if plan.iter().any(|(src, dst)| fs::symlink_metadata(dst).is_ok() || (cut && fs::symlink_metadata(src).is_err())) {
-                record_unsupported();
-            }
+            let partial = plan.iter().any(|(src, dst)| fs::symlink_metadata(dst).is_ok() || (cut && fs::symlink_metadata(src).is_err()));
+            (false, None, partial)
         }
     }
-    done
-}
-
-/// Moves items into a folder through the shell and records the undo (drag onto a folder icon, a tab, ...).
-pub(crate) fn move_to(h: HWND, paths: &[PathBuf], dir: &Path) {
-    shell_paste(h, true, paths, dir);
 }
 
 /// Delete to the Recycle Bin through the shell. The progress sink reports the recycle-bin items created by this
@@ -138,6 +114,37 @@ mod tests {
             paste_plan(&distinct, &target, false),
             vec![(a_notes, target.join("notes.txt")), (b_other, target.join("other.txt"))]
         );
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn classify_shell_outcome_preserves_undo_and_marks_partial_failures() {
+        let d = std::env::temp_dir().join(format!("rx-undo-classify-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let (src_dir, dst_dir) = (d.join("src"), d.join("dst"));
+        std::fs::create_dir_all(&src_dir).unwrap();
+        std::fs::create_dir_all(&dst_dir).unwrap();
+        let (src, dst) = (src_dir.join("a.txt"), dst_dir.join("a.txt"));
+        std::fs::write(&src, "x").unwrap();
+
+        // Cancelled before anything reached the destination: undo history stays intact.
+        let plan = vec![(src.clone(), dst.clone())];
+        let (done, undo, invalidate) = classify_shell_outcome(&sh::Outcome::Cancelled, false, 1, plan.clone());
+        assert!(!done && undo.is_none() && !invalidate);
+
+        // Clean copy completed: undoable Copy action.
+        std::fs::write(&dst, "x").unwrap();
+        let (done, undo, invalidate) = classify_shell_outcome(&sh::Outcome::Done, false, 1, plan.clone());
+        assert!(done && matches!(undo, Some(UndoAction::Copy(ref p)) if *p == plan) && !invalidate);
+
+        // Cancelled after destination file appeared: must invalidate undo history.
+        let (done, undo, invalidate) = classify_shell_outcome(&sh::Outcome::Cancelled, false, 1, plan.clone());
+        assert!(!done && undo.is_none() && invalidate);
+
+        // Done with empty plan (clash/merge): must invalidate undo history.
+        let (done, undo, invalidate) = classify_shell_outcome(&sh::Outcome::Done, false, 1, Vec::new());
+        assert!(done && undo.is_none() && invalidate);
+
         let _ = std::fs::remove_dir_all(&d);
     }
 }

@@ -191,21 +191,26 @@ fn choice_over(pt: &POINTL, e: *mut DROPEFFECT) {
     unsafe { *e = hot.map_or(DROPEFFECT_NONE, |a| a.effect()) };
 }
 
-/// Runs the chosen shell operation. Ok(true) = done (the source then hears COPY/MOVE), false = cancelled/failed.
-fn run_choice(o: &IDataObject, menu: &DropChoiceState, action: DropAction) -> bool {
-    let Ok(paths) = dropped_paths(o) else { return false };
-    let copy = action == DropAction::Copy;
-    let paths = operable_paths(&paths, &menu.folder, copy);
-    if paths.is_empty() { return false; }
-    let hwnd = FENCES.lock().ok().and_then(|f| f.get(menu.fence).map(|f| f.hwnd.get())).unwrap_or(0);
-    if hwnd == 0 { return false; }
-    let hwnd = hwnd as HWND;
-    if !crate::undo::shell_paste(hwnd, !copy, &paths, &menu.folder) { return false; }
+/// Refreshes fence folder sheets and the desktop once an asynchronous drop transfer finishes.
+pub(crate) fn after_transfer(hwnd: HWND) {
     refresh_folder_sheets();
     prune_missing_item_members();
     save();
     reload_desktop(hwnd);
-    true
+}
+
+/// Dispatches the chosen folder copy/move asynchronously via the desktop window's message loop so
+/// neither the drag source (`SHDoDragDrop`) nor the desktop UI blocks on file I/O.
+fn run_choice(o: &IDataObject, menu: &DropChoiceState, action: DropAction) -> DROPEFFECT {
+    let Ok(paths) = dropped_paths(o) else { return DROPEFFECT_NONE };
+    let copy = action == DropAction::Copy;
+    let paths = operable_paths(&paths, &menu.folder, copy);
+    if paths.is_empty() { return DROPEFFECT_NONE; }
+    let hwnd = FENCES.lock().ok().and_then(|f| f.get(menu.fence).map(|f| f.hwnd.get())).unwrap_or(0);
+    if hwnd == 0 { return DROPEFFECT_NONE; }
+    let owner = unsafe { GetWindow(hwnd as HWND, GW_OWNER) };
+    if owner.is_null() { return DROPEFFECT_NONE; }
+    crate::sh::dispatch_drop(owner as isize, Some(o), paths, menu.folder.clone(), !copy, action.effect(), crate::actions::AfterTransfer::Fence(hwnd))
 }
 
 impl IDropTarget_Impl for ChoiceDrop_Impl {
@@ -228,7 +233,7 @@ impl IDropTarget_Impl for ChoiceDrop_Impl {
         let chosen = drop_choice::choice_at_screen(screen).filter(|a| a.allowed(menu.allowed));
         drop_choice::close_all();
         if let Some(action) = chosen {
-            if run_choice(o.ok()?, &menu, action) { unsafe { *e = action.effect(); } }
+            unsafe { *e = run_choice(o.ok()?, &menu, action); }
         }
         Ok(())
     }
