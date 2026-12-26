@@ -73,13 +73,18 @@ pub(super) fn plan_later(
 
     let mut placements = Vec::with_capacity(order.len());
     let mut new_entries = Vec::new();
+    // Occupied cells stay occupied, so an untargeted placement can resume where the last one stopped.
+    let mut cells = grid.cells.iter().copied();
     for i in order {
         let want = if let Some((_, pt)) = pending.filter(|_| is_pending(i)) {
             Some(click_cell(grid, pt))
         } else {
             old.get(&names[i]).map(|&saved_pt| grid.nearest(saved_pt))
         };
-        let cell = grid.free(taken, want);
+        let cell = match want {
+            Some(_) => grid.free(taken, want),
+            None => cells.find(|c| !taken.contains(c)).unwrap_or((0, 0)),
+        };
         taken.insert(cell);
         placements.push((i, cell));
         if !old.contains_key(&names[i]) {
@@ -127,5 +132,17 @@ mod tests {
         assert!(plan.only_new);
         assert_eq!(plan.placements, vec![(0, (1, 1))]);
         assert_eq!(plan.new_entries, vec![("New.txt".to_string(), (100, 90))]);
+    }
+
+    #[test]
+    fn new_items_skip_reserved_and_recovered_cells_then_use_the_full_grid_fallback() {
+        let g = Grid::new(100, 90, &[(0, 0, 200, 270)]);
+        let names = ["A", "Saved", "B", "C", "D", "E"].map(String::from);
+        let old = HashMap::from([(names[1].clone(), (100, 90))]);
+        let mut taken = HashSet::from([(0, 0)]);
+        let plan = plan_later(&g, &names, &old, &[0, 1, 2, 3, 4, 5], &mut taken, None);
+        assert_eq!(plan.placements, [
+            (0, (0, 1)), (1, (1, 1)), (2, (0, 2)), (3, (1, 0)), (4, (1, 2)), (5, (0, 0)),
+        ]);
     }
 }
