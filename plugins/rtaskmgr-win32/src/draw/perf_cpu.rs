@@ -4,7 +4,7 @@ use crate::{data::*, hw::CoreKind, model::*, ui::*};
 use super::{GLayout, GraphSpec, PerfItem, PerfKind, series_color};
 
 fn mb_cache(b: u64) -> String {
-    if b >= 1 << 20 { tf!("{} МБ", "{} MB", ja: "{} MB", pt: "{} MB", zh: "{} MB", es: "{} MB", fr: "{} Mo", tw: "{} MB", uk: "{} МБ", dec(b as f64 / 1_048_576.0, 1)) } else { tf!("{} КБ", "{} KB", ja: "{} KB", pt: "{} KB", zh: "{} KB", es: "{} KB", fr: "{} Ko", tw: "{} KB", uk: "{} КБ", b >> 10) }
+    if b >= 1 << 20 { tf!("{} МБ", "{} MB", ja: "{} MB", pt: "{} MB", zh: "{} MB", es: "{} MB", fr: "{} Mo", tw: "{} MB", uk: "{} МБ", de: "{} MB", dec(b as f64 / 1_048_576.0, 1)) } else { tf!("{} КБ", "{} KB", ja: "{} KB", pt: "{} KB", zh: "{} KB", es: "{} KB", fr: "{} Ko", tw: "{} KB", uk: "{} КБ", de: "{} KB", b >> 10) }
 }
 
 /// Цвет ряда и метка угла для плитки логического процессора (`None` — однородный ЦП).
@@ -79,7 +79,7 @@ pub(super) fn item<'a>(d: &'a Data, dark: bool, full: bool) -> PerfItem<'a> {
     } else {
         vec![]
     };
-    let title = t!("ЦП", "CPU", ja: "CPU", pt: "CPU", zh: "CPU", es: "CPU", fr: "Processeur", tw: "CPU", uk: "ЦП");
+    let title = t!("ЦП", "CPU", ja: "CPU", pt: "CPU", zh: "CPU", es: "CPU", de: "CPU", fr: "Processeur", tw: "CPU", uk: "ЦП");
     PerfItem {
         kind: PerfKind::Cpu,
         title: title.into(),
@@ -91,15 +91,15 @@ pub(super) fn item<'a>(d: &'a Data, dark: bool, full: bool) -> PerfItem<'a> {
         device: d.cpu_brand.clone(),
         stats: if !full { vec![] } else { vec![
             (t!("Использование", "Utilization", ja: "使用率", pt: "Utilização", zh: "利用率", es: "Uso", de: "Auslastung", fr: "Utilisation", tr: "Kullanım", tw: "使用率", uk: "Використання").into(), format!("{:.0}%", last(&s.cpu))),
-            (t!("Скорость", "Speed", ja: "速度", pt: "Velocidade", zh: "速度", es: "Velocidad", de: "Geschwindigkeit", fr: "Vitesse", tr: "Hız", tw: "速度", uk: "Швидкість").into(), tf!("{} ГГц", "{} GHz", ja: "{} GHz", pt: "{} GHz", zh: "{} GHz", es: "{} GHz", tw: "{} GHz", uk: "{} ГГц", dec(speed as f64, 2))),
+            (t!("Скорость", "Speed", ja: "速度", pt: "Velocidade", zh: "速度", es: "Velocidad", de: "Geschwindigkeit", fr: "Vitesse", tr: "Hız", tw: "速度", uk: "Швидкість").into(), tf!("{} ГГц", "{} GHz", ja: "{} GHz", pt: "{} GHz", zh: "{} GHz", es: "{} GHz", de: "{} GHz", tw: "{} GHz", uk: "{} ГГц", dec(speed as f64, 2))),
             (t!("Процессы", "Processes", ja: "プロセス", pt: "Processos", zh: "进程", es: "Procesos", de: "Prozesse", fr: "Processus", tr: "İşlemler", tw: "處理程序", uk: "Процеси").into(), m.processes.to_string()),
-            (t!("Потоки", "Threads", ja: "スレッド", pt: "Threads", zh: "线程", es: "Subprocesos", tr: "İş parçacıkları", tw: "執行緒", uk: "Потоки").into(), m.threads.to_string()),
-            (t!("Дескрипторы", "Handles", ja: "ハンドル", pt: "Identificadores", zh: "句柄", es: "Identificadores", tr: "Tanıtıcılar", tw: "控制代碼", uk: "Дескриптори").into(), m.handles.to_string()),
+            (t!("Потоки", "Threads", ja: "スレッド", pt: "Threads", zh: "线程", es: "Subprocesos", de: "Threads", tr: "İş parçacıkları", tw: "執行緒", uk: "Потоки").into(), m.threads.to_string()),
+            (t!("Дескрипторы", "Handles", ja: "ハンドル", pt: "Identificadores", zh: "句柄", es: "Identificadores", de: "Handles", tr: "Tanıtıcılar", tw: "控制代碼", uk: "Дескриптори").into(), m.handles.to_string()),
             (t!("Время работы", "Up time", ja: "稼働時間", pt: "Tempo de atividade", zh: "运行时间", es: "Tiempo activo", de: "Betriebszeit", fr: "Durée de fonctionnement", tr: "Çalışma süresi", tw: "運作時間", uk: "Час роботи").into(), fmt_uptime(crate::perf::uptime_secs())),
         ] },
         stat_cols: 2,
         facts: if !full { vec![] } else { vec![
-            (t!("Базовая скорость:", "Base speed:", ja: "基本速度:", pt: "Velocidade base:", zh: "基准速度：", es: "Velocidad base:", de: "Basisgeschwindigkeit:", fr: "Vitesse de base :", tr: "Temel hız:", tw: "基本速度：", uk: "Базова швидкість:").into(), tf!("{} ГГц", "{} GHz", ja: "{} GHz", pt: "{} GHz", zh: "{} GHz", es: "{} GHz", tw: "{} GHz", uk: "{} ГГц", dec(si.base_mhz as f64 / 1000.0, 2))),
+            (t!("Базовая скорость:", "Base speed:", ja: "基本速度:", pt: "Velocidade base:", zh: "基准速度：", es: "Velocidad base:", de: "Basisgeschwindigkeit:", fr: "Vitesse de base :", tr: "Temel hız:", tw: "基本速度：", uk: "Базова швидкість:").into(), tf!("{} ГГц", "{} GHz", ja: "{} GHz", pt: "{} GHz", zh: "{} GHz", es: "{} GHz", de: "{} GHz", tw: "{} GHz", uk: "{} ГГц", dec(si.base_mhz as f64 / 1000.0, 2))),
             (t!("Сокетов:", "Sockets:", ja: "ソケット:", pt: "Soquetes:", zh: "插槽：", es: "Sockets:", de: "Sockel:", fr: "Sockets :", tr: "Yuva sayısı:", tw: "通訊端：", uk: "Сокетів:").into(), si.sockets.to_string()),
             (t!("Ядер:", "Cores:", ja: "コア:", pt: "Núcleos:", zh: "核心数：", es: "Núcleos:", de: "Kerne:", fr: "Cœurs :", tr: "Çekirdek sayısı:", tw: "核心：", uk: "Ядер:").into(), sysinfo::System::physical_core_count().unwrap_or(0).to_string()),
             (t!("Логических процессоров:", "Logical processors:", ja: "論理プロセッサ:", pt: "Processadores lógicos:", zh: "逻辑处理器：", es: "Procesadores lógicos:", de: "Logische Prozessoren:", fr: "Processeurs logiques :", tr: "Mantıksal işlemciler:", tw: "邏輯處理器：", uk: "Логічних процесорів:").into(), d.cpu_count.to_string()),

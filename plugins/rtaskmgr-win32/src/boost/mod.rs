@@ -210,7 +210,7 @@ fn run(id: Id, on: bool, donors: &[u32]) -> Result<String, String> {
         Id::Game | Id::Work => profile_off(donors),
         Id::MemNow => {
             let before = winrust_common::mem::lists();
-            winrust_common::mem::purge_standby().map_err(|st| tf!("NTSTATUS 0x{:08X}", "NTSTATUS 0x{:08X}", ar: "NTSTATUS 0x{:08X}", ja: "NTSTATUS 0x{:08X}", pt: "NTSTATUS 0x{:08X}", zh: "NTSTATUS 0x{:08X}", es: "NTSTATUS 0x{:08X}", fr: "NTSTATUS 0x{ :08X}", tw: "NTSTATUS 0x{:08X}", uk: "NTSTATUS 0x{:08X}", st as u32))?;
+            winrust_common::mem::purge_standby().map_err(|st| tf!("NTSTATUS 0x{:08X}", "NTSTATUS 0x{:08X}", ar: "NTSTATUS 0x{:08X}", ja: "NTSTATUS 0x{:08X}", pt: "NTSTATUS 0x{:08X}", zh: "NTSTATUS 0x{:08X}", es: "NTSTATUS 0x{:08X}", fr: "NTSTATUS 0x{ :08X}", tw: "NTSTATUS 0x{:08X}", uk: "NTSTATUS 0x{:08X}", de: "NTSTATUS 0x{:08X}", st as u32))?;
             let freed = match (before, winrust_common::mem::lists()) {
                 (Some(a), Some(b)) => b.free.saturating_sub(a.free),
                 _ => 0,

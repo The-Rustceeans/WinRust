@@ -10,12 +10,12 @@ pub struct KnownFolder { pub path: PathBuf, pub label: &'static str, pub glyph: 
 
 pub fn known_folders() -> Vec<KnownFolder> {
     [
-        (&FOLDERID_Desktop, t!("Рабочий стол", "Desktop", ar: "سطح المكتب", ja: "デスクトップ", pt: "Área de Trabalho", zh: "桌面", es: "Escritorio", fr: "Bureau", tr: "Masaüstü", tw: "桌面", ko: "바탕 화면", uk: "Робочий стіл"), "\u{E7F4}"),
-        (&FOLDERID_Downloads, t!("Загрузки", "Downloads", ar: "التنزيلات", ja: "ダウンロード", pt: "Downloads", zh: "下载", es: "Descargas", fr: "Téléchargements", tr: "İndirilenler", tw: "下載", ko: "다운로드", uk: "Завантаження"), "\u{E896}"),
+        (&FOLDERID_Desktop, t!("Рабочий стол", "Desktop", ar: "سطح المكتب", ja: "デスクトップ", pt: "Área de Trabalho", zh: "桌面", es: "Escritorio", fr: "Bureau", tr: "Masaüstü", tw: "桌面", ko: "바탕 화면", uk: "Робочий стіл", de: "Desktop"), "\u{E7F4}"),
+        (&FOLDERID_Downloads, t!("Загрузки", "Downloads", ar: "التنزيلات", ja: "ダウンロード", pt: "Downloads", zh: "下载", es: "Descargas", fr: "Téléchargements", tr: "İndirilenler", tw: "下載", ko: "다운로드", uk: "Завантаження", de: "Downloads"), "\u{E896}"),
         (&FOLDERID_Documents, t!("Документы", "Documents", ar: "المستندات", ja: "ドキュメント", pt: "Documentos", zh: "文档", es: "Documentos", de: "Dokumente", tr: "Belgeler", tw: "文件", ko: "문서", uk: "Документи"), "\u{E8A5}"),
         (&FOLDERID_Pictures, t!("Изображения", "Pictures", ar: "الصور", ja: "ピクチャ", pt: "Imagens", zh: "图片", es: "Imágenes", de: "Bilder", fr: "Images", tr: "Resimler", tw: "圖片", ko: "사진", uk: "Зображення"), "\u{E91B}"),
         (&FOLDERID_Music, t!("Музыка", "Music", ar: "الموسيقى", ja: "ミュージック", pt: "Música", zh: "音乐", es: "Música", de: "Musik", fr: "Musique", tr: "Müzik", tw: "音樂", ko: "음악", uk: "Музика"), "\u{E8D6}"),
-        (&FOLDERID_Videos, t!("Видео", "Videos", ar: "مقاطع الفيديو", ja: "ビデオ", pt: "Vídeos", zh: "视频", es: "Vídeos", fr: "Vidéos", tr: "Videolar", tw: "影片", ko: "동영상", uk: "Відео"), "\u{E714}"),
+        (&FOLDERID_Videos, t!("Видео", "Videos", ar: "مقاطع الفيديو", ja: "ビデオ", pt: "Vídeos", zh: "视频", es: "Vídeos", fr: "Vidéos", tr: "Videolar", tw: "影片", ko: "동영상", uk: "Відео", de: "Videos"), "\u{E714}"),
     ].into_iter().filter_map(|(id, label, glyph)| {
         let path = crate::sh::known_dir(id).and_then(|p| normalize(&p))?;
         path.is_dir().then_some(KnownFolder { path, label, glyph })

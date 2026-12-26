@@ -129,7 +129,7 @@ unsafe fn paint(hw: HWND) {
             let icon_r = RECT { left: r.left + sc(14), top: r.top, right: r.left + sc(34), bottom: r.bottom - sc(2) };
             let txt_r = RECT { left: r.left + sc(36), top: r.top, right: r.right - sc(8), bottom: r.bottom - sc(2) };
             color_draws.push(("😊", icon_r, true, col));
-            text(mem, t!("Эмодзи", "Emoji", ar: "رموز تعبيرية", zh: "表情", es: "Emoji", tw: "表情符號", uk: "Емодзі"), txt_r, col, DT_LEFT);
+            text(mem, t!("Эмодзи", "Emoji", ar: "رموز تعبيرية", zh: "表情", es: "Emoji", tw: "表情符號", uk: "Емодзі", de: "Emoji"), txt_r, col, DT_LEFT);
         } else {
             text(mem, t!("Ω  Символы", "Ω  Symbols", ar: "Ω  الرموز", zh: "Ω  符号", es: "Ω  Símbolos", tw: "Ω  符號", uk: "Ω  Символи", fr: "Ω  Symboles", de: "Ω  Symbole", tr: "Ω  Simgeler"), r, col, DT_CENTER);
         }

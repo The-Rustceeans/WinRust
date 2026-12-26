@@ -125,7 +125,7 @@ pub(super) unsafe fn position_rows() -> Vec<Row> {
         rows.push(head(t!("Плавающий док", "Floating dock", ar: "رصيف عائم", zh: "悬浮停靠栏", tw: "浮動 Dock", es: "Dock flotante", ja: "フローティングドック", pt: "Doca flutuante", uk: "Плавучий док", fr: "Dock flottant", de: "Schwebendes Dock", tr: "Yüzen dock")));
     }
     if st::autohide() && !matches!(st::style(), Style::Dock | Style::Mac) {
-        rows.push(toggle(t!("Плавающая панель", "Floating bar", ar: "شريط عائم", ja: "フローティングバー", pt: "Barra flutuante", zh: "悬浮任务栏", es: "Barra flotante", fr: "Barre flottante", tw: "浮動工作列", uk: "Плавальна панель"), st::floating(), || {
+        rows.push(toggle(t!("Плавающая панель", "Floating bar", ar: "شريط عائم", ja: "フローティングバー", pt: "Barra flutuante", zh: "悬浮任务栏", es: "Barra flotante", fr: "Barre flottante", tw: "浮動工作列", uk: "Плавальна панель", de: "Schwebende Leiste"), st::floating(), || {
             st::set_floating(!st::floating());
             relook(true);
         }));
@@ -181,7 +181,7 @@ pub(super) unsafe fn buttons_rows() -> Vec<Row> {
             relook(true);
         }),
         toggle(t!("Пуск перед поиском и задачами", "Start before Search and Task View", ar: "ابدأ قبل البحث وعرض المهام", ja: "スタートを検索とタスク ビューの前に", pt: "Iniciar antes da Pesquisa e da Visão de Tarefas", zh: "开始按钮在搜索和任务视图之前", es: "Inicio antes de Buscar y Vista de tareas", de: "Start vor Suche und Aufgabenansicht", fr: "Démarrer avant Recherche et Affichage des tâches", tr: "Başlat, Arama ve Görev Görünümü'nden önce", tw: "「開始」按鈕位於「搜尋」和「工作檢視」之前", ko: "시작 버튼을 검색 및 작업 보기 앞에 배치", uk: "Пуск перед пошуком і завданнями"), crate::opt(Opt::StartFirst) != 0, tb(|| flip(Opt::StartFirst))),
-        toggle(t!("Не группировать окна (показывать заголовки)", "Never combine taskbar buttons (show labels)", ar: "عدم تجميع أزرار شريط المهام أبدًا (إظهار التسميات)", ja: "タスクバーのボタンを結合しない（ラベルを表示）", pt: "Nunca combinar botões (mostrar títulos)", zh: "从不合并任务栏按钮（显示标题）", es: "No combinar nunca los botones de la barra (mostrar etiquetas)", fr: "Ne pas combiner les boutons de la barre des tâches (afficher les libellés)", ko: "작업 표시줄 단추를 합치지 않음 (레이블 표시)", tw: "永不合併工作列按鈕（顯示標籤）", uk: "Не групувати вікна (показувати заголовки)"), crate::opt(Opt::NeverCombine) != 0, || {
+        toggle(t!("Не группировать окна (показывать заголовки)", "Never combine taskbar buttons (show labels)", ar: "عدم تجميع أزرار شريط المهام أبدًا (إظهار التسميات)", ja: "タスクバーのボタンを結合しない（ラベルを表示）", pt: "Nunca combinar botões (mostrar títulos)", zh: "从不合并任务栏按钮（显示标题）", es: "No combinar nunca los botones de la barra (mostrar etiquetas)", fr: "Ne pas combiner les boutons de la barre des tâches (afficher les libellés)", ko: "작업 표시줄 단추를 합치지 않음 (레이블 표시)", tw: "永不合併工作列按鈕（顯示標籤）", uk: "Не групувати вікна (показувати заголовки)", de: "Schaltflächen nie gruppieren (Beschriftungen anzeigen)"), crate::opt(Opt::NeverCombine) != 0, || {
             flip(Opt::NeverCombine);
             refresh_buttons();
             second::invalidate();

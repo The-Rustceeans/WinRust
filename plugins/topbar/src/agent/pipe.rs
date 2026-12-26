@@ -225,7 +225,7 @@ fn apply(a: &mut super::Agent, e: event::Event, now: u64, ask: Option<(u64, std:
                 a.working = None;
             }
             if e.name == "Stop" {
-                a.notice = Some(format!("{} · {}", e.project, t!("готово", "done", ar: "تم", zh: "完成", tw: "完成", es: "listo", uk: "готово")));
+                a.notice = Some(format!("{} · {}", e.project, t!("готово", "done", ar: "تم", zh: "完成", tw: "完成", es: "listo", uk: "готово", de: "fertig")));
             }
         }
         "PermissionRequest" => {

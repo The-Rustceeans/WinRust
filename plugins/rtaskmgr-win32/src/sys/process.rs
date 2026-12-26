@@ -25,7 +25,7 @@ pub(super) fn with_proc<T>(pid: u32, access: u32, f: impl FnOnce(HANDLE) -> T) -
 pub static PRIORITIES: std::sync::LazyLock<[(&'static str, u32); 5]> = std::sync::LazyLock::new(|| [
     (t!("Низкий", "Low", ar: "منخفضة", ja: "低", pt: "Baixa", zh: "低", es: "Baja", de: "Niedrig", fr: "Faible", tr: "Düşük", tw: "低", uk: "Низький"), IDLE_PRIORITY_CLASS),
     (t!("Ниже среднего", "Below normal", ar: "أدنى من العادية", ja: "通常以下", pt: "Abaixo do normal", zh: "低于正常", es: "Por debajo de lo normal", de: "Niedriger als normal", fr: "Inférieure à la normale", tr: "Normalin altında", tw: "低於標準", uk: "Нижче середнього"), BELOW_NORMAL_PRIORITY_CLASS),
-    (t!("Обычный", "Normal", ar: "عادي", ja: "通常", pt: "Normal", zh: "正常", es: "Normal", tw: "標準", ko: "기본", uk: "Звичайний"), NORMAL_PRIORITY_CLASS),
+    (t!("Обычный", "Normal", ar: "عادي", ja: "通常", pt: "Normal", zh: "正常", es: "Normal", tw: "標準", ko: "기본", uk: "Звичайний", de: "Normal"), NORMAL_PRIORITY_CLASS),
     (t!("Выше среднего", "Above normal", ar: "أعلى من العادية", ja: "通常以上", pt: "Acima do normal", zh: "高于正常", es: "Por encima de lo normal", de: "Höher als normal", fr: "Supérieure à la normale", tr: "Normalin üstünde", tw: "高於標準", uk: "Вище середнього"), ABOVE_NORMAL_PRIORITY_CLASS),
     (t!("Высокий", "High", ar: "عالية", ja: "高", pt: "Alta", zh: "高", es: "Alta", de: "Hoch", fr: "Élevée", tr: "Yüksek", tw: "高", uk: "Високий"), HIGH_PRIORITY_CLASS),
 ]);

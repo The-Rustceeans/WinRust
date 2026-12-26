@@ -183,7 +183,7 @@ pub(crate) fn undo_journal(path: &Path, read: io::Result<String>, mut restore: i
     for (line, entry) in entries.into_iter().rev() {
         let ok = restore(entry);
         failed += !ok as u32;
-        println!("{}", tf!("{0}  {1}", "{0}  {1}", ar: "{0}  {1}", ja: "{0}  {1}", pt: "{0}  {1}", zh: "{0}  {1}", es: "{0}  {1}", tw: "{0}  {1}", uk: "{0}  {1}", restored(ok), line));
+        println!("{}", tf!("{0}  {1}", "{0}  {1}", ar: "{0}  {1}", ja: "{0}  {1}", pt: "{0}  {1}", zh: "{0}  {1}", es: "{0}  {1}", tw: "{0}  {1}", uk: "{0}  {1}", de: "{0}  {1}", restored(ok), line));
     }
     if failed > 0 {
         return Err(tf!("{failed} элемент(ов) не восстановлено; файл отмены сохранён в {}", "{failed} item(s) not restored; the undo file is kept at {}", ar: "لم تُستعد {failed} عنصر(ات)؛ يُحتفظ بملف التراجع في {}", ja: "{failed} 件を元に戻せませんでした。元に戻すファイルは {} に残っています", pt: "{failed} item(ns) não restaurado(s); o arquivo de desfazer foi mantido em {}", zh: "{failed} 项未能恢复；撤销文件保留在 {}", es: "{failed} elemento(s) sin restaurar; el archivo para deshacer se conserva en {}", de: "{failed} Element(e) nicht wiederhergestellt; die Rückgängig-Datei bleibt unter {} erhalten", fr: "{failed} élément(s) non restauré(s) ; le fichier d’annulation est conservé dans {}", tr: "{failed} öğe geri yüklenemedi; geri alma dosyası burada: {}", tw: "{failed} 個項目未能還原；還原檔案已保留於 {}", uk: "{failed} ел. не відновлено; файл скасування збережено в {}", path.display()));

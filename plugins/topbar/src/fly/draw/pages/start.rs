@@ -164,7 +164,7 @@ pub(in crate::fly::draw) unsafe fn paint_start(dc: HDC, _k: Kind, w: i32, h: i32
                     SelectObject(dc, f_txt);
                     continue;
                 }
-                let kind = if sel && !q.is_empty() { "Enter ↵" } else if app.is_store { t!("Приложение", "App", ar: "تطبيق", ja: "アプリ", pt: "App", ar: "تطبيق", zh: "应用", es: "Aplicación", fr: "Application", tr: "Uygulama", tw: "應用程式", uk: "Програма") } else { "" };
+                let kind = if sel && !q.is_empty() { "Enter ↵" } else if app.is_store { t!("Приложение", "App", ar: "تطبيق", ja: "アプリ", pt: "App", ar: "تطبيق", zh: "应用", es: "Aplicación", fr: "Application", tr: "Uygulama", tw: "應用程式", uk: "Програма", de: "App") } else { "" };
                 draw_list_row_text(dc, rc, rc.left + sc(46), &app.name, kind, f_txt, f_small);
             }
         }

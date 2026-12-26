@@ -55,12 +55,12 @@ pub(crate) fn wu_rows() -> Vec<Row> {
     let s = wu::state();
     let found = s.found.clone().unwrap_or_default();
     let status = wu_status(&s);
-    let mut rows = vec![Row::Header(t!("Центр обновления Windows", "Windows Update", ar: "Windows Update", ja: "Windows Update", pt: "Windows Update", zh: "Windows 更新", es: "Windows Update", tw: "Windows Update", uk: "Центр оновлення Windows", fr: "Windows Update", de: "Windows Update", tr: "Windows Update").into()), Row::Info(t!("Состояние", "Status", ar: "الحالة", ja: "状態", pt: "Status", zh: "状态", es: "Estado", fr: "État", tr: "Durum", tw: "狀態", uk: "Стан").into(), status)];
+    let mut rows = vec![Row::Header(t!("Центр обновления Windows", "Windows Update", ar: "Windows Update", ja: "Windows Update", pt: "Windows Update", zh: "Windows 更新", es: "Windows Update", tw: "Windows Update", uk: "Центр оновлення Windows", fr: "Windows Update", de: "Windows Update", tr: "Windows Update").into()), Row::Info(t!("Состояние", "Status", ar: "الحالة", ja: "状態", pt: "Status", zh: "状态", es: "Estado", fr: "État", tr: "Durum", tw: "狀態", uk: "Стан", de: "Status").into(), status)];
     if !s.note.is_empty() {
         rows.push(Row::Info(t!("Результат", "Result", ar: "النتيجة", ja: "結果", pt: "Resultado", zh: "结果", es: "Resultado", de: "Ergebnis", fr: "Résultat", tr: "Sonuç", tw: "結果", uk: "Результат").into(), s.note.clone()));
     }
     for f in found.iter().filter(|f| !f.optional).take(30) {
-        rows.push(Row::Info(t!("Обновление", "Update", ar: "التحديث", ja: "更新", pt: "Atualizar", zh: "更新", es: "Actualizar", fr: "Mettre à jour", tr: "Güncelle", tw: "更新", uk: "Оновлення").into(), f.title.clone()));
+        rows.push(Row::Info(t!("Обновление", "Update", ar: "التحديث", ja: "更新", pt: "Atualizar", zh: "更新", es: "Actualizar", fr: "Mettre à jour", tr: "Güncelle", tw: "更新", uk: "Оновлення", de: "Update").into(), f.title.clone()));
     }
     let idle = s.busy.is_none();
     if idle {

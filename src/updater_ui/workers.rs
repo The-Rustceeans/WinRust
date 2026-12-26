@@ -79,7 +79,7 @@ pub(super) fn spawn_demo_apply(hwnd: HWND, st: Arc<Mutex<State>>, version: Strin
         s.row_state.insert(id, RowBadge::Waiting);
     }
     s.prog_label = tf!("Обновление до {version}…", "Updating to {version}…", ar: "جارٍ التحديث إلى {version}…", ja: "{version} に更新中…", pt: "Atualizando para {version}…", zh: "正在更新到 {version}…", es: "Actualizando a {version}…", de: "Wird auf {version} aktualisiert…", fr: "Mise à jour vers {version}…", tr: "{version} sürümüne güncelleniyor…", tw: "正在更新至 {version}…", ko: "{version}(으)로 업데이트 중…", uk: "Оновлення до {version}…");
-    s.status = tf!("Демо-обновление до {version}…", "Demo: updating to {version}…", ar: "عرض تجريبي: جارٍ التحديث إلى {version}…", ja: "デモ: {version} に更新中…", pt: "Demo: atualizando para {version}…", zh: "演示：正在更新到 {version}…", es: "Demostración: actualizando a {version}.", tw: "示範：正在更新至 {version}…", uk: "Демооновлення до {version}…");
+    s.status = tf!("Демо-обновление до {version}…", "Demo: updating to {version}…", ar: "عرض تجريبي: جارٍ التحديث إلى {version}…", ja: "デモ: {version} に更新中…", pt: "Demo: atualizando para {version}…", zh: "演示：正在更新到 {version}…", es: "Demostración: actualizando a {version}.", tw: "示範：正在更新至 {version}…", uk: "Демооновлення до {version}…", de: "Demo: Aktualisierung auf {version}…");
     drop(s);
     let h = hwnd as isize;
     post(h);
@@ -110,7 +110,7 @@ pub(super) fn spawn_demo_apply(hwnd: HWND, st: Arc<Mutex<State>>, version: Strin
         let demo_stale: HashSet<&'static str> = comps.iter().map(|&(id, _)| id).collect();
         apply_restart_state(&mut s, demo_stale);
         s.status = if s.restart_needed.is_empty() {
-            tf!("Демо завершено ({version})", "Demo complete ({version}) — nothing changed on disk", ar: "اكتمل العرض التجريبي ({version}) — لم يتغير شيء على القرص", tw: "示範完成 ({version}) — 磁碟未變更", uk: "Демо завершено ({version}) — на диску нічого не змінено", es: "Demostración completada ({version}) - no se cambió nada en el disco")
+            tf!("Демо завершено ({version})", "Demo complete ({version}) — nothing changed on disk", ar: "اكتمل العرض التجريبي ({version}) — لم يتغير شيء على القرص", tw: "示範完成 ({version}) — 磁碟未變更", uk: "Демо завершено ({version}) — на диску нічого не змінено", es: "Demostración completada ({version}) - no se cambió nada en el disco", de: "Demo abgeschlossen ({version}) — auf dem Datenträger wurde nichts geändert")
         } else {
             restart_banner(s.restart_needed.len())
         };

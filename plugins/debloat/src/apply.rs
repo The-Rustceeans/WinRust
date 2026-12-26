@@ -35,7 +35,7 @@ pub(crate) fn plan(g: Group) {
     for (key, value, data, why) in regs {
         let state = match reg_val(key, value) {
             Val::Dword(d) if d == data => t!("уже установлено", "already set", ar: "مضبوطة بالفعل", ja: "設定済み", pt: "já definido", zh: "已设置", es: "ya establecido", de: "bereits gesetzt", fr: "déjà configuré", tr: "zaten ayarlı", tw: "已設定", uk: "уже встановлено").to_string(),
-            Val::Dword(d) => tf!("{d} -> {data}", "{d} -> {data}", ar: "{d} -> {data}", ja: "{d} -> {data}", pt: "{d} -> {data}", zh: "{d} -> {data}", es: "{d} -> {data}", tw: "{d} -> {data}", uk: "{d} -> {data}"),
+            Val::Dword(d) => tf!("{d} -> {data}", "{d} -> {data}", ar: "{d} -> {data}", ja: "{d} -> {data}", pt: "{d} -> {data}", zh: "{d} -> {data}", es: "{d} -> {data}", tw: "{d} -> {data}", uk: "{d} -> {data}", de: "{d} -> {data}"),
             Val::Missing => tf!("(нет) -> {data}", "(none) -> {data}", ar: "(لا شيء) -> {data}", ja: "(なし) -> {data}", pt: "(nenhum) -> {data}", zh: "（无） -> {data}", es: "(nada) -> {data}", de: "(keine) -> {data}", fr: "(aucun) -> {data}", tr: "(yok) -> {data}", tw: "（無） -> {data}", uk: "(немає) -> {data}"),
             Val::Other => t!("не DWORD, не трогаем", "not a DWORD, left alone", ar: "ليست DWORD، تُركت كما هي", ja: "DWORD ではないため変更しません", pt: "não é DWORD, mantido", zh: "不是 DWORD，保持不变", es: "no es un DWORD, se deja como está", de: "kein DWORD, bleibt unverändert", fr: "n’est pas un DWORD, laissé inchangé", tr: "DWORD değil, dokunulmadı", tw: "非 DWORD 類型，保持不變", uk: "не DWORD, не чіпаємо").into(),
         };
@@ -121,7 +121,7 @@ fn apply_services_with(list: &[(&str, &str)], log: &mut Log, mut query: impl FnM
                 let ok = log.record(&format!("svc|{svc}|{mode}"), || set_start(svc, "disabled"))?;
                 if ok { stop(svc); }
                 failed += !ok as u32;
-                println!("{}", tf!("{0}  {1}: {2} -> disabled", "{0}  {1}: {2} -> disabled", ar: "{0}  {1}: {2} -> معطّلة", ja: "{0}  {1}: {2} -> disabled", pt: "{0}  {1}: {2} -> disabled", zh: "{0}  {1}: {2} -> disabled", es: "{0}  {1}: {2} -> deshabilitado", fr: "{0}  {1} : {2} -> désactivé", tr: "{0}  {1}: {2} -> kapalı", tw: "{0}  {1}：{2} -> disabled", uk: "{0}  {1}: {2} -> вимкнено", done(ok), svc, mode));
+                println!("{}", tf!("{0}  {1}: {2} -> disabled", "{0}  {1}: {2} -> disabled", ar: "{0}  {1}: {2} -> معطّلة", ja: "{0}  {1}: {2} -> disabled", pt: "{0}  {1}: {2} -> disabled", zh: "{0}  {1}: {2} -> disabled", es: "{0}  {1}: {2} -> deshabilitado", fr: "{0}  {1} : {2} -> désactivé", tr: "{0}  {1}: {2} -> kapalı", tw: "{0}  {1}：{2} -> disabled", uk: "{0}  {1}: {2} -> вимкнено", de: "{0}  {1}: {2} -> deaktiviert", done(ok), svc, mode));
             }
         }
     }
@@ -145,7 +145,7 @@ fn apply_regs(list: &[(&str, &str, u32, &str)], log: &mut Log) -> Result<u32, St
         };
         let ok = log.record(&format!("reg|{key}|{value}|{old}"), || reg_set(key, value, *data))?;
         failed += !ok as u32;
-        println!("{}", tf!("{0}  {value} = {data}", "{0}  {value} = {data}", ar: "{0}  {value} = {data}", ja: "{0}  {value} = {data}", pt: "{0}  {value} = {data}", zh: "{0}  {value} = {data}", es: "{0}  {value} = {data}", tw: "{0}  {value} = {data}", uk: "{0}  {value} = {data}", done(ok)));
+        println!("{}", tf!("{0}  {value} = {data}", "{0}  {value} = {data}", ar: "{0}  {value} = {data}", ja: "{0}  {value} = {data}", pt: "{0}  {value} = {data}", zh: "{0}  {value} = {data}", es: "{0}  {value} = {data}", tw: "{0}  {value} = {data}", uk: "{0}  {value} = {data}", de: "{0}  {value} = {data}", done(ok)));
     }
     Ok(failed)
 }
@@ -269,7 +269,7 @@ pub(crate) fn apply(g: Group) -> Result<(), String> {
     let d = dir.display().to_string();
     let _ = run("icacls.exe", &[&d, "/setowner", "*S-1-5-32-544", "/Q"]);
     let _ = run("icacls.exe", &[&d, "/inheritance:r", "/grant:r", "*S-1-5-32-544:(OI)(CI)F", "*S-1-5-18:(OI)(CI)F", "*S-1-5-32-545:(OI)(CI)RX", "/Q"]);
-    let f = OpenOptions::new().create(true).append(true).open(&path).map_err(|e| tf!("{}: {e}", "{}: {e}", ar: "{}: {e}", ja: "{}: {e}", pt: "{}: {e}", zh: "{}: {e}", es: "{}: {e}", fr: "{} : {e}", tw: "{}：{e}", uk: "{}: {e}", path.display()))?;
+    let f = OpenOptions::new().create(true).append(true).open(&path).map_err(|e| tf!("{}: {e}", "{}: {e}", ar: "{}: {e}", ja: "{}: {e}", pt: "{}: {e}", zh: "{}: {e}", es: "{}: {e}", fr: "{} : {e}", tw: "{}：{e}", uk: "{}: {e}", de: "{}: {e}", path.display()))?;
     let mut log = Log(f, path.clone());
     let result = (|| Ok::<u32, String>(match g {
         Group::Base => {

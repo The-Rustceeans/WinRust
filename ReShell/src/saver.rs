@@ -58,7 +58,7 @@ pub fn run(on: bool) -> i32 {
     let cur = get_hz();
     if cur != 60 {
         if !hz_file().exists() { let _ = fs::write(hz_file(), cur.to_string()); } // remember for 'off'
-        if !set_hz(60) { eprintln!("{}", winrust_common::t!("60 Hz not supported on this display", "60 Hz not supported on this display", ar: "60 Hz غير مدعومة على شاشة العرض هذه", tw: "這部顯示器不支援 60 Hz", uk: "60 Гц не підтримується на цьому дисплеї", es: "60 Hz no es compatible con esta pantalla")); }
+        if !set_hz(60) { eprintln!("{}", winrust_common::t!("60 Hz not supported on this display", "60 Hz not supported on this display", ar: "60 Hz غير مدعومة على شاشة العرض هذه", tw: "這部顯示器不支援 60 Hz", uk: "60 Гц не підтримується на цьому дисплеї", es: "60 Hz no es compatible con esta pantalla", de: "60 Hz werden von diesem Bildschirm nicht unterstützt")); }
     }
     let mut kill = Command::new("taskkill");
     kill.arg("/F");
@@ -67,7 +67,7 @@ pub fn run(on: bool) -> i32 {
 
     let g = match existing.or_else(|| guid_in(&powercfg(&["/duplicatescheme", SAVER]))) {
         Some(g) => g,
-        None => { eprintln!("{}", winrust_common::t!("could not create power scheme", "could not create power scheme", ar: "تعذر إنشاء مخطط الطاقة", tw: "無法建立電源計劃", uk: "не вдалося створити схему живлення", es: "no se pudo crear el plan de energía")); return 1; }
+        None => { eprintln!("{}", winrust_common::t!("could not create power scheme", "could not create power scheme", ar: "تعذر إنشاء مخطط الطاقة", tw: "無法建立電源計劃", uk: "не вдалося створити схему живлення", es: "no se pudo crear el plan de energía", de: "Energieschema konnte nicht erstellt werden")); return 1; }
     };
     powercfg(&["/changename", &g, NAME, "Max battery life"]);
     // DC = on battery: CPU 40%, no turbo, passive cooling, screen off 1 min, sleep 10 min, brightness 20%

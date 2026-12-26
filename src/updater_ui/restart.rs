@@ -59,7 +59,7 @@ pub(super) fn spawn_restart(hwnd: HWND, st: Arc<Mutex<State>>, all: bool) {
             s.busy = false;
             s.prog_active = false;
             s.status = if s.restart_needed.is_empty() {
-                t!("Демо: все обновлённые приложения перезапущены.", "Demo: all updated apps restarted.", ar: "عرض تجريبي: أُعيد تشغيل كل التطبيقات المحدّثة.", tw: "示範：所有已更新的應用程式均已重新啟動。", uk: "Демо: усі оновлені програми перезапущено.", es: "Demostración: todas las aplicaciones actualizadas se reiniciaron.").into()
+                t!("Демо: все обновлённые приложения перезапущены.", "Demo: all updated apps restarted.", ar: "عرض تجريبي: أُعيد تشغيل كل التطبيقات المحدّثة.", tw: "示範：所有已更新的應用程式均已重新啟動。", uk: "Демо: усі оновлені програми перезапущено.", es: "Demostración: todas las aplicaciones actualizadas se reiniciaron.", de: "Demo: Alle aktualisierten Apps neu gestartet.").into()
             } else {
                 restart_banner(s.restart_needed.len())
             };

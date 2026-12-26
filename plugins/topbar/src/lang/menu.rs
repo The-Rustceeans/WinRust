@@ -157,7 +157,7 @@ unsafe fn picker(cx: i32, bar: HWND) {
     let (list, cur) = choices(false);
     let several = |k: HKL| list.iter().filter(|o| o.0 as u16 == k as u16).count() > 1;
     let mut items: Vec<fly::MItem> = list.iter().map(|&k| picker_row(k, several(k.0)).on(k == cur)).collect();
-    items.push(fly::MItem::new(t!("Параметры клавиатуры", "Keyboard settings", ar: "إعدادات لوحة المفاتيح", ja: "キーボード設定", pt: "Configurações do teclado", zh: "键盘设置", es: "Configuración del teclado", fr: "Paramètres du clavier", tw: "鍵盤設定", uk: "Параметри клавіатури")).sep());
+    items.push(fly::MItem::new(t!("Параметры клавиатуры", "Keyboard settings", ar: "إعدادات لوحة المفاتيح", ja: "キーボード設定", pt: "Configurações do teclado", zh: "键盘设置", es: "Configuración del teclado", fr: "Paramètres du clavier", tw: "鍵盤設定", uk: "Параметри клавіатури", de: "Tastatureinstellungen")).sep());
     let head = (null_mut(), "\u{E775}", t!("Язык ввода", "Input language", ar: "لغة الإدخال", ja: "入力言語", pt: "Idioma de entrada", zh: "输入语言", es: "Idioma de entrada", de: "Eingabesprache", fr: "Langue de saisie", tr: "Giriş dili", tw: "輸入語言", uk: "Мова вводу").to_string(), t!("Win+Пробел — следующий", "Win+Space — next one", ar: "Win+Space — التالية", ja: "Win+Space — 次の言語", pt: "Win+Espaço — o próximo", zh: "Win+Space — 下一个", es: "Win+Espacio — el siguiente", de: "Win+Leertaste — nächste", fr: "Win+Espace — suivante", tr: "Win+Space - sonraki dil", tw: "Win+Space — 下一個", uk: "Win+Пробіл — наступна").to_string());
     let (rows, seen) = (list.clone(), choices(true).1);
     fly::menu(cx, Some(head), items, move |i| match list.get(i) {

@@ -59,7 +59,7 @@ pub fn search_rows(q: &str, all: &Scripts) -> Vec<String> {
                     } else {
                         act
                     };
-                    let sub = if sub.is_empty() { tf!("Мод {}", "Mod {}", ar: "الإضافة {}", ja: "MOD {}", pt: "Mod {}", zh: "模组 {}", es: "Mod {}", tw: "模組 {}", uk: "Мод {}", sc.name) } else { sub };
+                    let sub = if sub.is_empty() { tf!("Мод {}", "Mod {}", ar: "الإضافة {}", ja: "MOD {}", pt: "Mod {}", zh: "模组 {}", es: "Mod {}", tw: "模組 {}", uk: "Мод {}", de: "Mod {}", sc.name) } else { sub };
                     v.push(quick::row(&title, &sub, "\u{EA86}", &act));
                 }
             }

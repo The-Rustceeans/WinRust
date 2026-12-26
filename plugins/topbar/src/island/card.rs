@@ -57,10 +57,10 @@ pub(super) unsafe fn draw(dc: HDC, w: i32, h: i32, top: i32, hot: Option<Btn>, t
     for (r, b) in buttons(w, h) {
         let is_hot = hot == Some(b);
         let (label, fill, ink) = match b {
-            Btn::Deny => (t!("Отклонить", "Deny", ar: "رفض", zh: "拒绝", tw: "拒絕", es: "Denegar", uk: "Відхилити"), mix(c.bg, c.white, if is_hot { 0.22 } else { 0.11 }), c.white),
-            Btn::Term => (t!("В терминале", "In terminal", ar: "في الطرفية", zh: "在终端中", tw: "在終端機中", es: "En la terminal", uk: "У терміналі"), mix(c.bg, c.white, if is_hot { 0.22 } else { 0.11 }), c.white),
-            _ if !fits => (t!("Не помещается", "Too long", ar: "طويل جدًا", zh: "内容过长", tw: "內容過長", es: "Demasiado largo", uk: "Не вміщується"), mix(c.bg, c.white, 0.05), c.dim),
-            _ => (t!("Разрешить", "Allow", ar: "سماح", zh: "允许", tw: "允許", es: "Permitir", uk: "Дозволити"), mix(c.bg, c.accent, if !ready { 0.25 } else if is_hot { 0.85 } else { 0.65 }), if ready { c.white } else { c.dim }),
+            Btn::Deny => (t!("Отклонить", "Deny", ar: "رفض", zh: "拒绝", tw: "拒絕", es: "Denegar", uk: "Відхилити", de: "Ablehnen"), mix(c.bg, c.white, if is_hot { 0.22 } else { 0.11 }), c.white),
+            Btn::Term => (t!("В терминале", "In terminal", ar: "في الطرفية", zh: "在终端中", tw: "在終端機中", es: "En la terminal", uk: "У терміналі", de: "Im Terminal"), mix(c.bg, c.white, if is_hot { 0.22 } else { 0.11 }), c.white),
+            _ if !fits => (t!("Не помещается", "Too long", ar: "طويل جدًا", zh: "内容过长", tw: "內容過長", es: "Demasiado largo", uk: "Не вміщується", de: "Zu lang"), mix(c.bg, c.white, 0.05), c.dim),
+            _ => (t!("Разрешить", "Allow", ar: "سماح", zh: "允许", tw: "允許", es: "Permitir", uk: "Дозволити", de: "Erlauben"), mix(c.bg, c.accent, if !ready { 0.25 } else if is_hot { 0.85 } else { 0.65 }), if ready { c.white } else { c.dim }),
         };
         round_fill(dc, r, fill, (r.bottom - r.top) as f32);
         text(dc, label, r, ink, DT_CENTER);

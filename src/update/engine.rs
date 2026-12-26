@@ -104,7 +104,7 @@ fn fetch_manifest(base: &str, work: &Path, key: &str, transport: &impl ReleaseTr
 /// Fetches and verifies the latest signed manifest, returning its version string only when newer than `current_ver`.
 pub(crate) fn available_version(base: &str, work: &Path, key: &str, current_ver: &str, transport: &impl ReleaseTransport) -> Result<Option<String>, String> {
     let m = fetch_manifest(base, work, key, transport)?;
-    let parse = |v: &str| ver(v).ok_or_else(|| tf!("Неверная версия: {v}", "Invalid version: {v}", ar: "إصدار غير صالح: {v}", tw: "無法辨識版本 {v}", uk: "Неправильна версія: {v}", es: "Versión no válida: {v}"));
+    let parse = |v: &str| ver(v).ok_or_else(|| tf!("Неверная версия: {v}", "Invalid version: {v}", ar: "إصدار غير صالح: {v}", tw: "無法辨識版本 {v}", uk: "Неправильна версія: {v}", es: "Versión no válida: {v}", de: "Ungültige Version: {v}"));
     Ok((parse(&m.version)? > parse(current_ver)?).then_some(m.version))
 }
 
@@ -129,7 +129,7 @@ pub(crate) fn check_release(
 ) -> Result<String, String> {
     let m = fetch_manifest(cfg.base, cfg.work, cfg.key, transport)?;
     if cfg.approved.is_some_and(|v| v != m.version) {
-        return Err(winrust_common::t!("Версия изменилась. Проверьте снова.", "Release changed. Check again.", ar: "تغيّر الإصدار. تحقق مرة أخرى.", tw: "可用的版本已變更，請重新檢查更新。", uk: "Версія змінилася. Перевірте ще раз.", es: "La versión publicada cambió. Compruebe de nuevo.").into());
+        return Err(winrust_common::t!("Версия изменилась. Проверьте снова.", "Release changed. Check again.", ar: "تغيّر الإصدار. تحقق مرة أخرى.", tw: "可用的版本已變更，請重新檢查更新。", uk: "Версія змінилася. Перевірте ще раз.", es: "La versión publicada cambió. Compruebe de nuevo.", de: "Die Version hat sich geändert. Bitte erneut prüfen.").into());
     }
     // Only a newer release replaces anything: an older signed manifest is a rollback attack, an equal one would
     // overwrite a local build of the same version.
