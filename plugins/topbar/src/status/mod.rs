@@ -115,5 +115,5 @@ pub(crate) mod themes;
 mod volume;
 mod wifi;
 
-pub(crate) use volume::{poll_volume, read_volume, take_volume, set_volume, add_volume, toggle_mute};
+pub(crate) use volume::{poll_volume, read_volume, handle_volume_read, volume_callback_active, set_volume, add_volume, toggle_mute};
 pub(crate) use wifi::{wlan_present, wlan_radio_on, set_wlan_radio, wlan_iface_radio_on, read_wifi, show_wifi, net};

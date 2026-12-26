@@ -143,7 +143,7 @@ pub(super) unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, l
         NEXT_LANG => next_lang(hwnd, wp == 1),
         TILE_WINDOWS => tile_windows(), TILER => tiler::command(wp), HDR_DONE => quick::hdr_notice(hwnd, wp),
         ALT_UP if wp == 2 => alt_close(SW.with_borrow(|(_, i)| *i)), ALT_UP => alt_done(wp == 1),
-        VOLUME_READ => { take_volume(); repaint_if_changed(hwnd, false); if matches!(fly::open_kind(), Some(fly::Kind::Volume | fly::Kind::Quick)) { fly::invalidate(); } }
+        VOLUME_READ => handle_volume_read(hwnd),
         BRIGHTNESS_READ => popups::brightness_osd_read(hwnd, wp, lp),
         TOAST => {
             let fresh: Vec<notif::Note> = notif::FRESH.lock().unwrap().drain(..).collect();
@@ -178,6 +178,7 @@ pub(super) unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, l
         VOLKEY => {
             if wp == 2 { toggle_mute() } else { add_volume(if wp == 0 { 4 } else { -4 }) }
             popups::show_vol_osd(hwnd);
+            island::volume_changed();
             InvalidateRect(hwnd, null(), 0); if fly::is_open(fly::Kind::Volume) { fly::invalidate(); }
         }
         WM_DROPFILES => on_drop(hwnd, wp as HDROP),
