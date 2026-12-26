@@ -129,6 +129,7 @@ Kurulum programı bir dosyanın kaldırıldığını bildirirse proje ekibi anti
 - Kurulum programının ilk sayfasındaki **WinRust’ı kaldır (Remove WinRust)** seçeneği Windows Search’ü, görev çubuğunu, Explorer’ı ve hizmetleri eski hâline getirir.
 - Kurulum programı yoksa (örneğin antivirüs sildiyse) **Ayarlar → Uygulamalar → Yüklü uygulamalar → WinRust → Kaldır** yolunu izleyin.
 - Tek bir eklentiyi kaldırmak için `plugin-launcher uninstall <plugin>` komutunu kullanın. [Komut satırı bölümüne bakın](#komut-satırı).
+- Her şey kaldırıldığında önbellekler ve günlükler de silinir; WinRust ayarlarınızın silinip silinmeyeceğini sorar (komut satırında `--settings`). Modlar, kaydedilmemiş Not Defteri metni ve kayıt defteri yedekleri her zaman kalır.
 - **Görev çubuğu veya masaüstü kaybolursa** Ctrl+Alt+Del → Görev Yöneticisi → Yeni görevi çalıştır yolunu izleyip `explorer.exe` yazın. Ardından kurulum programını açıp **WinRust’ı kaldır** düğmesine basın.
 
 Kaldırma sırasında `rust-explorer`, hizmetlerin başlangıç ayarlarını ve svchost gruplama eşiğini kurulumdan önce kaydedilen değerlere döndürür. Başlangıç ayarları değişen hizmetler de önceki çalışma durumuna göre başlatılır veya durdurulur. Eski sürümler yalnızca kaydettikleri değerleri geri yükleyebilir.
@@ -504,7 +505,7 @@ plugin-launcher install <plugin>... --yes
 plugin-launcher install <plugin>...|all --dry-run --json
 plugin-launcher update <plugin>|all
 plugin-launcher uninstall <plugin>
-plugin-launcher rollback --yes
+plugin-launcher rollback --yes [--settings]
 plugin-launcher try [minutes]
 plugin-launcher autoupdate
 ```

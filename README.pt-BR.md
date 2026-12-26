@@ -132,6 +132,7 @@ Se o instalador disser que um arquivo foi removido, foi o antivírus: restaure-o
 - **Remover tudo** na janela do instalador desfaz tudo: a Pesquisa do Windows, a barra de tarefas, o Explorer e os serviços voltam.
 - Sem o instalador (por exemplo, se o antivírus o apagou): **Configurações → Aplicativos → Aplicativos instalados → WinRust → Desinstalar** faz o mesmo que Remover WinRust.
 - Um plugin por vez: `plugin-launcher uninstall <plugin>` (veja [Linha de comando](#linha-de-comando)).
+- Ao remover tudo, caches e logs também são apagados, e o WinRust pergunta se deve excluir suas configurações (`--settings` na linha de comando). Mods, texto não salvo do Bloco de Notas e backups do registro sempre permanecem.
 - **Se a tela ficar sem barra de tarefas ou área de trabalho:** pressione Ctrl+Alt+Del → Gerenciador de Tarefas → Executar nova tarefa → `explorer.exe`, depois execute o instalador e clique em Remover tudo.
 
 Na desinstalação, o `rust-explorer` restaura os valores de inicialização dos serviços e o limite de agrupamento do svchost salvos antes da instalação. Instalações antigas sem esses backups mantêm os valores atuais e informam um aviso.
@@ -476,7 +477,7 @@ plugin-launcher list
 plugin-launcher install <plugin>... --yes (um ou mais nomes, ou `all` para os componentes padrão; sem --yes só mostra avisos)
 plugin-launcher update <plugin>|all        (reinstala a partir de payload\ em uma compilação cargo target\release)
 plugin-launcher uninstall <plugin>
-plugin-launcher rollback --yes           (remove tudo)
+plugin-launcher rollback --yes [--settings] (remove tudo)
 plugin-launcher try [minutos]            (a barra por 15 min a partir de uma pasta temporária, depois tudo como antes)
 plugin-launcher autoupdate               (uma verificação de atualização agora: o que a tarefa WinRust-update executa)
 ```

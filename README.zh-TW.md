@@ -132,6 +132,7 @@ Windows 搜尋是可選項：在精簡過的 Windows 上（例如已移除 Windo
 - 安裝程式視窗裡的**全部移除**會撤銷一切：Windows 搜尋、工作列、檔案總管和相關服務都會還原。
 - 沒有安裝程式時（例如被防毒軟體刪除）：**設定 → 應用程式 → 已安裝的應用程式 → WinRust → 解除安裝**，效果與「移除 WinRust」相同。
 - 一次卸一個外掛：`plugin-launcher uninstall <plugin>`（見[命令列](#命令列)）。
+- 全部移除時，快取與記錄檔也會刪除，並詢問是否刪除你的設定（命令列用 `--settings`）。模組、記事本中未儲存的文字與登錄備份一律保留。
 - **如果螢幕上的工作列或桌面沒了：** 按 Ctrl+Alt+Del → 工作管理員 → 執行新工作 → `explorer.exe`，然後執行安裝程式並按「全部移除」。
 
 解除安裝時 `rust-explorer` 會還原安裝前儲存的服務啟動類型和 svchost 分組閾值。沒有這些備份的舊安裝會保留目前值，並給出一條警告。
@@ -478,7 +479,7 @@ plugin-launcher list
 plugin-launcher install <plugin>... --yes (一個或多個名字，或者 `all` 表示預設元件；不帶 --yes 時只輸出警告)
 plugin-launcher update <plugin>|all        (在 cargo target\release 建置中從 payload\ 重新安裝)
 plugin-launcher uninstall <plugin>
-plugin-launcher rollback --yes           (全部移除)
+plugin-launcher rollback --yes [--settings] (全部移除)
 plugin-launcher try [分鐘]               (從臨時資料夾試用工作列 15 分鐘，之後一切還原原樣)
 plugin-launcher autoupdate               (立刻檢查一次更新：WinRust-update 任務跑的就是它)
 ```

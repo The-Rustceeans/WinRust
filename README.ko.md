@@ -132,6 +132,7 @@ UAC에서 **다른 관리자 계정**의 암호를 입력하더라도 시작 프
 - 설치 프로그램 첫 화면의 **Remove WinRust**를 누르면 Windows Search, 작업 표시줄, 파일 탐색기, 서비스 설정을 되돌립니다.
 - 설치 프로그램이 없는 경우(예: 백신이 삭제한 경우) **설정 → 앱 → 설치된 앱 → WinRust → 제거**를 실행하면 동일하게 제거됩니다.
 - 플러그인 하나만 제거하려면 `plugin-launcher uninstall <plugin>`을 사용하세요 ([명령줄](#명령줄) 참고).
+- 모두 제거하면 캐시와 로그도 삭제되고, 설정도 삭제할지 묻습니다 (명령줄에서는 `--settings`). 모드, 저장하지 않은 메모장 텍스트, 레지스트리 백업은 항상 남습니다.
 - **작업 표시줄이나 바탕 화면이 보이지 않게 된 경우:** Ctrl+Alt+Del → 작업 관리자 → 새 작업 실행 → `explorer.exe`를 입력한 다음 설치 프로그램에서 **Remove WinRust**를 누르세요.
 
 제거 시 `rust-explorer`는 설치 전에 저장한 서비스 시작 값과 `svchost` 그룹 임계값을 복원합니다. 시작 설정이 변경된 서비스는 변경 전 실행/중지 상태도 복원합니다. 오래된 설치에서는 저장된 값만 복원할 수 있습니다.
@@ -482,7 +483,7 @@ plugin-launcher list
 plugin-launcher install <plugin>... --yes (플러그인 이름 하나 이상 또는 기본 구성 요소 전체를 뜻하는 `all`; --yes가 없으면 경고만 표시)
 plugin-launcher update <plugin>|all        (cargo target\release 빌드에서 payload\에서 재설치)
 plugin-launcher uninstall <plugin>
-plugin-launcher rollback --yes           (모두 제거)
+plugin-launcher rollback --yes [--settings] (모두 제거)
 plugin-launcher try [minutes]            (임시 폴더에서 15분간 작업 표시줄 체험 후 원래 상태로 복귀)
 plugin-launcher autoupdate               (WinRust-update 작업이 실행하는 업데이트 확인을 즉시 수행)
 ```

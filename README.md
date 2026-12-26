@@ -136,6 +136,7 @@ If the installer says a file was removed, your antivirus took it: restore it fro
 - **Remove WinRust** on the installer's first page undoes everything: Windows Search, the taskbar, Explorer and the services come back.
 - Without the installer (for example, antivirus deleted it): **Settings → Apps → Installed apps → WinRust → Uninstall** does the same as Remove WinRust.
 - One plugin at a time: `plugin-launcher uninstall <plugin>` (see [Command line](#command-line)).
+- When everything is removed, caches and logs go too, and WinRust asks whether to delete your settings (`--settings` on the command line). Mods, unsaved Notepad text and registry backups always stay.
 - **If the screen is left without a taskbar or desktop:** press Ctrl+Alt+Del → Task Manager → Run new task → `explorer.exe`, then run the installer and press Remove WinRust.
 
 On uninstall, `rust-explorer` restores the service startup values and the svchost grouping threshold saved before installation. Services whose startup settings were changed also return to the running or stopped state recorded before the change. Older installs can only restore the values they saved.
@@ -485,7 +486,7 @@ plugin-launcher install <plugin>... --yes (one or more names, or `all` for the d
 plugin-launcher install <plugin>...|all --dry-run --json
 plugin-launcher update <plugin>|all        (reinstall from payload\ in a cargo target\release build)
 plugin-launcher uninstall <plugin>
-plugin-launcher rollback --yes           (remove everything)
+plugin-launcher rollback --yes [--settings] (remove everything)
 plugin-launcher try [minutes]            (the bar for 15 min from a temporary folder, then everything as it was)
 plugin-launcher autoupdate               (one update check now: what the WinRust-update task runs)
 ```

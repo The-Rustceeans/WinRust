@@ -132,6 +132,7 @@ Si l’installateur indique qu’un fichier a été supprimé, c’est l’antiv
 - **Remove WinRust** sur la première page de l’installateur annule toutes les modifications : Windows Search, la barre des tâches, Explorer et les services sont rétablis.
 - Sans l’installateur (par exemple si l’antivirus l’a supprimé) : **Paramètres → Applications → Applications installées → WinRust → Désinstaller** produit le même résultat que Remove WinRust.
 - Un module à la fois : `plugin-launcher uninstall <plugin>` (voir [Ligne de commande](#ligne-de-commande)).
+- Quand tout est supprimé, les caches et les journaux partent aussi, et WinRust demande s’il faut supprimer vos réglages (`--settings` en ligne de commande). Les mods, le texte non enregistré du Bloc-notes et les sauvegardes du registre restent toujours.
 - **Si l’écran n’affiche plus de barre des tâches ni de bureau :** appuyez sur Ctrl+Alt+Suppr → Gestionnaire des tâches → Exécuter une nouvelle tâche → `explorer.exe`, puis lancez l’installateur et cliquez sur Remove WinRust.
 
 À la désinstallation, `rust-explorer` restaure les valeurs de démarrage des services et le seuil de regroupement svchost sauvegardés avant l’installation. Les services dont les paramètres de démarrage ont été modifiés retrouvent également l’état (en cours d’exécution ou arrêté) enregistré avant le changement. Les anciennes installations ne peuvent restaurer que les valeurs qu’elles avaient sauvegardées.
@@ -481,7 +482,7 @@ plugin-launcher install <plugin>... --yes (un ou plusieurs noms, ou `all` pour l
 plugin-launcher install <plugin>...|all --dry-run --json
 plugin-launcher update <plugin>|all        (réinstalle depuis payload\ dans une compilation cargo target\release)
 plugin-launcher uninstall <plugin>
-plugin-launcher rollback --yes           (tout supprimer)
+plugin-launcher rollback --yes [--settings] (tout supprimer)
 plugin-launcher try [minutes]            (barre pendant 15 min depuis un dossier temporaire, puis retour à l’état initial)
 plugin-launcher autoupdate               (vérification immédiate : commande exécutée par la tâche WinRust-update)
 ```

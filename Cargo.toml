@@ -57,6 +57,10 @@ name = "update-stage2"
 path = "src/update/stage2.rs"
 
 [[test]]
+name = "install-sweep"
+path = "src/install/sweep.rs"
+
+[[test]]
 name = "install-put"
 path = "src/install/put.rs"
 

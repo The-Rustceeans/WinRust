@@ -131,7 +131,7 @@ pub(crate) unsafe fn close_dialog(hwnd: HWND, run: bool) {
         return;
     }
     match d.act {
-        Act::Rollback => start(hwnd, PLUGINS.len(), rollback),
+        Act::Rollback => start(hwnd, PLUGINS.len(), || rollback(Settings::Ask)),
         Act::InstallAll => {
             let h = hwnd as isize;
             start(hwnd, STARTING, move || apply(h))
