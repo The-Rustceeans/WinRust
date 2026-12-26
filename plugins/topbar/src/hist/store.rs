@@ -81,6 +81,7 @@ pub(super) fn trim(v: &mut Vec<Entry>) {
 pub fn push(v: &mut Vec<Entry>, content: Content) {
     match &content {
         Content::Text(s) if s.trim().is_empty() => return,
+        Content::Files(f) if f.is_empty() => return,
         Content::Image { dib, w, h, .. } if dib.size() == 0 || dib.size() > MAX_IMAGE_BYTES || *w <= 0 || *h <= 0 => return,
         _ => {}
     }
