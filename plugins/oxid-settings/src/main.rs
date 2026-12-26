@@ -207,7 +207,7 @@ fn show_open_window() -> bool {
 const TITLE: &str = "Oxid";
 
 fn main() -> Result<(), String> {
-    if winrust_common::vulkan::crashed() {
+    if winrust_common::vulkan::avoid() {
         rust_glass::avoid_vulkan();
     }
     let args: Vec<String> = winrust_common::launch::args().skip(1).collect();

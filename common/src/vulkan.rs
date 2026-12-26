@@ -1,6 +1,7 @@
 //! Some Vulkan drivers crash while Oxid's glass is drawn (an old Intel igvk64.dll, #1727). A crash in a driver ends the
 //! program, and again at the next start. So the driver's file is written down as the program goes, and as long as that
 //! file is there the glass is drawn without Vulkan. A new driver has a file of its own: Vulkan gets another try.
+//! Intel's drivers that are known to crash are left out from the first start on: there the first crash already ended the bar.
 use std::{ffi::c_void, os::windows::ffi::OsStrExt, path::PathBuf, ptr::{null, null_mut}, sync::OnceLock};
 use windows_sys::Win32::Foundation::{CloseHandle, GENERIC_WRITE, INVALID_HANDLE_VALUE};
 use windows_sys::Win32::Storage::FileSystem::{CREATE_ALWAYS, CreateFileW, FILE_ATTRIBUTE_NORMAL, WriteFile};
@@ -9,9 +10,36 @@ use windows_sys::Win32::System::LibraryLoader::{GET_MODULE_HANDLE_EX_FLAG_FROM_A
 
 static NOTE: OnceLock<Vec<u16>> = OnceLock::new(); // the note's path, made in advance: a crashed program must not allocate
 
-/// A Vulkan driver that is still installed crashed one of our programs: draw without Vulkan. From here on this program
-/// is watched for such a crash too. Reads a file; call it before the GPU is started.
-pub fn crashed() -> bool {
+/// The newest Intel driver reported to crash (#875); 26.20.100.7985 (#1727) and 27.20.100.9664 do too, 32.0.101.7095 does not.
+const INTEL_CRASHES: [u32; 4] = [31, 0, 101, 1999];
+/// The display adapters' drivers, a subkey each.
+const DISPLAY: &str = r"HKLM\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}";
+
+/// Draw without Vulkan: its driver crashed one of our programs before, or is one of Intel's that are known to. From here on
+/// this program is watched for such a crash too. Reads a file and the registry; call it before the GPU is started.
+pub fn avoid() -> bool {
+    crashed() || old_intel() // `crashed` first: it also starts the watch
+}
+
+/// An Intel driver no newer than the last one known to crash is installed. Asked of the registry: the driver is not loaded.
+fn old_intel() -> bool {
+    use crate::reg;
+    reg::subkeys(DISPLAY).iter().any(|k| {
+        let key = format!(r"{DISPLAY}\{k}");
+        let file = reg::get_text(&key, "VulkanDriverName").or_else(|| reg::get_multi(&key, "VulkanDriverName").into_iter().next());
+        file.zip(reg::get_text(&key, "DriverVersion")).is_some_and(|(f, v)| intel_crashes(&f, &v))
+    })
+}
+
+/// `file`: the driver's Vulkan manifest, `...\igvk64.json` for Intel's; `version`: as in Device Manager, "31.0.101.1999".
+fn intel_crashes(file: &str, version: &str) -> bool {
+    let name = file.rsplit(['\\', '/']).next().unwrap_or_default();
+    let parts: Option<Vec<u32>> = version.trim().split('.').map(|p| p.parse().ok()).collect();
+    name.eq_ignore_ascii_case("igvk64.json") && parts.is_some_and(|p| p.len() == 4 && p[..] <= INTEL_CRASHES[..])
+}
+
+/// A Vulkan driver that is still installed crashed one of our programs. Starts the watch for the next such crash.
+fn crashed() -> bool {
     let Some(base) = std::env::var_os("LOCALAPPDATA") else { return false };
     let dir = PathBuf::from(base).join("WinRust");
     let _ = std::fs::create_dir_all(&dir);
@@ -68,6 +96,21 @@ mod tests {
         assert_eq!(driver_in(&note), Some(PathBuf::from(path)));
         assert_eq!(driver_in(b""), None);
         assert_eq!(driver_in(&[0x00, 0xD8]), None, "half a character");
+    }
+
+    #[test]
+    fn intels_old_drivers_are_left_out() {
+        let intel = r"C:\Windows\System32\DriverStore\FileRepository\iigd_dch.inf_amd64_59944c5032d36b90\igvk64.json";
+        for v in ["26.20.100.7985", "27.20.100.9664", "31.0.101.1999"] {
+            assert!(intel_crashes(intel, v), "{v} is known to crash");
+        }
+        for v in ["31.0.101.2000", "31.0.102.1", "32.0.101.7095"] {
+            assert!(!intel_crashes(intel, v), "{v} is newer");
+        }
+        for v in ["", "31.0.101", "31.0.101.x", "31.0.101.1999.1"] {
+            assert!(!intel_crashes(intel, v), "{v:?} is no version of a driver");
+        }
+        assert!(!intel_crashes(r"C:\Windows\System32\DriverStore\FileRepository\nv_dispi.inf_amd64_1\nv-vk64.json", "27.21.14.5671"), "not Intel's");
     }
 
     #[test]

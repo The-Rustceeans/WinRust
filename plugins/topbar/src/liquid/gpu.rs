@@ -57,7 +57,7 @@ pub(crate) fn warm() {
             }
         }
         let mut reset = Reset(mine, HAD_GPU.load(Relaxed));
-        if winrust_common::vulkan::crashed() {
+        if winrust_common::vulkan::avoid() {
             rust_glass::avoid_vulkan();
         }
         if unsafe { cards() } == 1 {
