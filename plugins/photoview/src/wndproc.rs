@@ -97,20 +97,10 @@ pub(crate) unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: 
                 frame::refresh(hwnd);
                 result
             }
-            WM_PAINT => {
-                paint(hwnd);
-                0
-            }
-            WM_CONTEXTMENU => {
-                menu::open(hwnd, lp);
-                0
-            }
+            WM_PAINT => { paint(hwnd); 0 }
+            WM_CONTEXTMENU => { menu::open(hwnd, lp); 0 }
             WM_ERASEBKGND => 1,
-            WM_SIZE => {
-                InvalidateRect(hwnd, null(), 0);
-                title(hwnd); // a fitted picture changes its zoom with the window
-                0
-            }
+            WM_SIZE => { InvalidateRect(hwnd, null(), 0); title(hwnd); 0 } // a fitted picture changes its zoom with the window
             WM_DROPFILES => {
                 let d = wp as HDROP;
                 let mut buf = [0u16; 1024];
@@ -209,9 +199,7 @@ pub(crate) unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: 
             }
             // the button, or the mouse going to another window in the middle of a drag (Alt+Tab, a message)
             WM_LBUTTONUP | WM_CAPTURECHANGED => {
-                if msg == WM_LBUTTONUP {
-                    ReleaseCapture();
-                }
+                if msg == WM_LBUTTONUP { ReleaseCapture(); }
                 APP.with_borrow_mut(|a| a.drag = None);
                 0
             }

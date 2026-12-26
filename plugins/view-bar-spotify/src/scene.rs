@@ -677,7 +677,7 @@ impl Scene {
     pub fn target(&self, (x, y): (f64, f64)) -> Option<Do> {
         match self.button(x, y) { Hit::Shuffle => return Some(Do::Shuffle), Hit::Prev => return Some(Do::Prev), Hit::Play => return Some(Do::Toggle), Hit::Next => return Some(Do::Next), Hit::Repeat => return Some(Do::Repeat), _ => {} }
         let (a, b) = (self.spot(X, 247.0, 40.0), self.spot(X + 440.0, 307.0, 40.0));
-        (self.has_panel() && x >= a.0 && x <= b.0 && y >= a.1 && y <= b.1).then(|| Do::Seek((x - a.0) / (b.0 - a.0)))
+        (self.has_panel() && x >= a.0 && x <= b.0 && y >= a.1 && y <= b.1).then_some(Do::Seek((x - a.0) / (b.0 - a.0)))
     }
 
     /// Onde cada controle aparece na tela, para o teste clicar no lugar certo.

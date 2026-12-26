@@ -398,7 +398,7 @@ impl Win {
     fn row_of(&self, i: usize, p: (f64, f64)) -> Option<usize> {
         let Kind::Choice(_, list) = &self.items[i].kind else { return None };
         let (x, y, w, h) = self.list_rect(i, list.len());
-        (p.0 >= x && p.0 < x + w && p.1 >= y + 4.0 && p.1 < y + h - 4.0).then(|| ((p.1 - y - 4.0) / 32.0) as usize)
+        (p.0 >= x && p.0 < x + w && p.1 >= y + 4.0 && p.1 < y + h - 4.0).then_some(((p.1 - y - 4.0) / 32.0) as usize)
     }
     fn row(&self, p: (f64, f64)) -> Option<usize> { self.row_of(self.drop?.0, p) }
 
