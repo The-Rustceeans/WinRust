@@ -1,13 +1,9 @@
 use crate::{
     APP, DECODING, GEN, SCALE_GEN, TIMER_HQ, WM_IMG, WM_SCALED, start_decode,
-    anim, buttons, cache, decode, frame, full, go, menu, open, title, view, wide, zoom_by,
+    anim, buttons, cache, decode, frame, full, go, menu, open, slides, title, view, wide, zoom_by,
 };
 use crate::render::{cancel_hq, paint, spawn_hq_scale, wanted_scale, wheel_zoom_factor};
-use std::{
-    path::Path,
-    ptr::null,
-    sync::{Arc, atomic::Ordering::Relaxed},
-};
+use std::{path::Path, ptr::null, sync::{Arc, atomic::Ordering::Relaxed}};
 use windows_sys::Win32::{
     Foundation::*,
     Graphics::Gdi::*,
@@ -35,6 +31,7 @@ pub(crate) fn run(hwnd: HWND, act: KeyAction) {
         KeyAction::Delete => menu::delete_current(hwnd),
         KeyAction::Copy => menu::copy(hwnd),
         KeyAction::Reveal => menu::reveal(),
+        KeyAction::Slides => slides::toggle(hwnd),
         KeyAction::Zoom(closer) => {
             let mut rc: RECT = unsafe { std::mem::zeroed() };
             unsafe { GetClientRect(hwnd, &mut rc) };
@@ -76,7 +73,7 @@ pub(crate) unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: 
             winrust_common::icons::apply(hwnd, 1);
             return 0;
         }
-        if let Some(r) = buttons::message(hwnd, msg, wp, lp).or_else(|| anim::message(hwnd, msg, lp)) {
+        if let Some(r) = slides::message(hwnd, msg, wp).or_else(|| buttons::message(hwnd, msg, wp, lp)).or_else(|| anim::message(hwnd, msg, lp)) {
             return r;
         }
         let client = || {
@@ -255,7 +252,7 @@ pub(crate) unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: 
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub(crate) enum KeyAction { Close, Next, Prev, First, Last, Delete, Copy, Reveal, ActualSize, Fit, Rotate(bool), Zoom(bool), FullScreen }
+pub(crate) enum KeyAction { Close, Next, Prev, First, Last, Delete, Copy, Reveal, ActualSize, Fit, Rotate(bool), Zoom(bool), FullScreen, Slides }
 
 /// Maps a key press in PhotoView to its action, keeping navigation alternatives free from other tools' shortcuts.
 pub(crate) fn photo_key_action(table: &winrust_common::shortcuts::Table, vk: u32, mods: u32) -> Option<KeyAction> {
@@ -327,6 +324,7 @@ mod tests {
             KeyAction::Zoom(true),
             KeyAction::Zoom(false),
             KeyAction::FullScreen,
+            KeyAction::Slides,
         ] {
             assert!(allow_key_event(act, FIRST), "{act:?} should fire on initial press");
             assert!(allow_key_event(act, REPEAT), "{act:?} should keep working on key auto-repeat");

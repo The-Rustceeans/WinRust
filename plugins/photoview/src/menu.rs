@@ -1,5 +1,5 @@
 //! The right-click menu, and what is done with the file shown: copy, show in its folder, Recycle Bin.
-use crate::{APP, decode::Img, full, load, wide, wndproc::{KeyAction, run}};
+use crate::{APP, decode::Img, full, load, slides, wide, wndproc::{KeyAction, run}};
 use std::{os::windows::ffi::OsStrExt, path::{Path, PathBuf}, ptr::null};
 use windows_sys::Win32::{
     Foundation::*,
@@ -59,6 +59,7 @@ pub(crate) fn open(hwnd: HWND, lp: LPARAM) {
     };
     let copy = t!("Копировать\tCtrl+C", "Copy\tCtrl+C", ja: "コピー\tCtrl+C", pt: "Copiar\tCtrl+C", zh: "复制\tCtrl+C", es: "Copiar\tCtrl+C", de: "Kopieren\tStrg+C", fr: "Copier\tCtrl+C", tr: "Kopyala\tCtrl+C", tw: "複製\tCtrl+C", uk: "Копіювати\tCtrl+C", ar: "نسخ\tCtrl+C");
     let folder = t!("Открыть расположение файла", "Open file location", ja: "ファイルの場所を開く", pt: "Abrir local do arquivo", zh: "打开文件所在的位置", es: "Abrir ubicación del archivo", de: "Dateispeicherort öffnen", fr: "Ouvrir l’emplacement du fichier", tr: "Dosya konumunu aç", tw: "開啟檔案位置", uk: "Відкрити розташування файлу", ar: "فتح موقع الملف");
+    let show = t!("Слайд-шоу\tF5", "Slide show\tF5", ar: "عرض الشرائح\tF5", ja: "スライド ショー\tF5", pt: "Apresentação de slides\tF5", zh: "幻灯片放映\tF5", cs: "Prezentace\tF5", es: "Presentación\tF5", de: "Diashow\tF5", fr: "Diaporama\tF5", tr: "Slayt gösterisi\tF5", tw: "投影片放映\tF5", ko: "슬라이드 쇼\tF5", uk: "Слайд-шоу\tF5");
     let full = if full::on() {
         t!("Выйти из полноэкранного режима\tF11", "Exit full screen\tF11", ja: "全画面表示を終了\tF11", pt: "Sair da tela cheia\tF11", zh: "退出全屏\tF11", cs: "Ukončit režim celé obrazovky\tF11", es: "Salir de pantalla completa\tF11", de: "Vollbild beenden\tF11", fr: "Quitter le plein écran\tF11", tr: "Tam ekrandan çık\tF11", tw: "結束全螢幕\tF11", ko: "전체 화면 종료\tF11", uk: "Вийти з повноекранного режиму\tF11")
     } else {
@@ -73,6 +74,7 @@ pub(crate) fn open(hwnd: HWND, lp: LPARAM) {
         Some((KeyAction::Fit, own(Action::PhotoFit), picture)),
         Some((KeyAction::Rotate(true), own(Action::PhotoRotateCw), picture)),
         Some((KeyAction::Rotate(false), own(Action::PhotoRotateCcw), picture)),
+        Some((KeyAction::Slides, show.to_string(), slides::possible())),
         Some((KeyAction::FullScreen, full.to_string(), true)),
         None,
         Some((KeyAction::Delete, own(Action::PhotoDelete), true)),

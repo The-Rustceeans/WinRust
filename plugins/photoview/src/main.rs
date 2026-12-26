@@ -1,7 +1,7 @@
 #![windows_subsystem = "windows"]
 // photoview [picture]   Fast picture viewer (WIC decoder, GDI window). The other pictures of the folder are one key away.
 // Left/Right, Space, Backspace, PgUp/PgDn: previous / next    Home/End: first / last    wheel: zoom    pub(crate) drag: pan
-// + / -: zoom    F11: full screen, Esc leaves it
+// + / -: zoom    F11: full screen    F5: slide show    Esc leaves both
 // double click, F: fit <-> 100%    1: 100%    R / Shift+R: turn right / left    Del: to the Recycle Bin    Esc: close
 // Moving the mouse shows buttons for previous, rotate and next. A right click opens a menu; Ctrl+C copies the picture.
 // Files use Rust Explorer's natural filename key. Only the shown picture is decoded (no neighbour preloading).
@@ -16,6 +16,7 @@ mod frame;
 mod full;
 mod menu;
 mod render;
+mod slides;
 mod wndproc;
 use std::{
     cell::RefCell,
