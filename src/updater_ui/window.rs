@@ -89,9 +89,9 @@ fn localize_saved_note(note: &str) -> String {
     if note.is_empty() {
         String::new()
     } else if i18n::install::is_up_to_date(note) {
-        t!("Установлена последняя версия", "Everything is up to date", ar: "كل شيء محدّث", ja: "最新バージョンです", pt: "Tudo atualizado", zh: "已是最新版本", es: "Todo está actualizado", de: "Alles auf dem neuesten Stand", fr: "Tout est à jour", tr: "Her şey güncel", tw: "已是最新版本", ko: "최신 버전입니다", uk: "Усе оновлено до останньої версії").into()
+        t!("Установлена последняя версия", "Everything is up to date", ar: "كل شيء محدّث", ja: "最新バージョンです", pt: "Tudo atualizado", zh: "已是最新版本", es: "Todo está actualizado", de: "Alles auf dem neuesten Stand", fr: "Tout est à jour", tr: "Her şey güncel", tw: "已是最新版本", ko: "최신 버전입니다", uk: "Усе оновлено до останньої версії", it: "Tutto è aggiornato").into()
     } else if let Some(v) = note.strip_prefix("Update available: ") {
-        tf!("Доступно обновление: {v}", "Update available: {v}", ar: "يتوفر تحديث: {v}", ja: "利用可能な更新: {v}", pt: "Atualização disponível: {v}", zh: "有可用更新：{v}", es: "Actualización disponible: {v}", de: "Update verfügbar: {v}", fr: "Mise à jour disponible : {v}", tr: "Güncelleme mevcut: {v}", tw: "有可用更新：{v}", ko: "업데이트 가능: {v}", uk: "Доступне оновлення: {v}")
+        tf!("Доступно обновление: {v}", "Update available: {v}", ar: "يتوفر تحديث: {v}", ja: "利用可能な更新: {v}", pt: "Atualização disponível: {v}", zh: "有可用更新：{v}", es: "Actualización disponible: {v}", de: "Update verfügbar: {v}", fr: "Mise à jour disponible : {v}", tr: "Güncelleme mevcut: {v}", tw: "有可用更新：{v}", ko: "업데이트 가능: {v}", uk: "Доступне оновлення: {v}", it: "Aggiornamento disponibile: {v}")
     } else {
         note.to_string()
     }
@@ -117,7 +117,7 @@ pub(crate) fn run(#[cfg_attr(not(debug_assertions), allow(unused_variables))] de
     let stale = stale_components(&components);
     let restart_checked = stale.clone();
     #[cfg(debug_assertions)]
-    let demo_pair = demo.then(|| (Some("v0.8.8".into()), t!("Демо-режим — доступно обновление v0.8.8", "Demo mode — update available: v0.8.8 (click Update now to preview progress & restart)", ar: "الوضع التجريبي — يتوفر تحديث: v0.8.8 (انقر على التحديث الآن لمعاينة التقدم وإعادة التشغيل)", tw: "示範模式 — 有可用更新：v0.8.8", uk: "Деморежим — доступне оновлення v0.8.8 (натисніть «Оновити» для перегляду)", es: "Modo demostración - actualización disponible: v0.8.8 (haga clic en Actualizar ahora para previsualizar el progreso y reiniciar)").into()));
+    let demo_pair = demo.then(|| (Some("v0.8.8".into()), t!("Демо-режим — доступно обновление v0.8.8", "Demo mode — update available: v0.8.8 (click Update now to preview progress & restart)", ar: "الوضع التجريبي — يتوفر تحديث: v0.8.8 (انقر على التحديث الآن لمعاينة التقدم وإعادة التشغيل)", tw: "示範模式 — 有可用更新：v0.8.8", uk: "Деморежим — доступне оновлення v0.8.8 (натисніть «Оновити» для перегляду)", es: "Modo demostración - actualización disponible: v0.8.8 (haga clic en Actualizar ahora para previsualizar el progreso y reiniciar)", it: "Modalità demo — aggiornamento disponibile: v0.8.8 (fai clic su Aggiorna ora per vedere l'anteprima dell'avanzamento e del riavvio)").into()));
     #[cfg(not(debug_assertions))]
     let demo_pair: Option<(Option<String>, String)> = None;
     let (init_latest, init_status) = if let Some(pair) = demo_pair {
@@ -127,9 +127,9 @@ pub(crate) fn run(#[cfg_attr(not(debug_assertions), allow(unused_variables))] de
     } else if !note.is_empty() {
         (latest, note)
     } else if let Some(v) = &latest {
-        (latest.clone(), tf!("Доступно обновление: {v}", "Update available: {v}", ar: "يتوفر تحديث: {v}", ja: "利用可能な更新: {v}", pt: "Atualização disponível: {v}", zh: "有可用更新：{v}", es: "Actualización disponible: {v}", de: "Update verfügbar: {v}", fr: "Mise à jour disponible : {v}", tr: "Güncelleme mevcut: {v}", tw: "有可用更新：{v}", ko: "업데이트 가능: {v}", uk: "Доступне оновлення: {v}"))
+        (latest.clone(), tf!("Доступно обновление: {v}", "Update available: {v}", ar: "يتوفر تحديث: {v}", ja: "利用可能な更新: {v}", pt: "Atualização disponível: {v}", zh: "有可用更新：{v}", es: "Actualización disponible: {v}", de: "Update verfügbar: {v}", fr: "Mise à jour disponible : {v}", tr: "Güncelleme mevcut: {v}", tw: "有可用更新：{v}", ko: "업데이트 가능: {v}", uk: "Доступне оновлення: {v}", it: "Aggiornamento disponibile: {v}"))
     } else {
-        (latest, t!("Нажмите «Проверить», чтобы найти обновления", "Click Check to look for updates", ar: "انقر على تحقق للبحث عن التحديثات", ja: "「確認」をクリックして更新を探します", pt: "Clique em Verificar para buscar atualizações", zh: "点击「检查更新」查找更新", es: "Haz clic en Comprobar para buscar actualizaciones", de: "Auf „Prüfen“ klicken, um nach Updates zu suchen", fr: "Cliquez sur Vérifier pour rechercher des mises à jour", tr: "Güncellemeleri aramak için Denetle’ye tıklayın", tw: "按一下「檢查更新」以尋找更新", ko: "‘확인’을 클릭하여 업데이트 찾기", uk: "Натисніть «Перевірити», щоб знайти оновлення").into())
+        (latest, t!("Нажмите «Проверить», чтобы найти обновления", "Click Check to look for updates", ar: "انقر على تحقق للبحث عن التحديثات", ja: "「確認」をクリックして更新を探します", pt: "Clique em Verificar para buscar atualizações", zh: "点击「检查更新」查找更新", es: "Haz clic en Comprobar para buscar actualizaciones", de: "Auf „Prüfen“ klicken, um nach Updates zu suchen", fr: "Cliquez sur Vérifier pour rechercher des mises à jour", tr: "Güncellemeleri aramak için Denetle’ye tıklayın", tw: "按一下「檢查更新」以尋找更新", ko: "‘확인’을 클릭하여 업데이트 찾기", uk: "Натисніть «Перевірити», щоб знайти оновлення", it: "Fai clic su Controlla per cercare aggiornamenti").into())
     };
     let st = Arc::new(Mutex::new(State {
         #[cfg(debug_assertions)]

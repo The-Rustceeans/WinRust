@@ -5,11 +5,11 @@ use super::*;
 /// What each button on the screenshot's notice says (the ‹ › arrows say nothing: they are glyphs).
 pub(super) fn notice_label(b: shot::NoticeBtn) -> String {
     match b {
-        shot::NoticeBtn::Folder => t!("Открыть папку", "Open folder", ar: "فتح المجلد", ja: "フォルダーを開く", pt: "Abrir pasta", zh: "打开文件夹", es: "Abrir carpeta", de: "Ordner öffnen", fr: "Ouvrir le dossier", tr: "Klasörü aç", tw: "開啟資料夾", ko: "폴더 열기", uk: "Відкрити теку").to_string(),
-        shot::NoticeBtn::Copy => t!("Копировать", "Copy", ar: "نسخ", ja: "コピー", pt: "Copiar", zh: "复制", es: "Copiar", de: "Kopieren", fr: "Copier", tr: "Kopyala", tw: "複製", ko: "복사", uk: "Копіювати").to_string(),
-        shot::NoticeBtn::Edit if shot::notice_video() => t!("Открыть", "Open", ar: "فتح", ja: "開く", pt: "Abrir", zh: "打开", cs: "Otevřít", es: "Abrir", de: "Öffnen", fr: "Ouvrir", tr: "Aç", tw: "開啟", ko: "열기", uk: "Відкрити").to_string(),
-        shot::NoticeBtn::Edit => t!("Изменить", "Edit", ar: "تحرير", ja: "編集", pt: "Editar", zh: "编辑", es: "Editar", de: "Bearbeiten", fr: "Modifier", tr: "Düzenle", tw: "編輯", ko: "편집", uk: "Змінити").to_string(),
-        shot::NoticeBtn::Close => t!("Закрыть", "Close", ar: "إغلاق", ja: "閉じる", pt: "Fechar", zh: "关闭", es: "Cerrar", de: "Schließen", fr: "Fermer", tr: "Kapat", tw: "關閉", ko: "닫기", uk: "Закрити").to_string(),
+        shot::NoticeBtn::Folder => t!("Открыть папку", "Open folder", ar: "فتح المجلد", ja: "フォルダーを開く", pt: "Abrir pasta", zh: "打开文件夹", es: "Abrir carpeta", de: "Ordner öffnen", fr: "Ouvrir le dossier", tr: "Klasörü aç", tw: "開啟資料夾", ko: "폴더 열기", uk: "Відкрити теку", it: "Apri cartella").to_string(),
+        shot::NoticeBtn::Copy => t!("Копировать", "Copy", ar: "نسخ", ja: "コピー", pt: "Copiar", zh: "复制", es: "Copiar", de: "Kopieren", fr: "Copier", tr: "Kopyala", tw: "複製", ko: "복사", uk: "Копіювати", it: "Copia").to_string(),
+        shot::NoticeBtn::Edit if shot::notice_video() => t!("Открыть", "Open", ar: "فتح", ja: "開く", pt: "Abrir", zh: "打开", cs: "Otevřít", es: "Abrir", de: "Öffnen", fr: "Ouvrir", tr: "Aç", tw: "開啟", ko: "열기", uk: "Відкрити", it: "Apri").to_string(),
+        shot::NoticeBtn::Edit => t!("Изменить", "Edit", ar: "تحرير", ja: "編集", pt: "Editar", zh: "编辑", es: "Editar", de: "Bearbeiten", fr: "Modifier", tr: "Düzenle", tw: "編輯", ko: "편집", uk: "Змінити", it: "Modifica").to_string(),
+        shot::NoticeBtn::Close => t!("Закрыть", "Close", ar: "إغلاق", ja: "閉じる", pt: "Fechar", zh: "关闭", es: "Cerrar", de: "Schließen", fr: "Fermer", tr: "Kapat", tw: "關閉", ko: "닫기", uk: "Закрити", it: "Chiudi").to_string(),
         shot::NoticeBtn::Prev | shot::NoticeBtn::Next => String::new(),
     }
 }

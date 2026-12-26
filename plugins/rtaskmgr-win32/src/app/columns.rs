@@ -40,7 +40,7 @@ impl App {
         let shown = order::shown(&self.col_order(page));
         let mut v: Vec<MI> = columns(page).iter().enumerate().skip(1).map(|(i, c)| MI::Check(c.title, Act::ToggleCol(i), shown.contains(&i))).collect();
         v.push(MI::Sep);
-        v.push(MI::Item(t!("Вернуть колонки по умолчанию", "Reset columns", ar: "إعادة تعيين الأعمدة", ja: "列を既定に戻す", pt: "Restaurar colunas", zh: "恢复默认列", es: "Restablecer columnas", de: "Spalten zurücksetzen", fr: "Réinitialiser les colonnes", tr: "Sütunları sıfırla", tw: "重設欄位", cs: "Obnovit sloupce", ko: "열 초기화", uk: "Скинути стовпці"), Act::ResetCols));
+        v.push(MI::Item(t!("Вернуть колонки по умолчанию", "Reset columns", ar: "إعادة تعيين الأعمدة", ja: "列を既定に戻す", pt: "Restaurar colunas", zh: "恢复默认列", es: "Restablecer columnas", de: "Spalten zurücksetzen", fr: "Réinitialiser les colonnes", tr: "Sütunları sıfırla", tw: "重設欄位", cs: "Obnovit sloupce", ko: "열 초기화", uk: "Скинути стовпці", it: "Reimposta colonne"), Act::ResetCols));
         v
     }
 

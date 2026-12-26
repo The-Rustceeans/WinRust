@@ -146,8 +146,8 @@ pub(super) unsafe fn run_other(h: HWND, file: &Path) {
 
 /// The file dialog for a program.
 pub(super) unsafe fn pick_program(h: HWND) -> Option<std::path::PathBuf> {
-    let label = t!("Программы (*.exe)", "Programs (*.exe)", ar: "البرامج (*.exe)", ja: "プログラム (*.exe)", pt: "Programas (*.exe)", zh: "程序 (*.exe)", es: "Programas (*.exe)", de: "Programme (*.exe)", fr: "Programmes (*.exe)", tr: "Programlar (*.exe)", tw: "程式 (*.exe)", uk: "Програми (*.exe)");
-    winrust_picker::choose(h, &format!("{label}|*.exe|"), || native_file(h, label, "*.exe", t!("Выберите приложение", "Choose an app", ar: "اختيار تطبيق", ja: "アプリを選択", pt: "Escolha um aplicativo", zh: "选择应用", es: "Elige una aplicación", de: "App auswählen", fr: "Choisir une application", tr: "Bir uygulama seçin", tw: "選擇應用程式", uk: "Оберіть програму")))
+    let label = t!("Программы (*.exe)", "Programs (*.exe)", ar: "البرامج (*.exe)", ja: "プログラム (*.exe)", pt: "Programas (*.exe)", zh: "程序 (*.exe)", es: "Programas (*.exe)", de: "Programme (*.exe)", fr: "Programmes (*.exe)", tr: "Programlar (*.exe)", tw: "程式 (*.exe)", uk: "Програми (*.exe)", it: "Programmi (*.exe)");
+    winrust_picker::choose(h, &format!("{label}|*.exe|"), || native_file(h, label, "*.exe", t!("Выберите приложение", "Choose an app", ar: "اختيار تطبيق", ja: "アプリを選択", pt: "Escolha um aplicativo", zh: "选择应用", es: "Elige una aplicación", de: "App auswählen", fr: "Choisir une application", tr: "Bir uygulama seçin", tw: "選擇應用程式", uk: "Оберіть програму", it: "Scegli un'app")))
 }
 
 /// Windows' own Open dialog, for files of type `spec`.
@@ -169,7 +169,7 @@ pub(super) unsafe fn run_exe(h: HWND, exe: &str, file: &Path) {
 }
 
 pub(super) fn cant_start(h: HWND, what: &str) {
-    warn(h, &tf!("Не удалось запустить {}", "Couldn't start {}", ar: "تعذر بدء {}", ja: "{} を起動できませんでした", pt: "Não foi possível iniciar {}", zh: "无法启动 {}", es: "No se pudo iniciar {}", tw: "無法啟動 {}", uk: "Не вдалося запустити {}", fr: "Impossible de démarrer {}", de: "{} konnte nicht gestartet werden", tr: "{} başlatılamadı", what));
+    warn(h, &tf!("Не удалось запустить {}", "Couldn't start {}", ar: "تعذر بدء {}", ja: "{} を起動できませんでした", pt: "Não foi possível iniciar {}", zh: "无法启动 {}", es: "No se pudo iniciar {}", tw: "無法啟動 {}", uk: "Не вдалося запустити {}", fr: "Impossible de démarrer {}", de: "{} konnte nicht gestartet werden", tr: "{} başlatılamadı", it: "Impossibile avviare {}", what));
 }
 
 /// "Open with…" for one file. Windows' picker first (it works when Explorer is the shell); without Explorer our own list at the pointer.
@@ -189,7 +189,7 @@ pub(super) fn open_with(h: HWND, file: &Path) {
             if bitmap.is_null() { menu::item(m, i + 1, "\u{E7AC}", name, false); } else { menu::item_icon(m, i + 1, name, bitmap); bitmaps.push(bitmap); }
         }
         if !found.is_empty() { menu::sep(m); }
-        menu::item(m, MENU_OTHER as usize, "\u{E712}", t!("Выбрать другое приложение на этом компьютере…", "Choose another app on this PC…", ar: "اختيار تطبيق آخر على هذا الكمبيوتر…", ja: "この PC で別のアプリを選択…", pt: "Escolher outro aplicativo neste PC…", zh: "在这台电脑上选择其他应用…", es: "Elegir otra aplicación en este equipo…", de: "Andere App auf diesem PC auswählen …", fr: "Choisir une autre application sur ce PC…", tr: "Bu bilgisayarda başka bir uygulama seç…", tw: "在此電腦上選擇其他應用程式…", uk: "Обрати іншу програму на цьому комп'ютері…"), false);
+        menu::item(m, MENU_OTHER as usize, "\u{E712}", t!("Выбрать другое приложение на этом компьютере…", "Choose another app on this PC…", ar: "اختيار تطبيق آخر على هذا الكمبيوتر…", ja: "この PC で別のアプリを選択…", pt: "Escolher outro aplicativo neste PC…", zh: "在这台电脑上选择其他应用…", es: "Elegir otra aplicación en este equipo…", de: "Andere App auf diesem PC auswählen …", fr: "Choisir une autre application sur ce PC…", tr: "Bu bilgisayarda başka bir uygulama seç…", tw: "在此電腦上選擇其他應用程式…", uk: "Обрати іншу програму на цьому комп'ютері…", it: "Scegli un'altra app in questo PC…"), false);
         let id = menu::track_at(h, m, None);
         for b in bitmaps { DeleteObject(b as _); }
         match id {

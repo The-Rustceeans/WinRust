@@ -105,7 +105,7 @@ pub(super) fn untitled_for(l: Lang) -> &'static str {
     match l {
         Lang::Ru => "Без имени", Lang::En => "Untitled", Lang::Ja => "無題", Lang::Pt => "Sem título",
         Lang::Zh => "无标题", Lang::Cs => "Bez názvu", Lang::Es => "Sin título", Lang::De => "Unbenannt",
-        Lang::Fr => "Sans titre", Lang::Tr => "Adsız", Lang::ZhTw => "未命名", Lang::Ko => "제목 없음", Lang::Uk => "Без імені", Lang::Ar => "بلا عنوان",
+        Lang::Fr => "Sans titre", Lang::Tr => "Adsız", Lang::ZhTw => "未命名", Lang::Ko => "제목 없음", Lang::Uk => "Без імені", Lang::Ar => "بلا عنوان", Lang::It => "Senza titolo",
     }
 }
 
@@ -113,7 +113,7 @@ pub(super) fn app_title_for(l: Lang) -> &'static str {
     match l {
         Lang::Ru => "Блокнот", Lang::En => "Notepad", Lang::Ja => "メモ帳", Lang::Pt => "Bloco de Notas",
         Lang::Zh => "记事本", Lang::Cs => "Poznámkový blok", Lang::Es => "Bloc de notas", Lang::De => "Editor",
-        Lang::Fr => "Bloc-notes", Lang::Tr => "Not Defteri", Lang::ZhTw => "記事本", Lang::Ko => "메모장", Lang::Uk => "Блокнот", Lang::Ar => "المفكرة",
+        Lang::Fr => "Bloc-notes", Lang::Tr => "Not Defteri", Lang::ZhTw => "記事本", Lang::Ko => "메모장", Lang::Uk => "Блокнот", Lang::Ar => "المفكرة", Lang::It => "Blocco note",
     }
 }
 
@@ -244,7 +244,7 @@ pub(super) fn status_parts() -> Option<[String; 5]> {
         Enc::Ansi => "ANSI",
     };
     let eol = if d.lf { "Unix (LF)" } else { "Windows (CRLF)" };
-    Some([tf!("Стр {}, стлб {}", "Ln {}, Col {}", ar: "Ln {}، Col {}", ja: "{} 行、{} 列", pt: "Ln {}, Col {}", ar: "Ln {}، Col {}", zh: "第 {} 行，第 {} 列", cs: "Ř {}, Sl {}", tw: "第 {} 行，第 {} 欄", ko: "줄 {}, 열 {}", uk: "Ряд {}, стп {}", es: "Lín {}, Col {}", fr: "Ln {}, Col {}", ar: "Ln {}، Col {}", de: "Z {}, S {}", tr: "St {}, Stn {}", line + 1, col + 1), tf!("Символов: {n}", "{n} characters", ar: "{n} حرفًا", ja: "{n} 文字", pt: "{n} caracteres", zh: "{n} 个字符", cs: "{n} znaků", tw: "{n} 個字元", ko: "{n}자", uk: "Символів: {n}", es: "{n} caracteres", fr: "{n} caractères", de: "{n} Zeichen", tr: "{n} karakter"), format!("{}%", ZOOM.get()), eol.into(), enc.into()])
+    Some([tf!("Стр {}, стлб {}", "Ln {}, Col {}", ar: "Ln {}، Col {}", ja: "{} 行、{} 列", pt: "Ln {}, Col {}", ar: "Ln {}، Col {}", zh: "第 {} 行，第 {} 列", cs: "Ř {}, Sl {}", tw: "第 {} 行，第 {} 欄", ko: "줄 {}, 열 {}", uk: "Ряд {}, стп {}", es: "Lín {}, Col {}", fr: "Ln {}, Col {}", ar: "Ln {}، Col {}", de: "Z {}, S {}", tr: "St {}, Stn {}", it: "Ri {}, Col {}", line + 1, col + 1), tf!("Символов: {n}", "{n} characters", ar: "{n} حرفًا", ja: "{n} 文字", pt: "{n} caracteres", zh: "{n} 个字符", cs: "{n} znaků", tw: "{n} 個字元", ko: "{n}자", uk: "Символів: {n}", es: "{n} caracteres", fr: "{n} caractères", de: "{n} Zeichen", tr: "{n} karakter", it: "{n} caratteri"), format!("{}%", ZOOM.get()), eol.into(), enc.into()])
 }
 
 pub(super) fn status_redraw() {

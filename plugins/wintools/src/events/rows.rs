@@ -59,11 +59,11 @@ pub(super) fn local_time(s: &str) -> String {
 
 pub(super) fn level(n: &str) -> &'static str {
     match n {
-        "1" => t!("Критический", "Critical", ar: "حرج", tw: "重大", uk: "Критичний", es: "Crítico", fr: "Critique", de: "Kritisch", tr: "Kritik"),
-        "2" => t!("Ошибка", "Error", ar: "خطأ", tw: "錯誤", uk: "Помилка", es: "Error", fr: "Erreur", de: "Fehler", tr: "Hata"),
-        "3" => t!("Предупреждение", "Warning", ar: "تحذير", tw: "警告", uk: "Попередження", es: "Advertencia", fr: "Avertissement", de: "Warnung", tr: "Uyarı"),
-        "5" => t!("Подробно", "Verbose", ar: "مفصّل", tw: "詳細", uk: "Докладно", es: "Detallado", fr: "Commentaires", de: "Ausführlich", tr: "Ayrıntılı"),
-        _ => t!("Сведения", "Information", ar: "المعلومات", tw: "資訊", uk: "Відомості", es: "Información", fr: "Informations", de: "Informationen", tr: "Bilgi"),
+        "1" => t!("Критический", "Critical", ar: "حرج", tw: "重大", uk: "Критичний", es: "Crítico", fr: "Critique", de: "Kritisch", tr: "Kritik", it: "Critico"),
+        "2" => t!("Ошибка", "Error", ar: "خطأ", tw: "錯誤", uk: "Помилка", es: "Error", fr: "Erreur", de: "Fehler", tr: "Hata", it: "Errore"),
+        "3" => t!("Предупреждение", "Warning", ar: "تحذير", tw: "警告", uk: "Попередження", es: "Advertencia", fr: "Avertissement", de: "Warnung", tr: "Uyarı", it: "Avviso"),
+        "5" => t!("Подробно", "Verbose", ar: "مفصّل", tw: "詳細", uk: "Докладно", es: "Detallado", fr: "Commentaires", de: "Ausführlich", tr: "Ayrıntılı", it: "Dettagliato"),
+        _ => t!("Сведения", "Information", ar: "المعلومات", tw: "資訊", uk: "Відомості", es: "Información", fr: "Informations", de: "Informationen", tr: "Bilgi", it: "Informazioni"),
     }
 }
 

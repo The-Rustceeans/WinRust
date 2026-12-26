@@ -241,7 +241,7 @@ pub(super) unsafe fn group_title(members: &[(HWND, RECT)]) -> String {
             names.push(name);
         }
     }
-    let base = t!("Группа", "Group", ar: "مجموعة", ja: "グループ", pt: "Grupo", zh: "组", es: "Grupo", tw: "群組", uk: "Група", fr: "Groupe", de: "Gruppe", tr: "Grup");
+    let base = t!("Группа", "Group", ar: "مجموعة", ja: "グループ", pt: "Grupo", zh: "组", es: "Grupo", tw: "群組", uk: "Група", fr: "Groupe", de: "Gruppe", tr: "Grup", it: "Gruppo");
     if names.is_empty() {
         format!("{base} ({})", members.len())
     } else if names.len() == 1 {

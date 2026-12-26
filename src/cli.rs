@@ -6,7 +6,7 @@ mod preview;
 mod wintools;
 
 fn preview_usage() -> &'static str {
-    t!("Usage: plugin-launcher install <plugin>...|all [--wintools <list>] --dry-run --json", "Usage: plugin-launcher install <plugin>...|all [--wintools <list>] --dry-run --json", tw: "用法：plugin-launcher install <外掛程式>...|all [--wintools <清單>] --dry-run --json", uk: "Використання: plugin-launcher install <plugin>...|all [--wintools <list>] --dry-run --json", es: "Uso: plugin-launcher install <plugin>...|all [--wintools <lista>] --dry-run --json")
+    t!("Usage: plugin-launcher install <plugin>...|all [--wintools <list>] --dry-run --json", "Usage: plugin-launcher install <plugin>...|all [--wintools <list>] --dry-run --json", tw: "用法：plugin-launcher install <外掛程式>...|all [--wintools <清單>] --dry-run --json", uk: "Використання: plugin-launcher install <plugin>...|all [--wintools <list>] --dry-run --json", es: "Uso: plugin-launcher install <plugin>...|all [--wintools <lista>] --dry-run --json", it: "Uso: plugin-launcher install <plugin>...|all [--wintools <elenco>] --dry-run --json")
 }
 
 fn plugin_index(name: &str) -> Option<usize> {
@@ -18,7 +18,7 @@ fn install_indices<'a>(names: &[&'a str]) -> Result<Vec<usize>, &'a str> {
 }
 
 fn unknown_plugin(n: &str) -> String {
-    tf!("неизвестный плагин: {n}", "unknown plugin: {n}", ar: "مكوّن إضافي غير معروف: {n}", ja: "不明なプラグイン: {n}", pt: "plugin desconhecido: {n}", zh: "未知插件：{n}", es: "plugin desconocido: {n}", de: "unbekanntes Plugin: {n}", fr: "composant inconnu : {n}", tr: "bilinmeyen plugin(sanırım): {n}", tw: "未知的外掛程式：{n}", uk: "невідомий плагін: {n}")
+    tf!("неизвестный плагин: {n}", "unknown plugin: {n}", ar: "مكوّن إضافي غير معروف: {n}", ja: "不明なプラグイン: {n}", pt: "plugin desconhecido: {n}", zh: "未知插件：{n}", es: "plugin desconocido: {n}", de: "unbekanntes Plugin: {n}", fr: "composant inconnu : {n}", tr: "bilinmeyen plugin(sanırım): {n}", tw: "未知的外掛程式：{n}", uk: "невідомий плагін: {n}", it: "plugin sconosciuto: {n}")
 }
 
 fn install_preview(args: Result<preview::PreviewArgs<'_>, preview::PreviewError>) -> i32 {
@@ -59,7 +59,7 @@ fn install_preview(args: Result<preview::PreviewArgs<'_>, preview::PreviewError>
     match writeln!(stdout, "{document}").and_then(|_| stdout.flush()) {
         Ok(()) => 0,
         Err(error) => {
-            eprintln!("{}", winrust_common::tf!("Could not write the install preview: {error}", "Could not write the install preview: {error}", ar: "تعذر كتابة معاينة التثبيت: {error}", tw: "無法輸出安裝預覽：{error}", uk: "Не вдалося записати попередній перегляд установлення: {error}", es: "No se pudo escribir la vista previa de instalación: {error}"));
+            eprintln!("{}", winrust_common::tf!("Could not write the install preview: {error}", "Could not write the install preview: {error}", ar: "تعذر كتابة معاينة التثبيت: {error}", tw: "無法輸出安裝預覽：{error}", uk: "Не вдалося записати попередній перегляд установлення: {error}", es: "No se pudo escribir la vista previa de instalación: {error}", it: "Impossibile scrivere l'anteprima dell'installazione: {error}"));
             1
         }
     }
@@ -132,18 +132,18 @@ pub(crate) fn cli(args: &[String]) -> i32 {
     if let Some(code) = &lang_arg {
         let l = i18n::Lang::parse(code);
         i18n::set_lang(l);
-        say(&tf!("Язык: {}", "Language: {}", ar: "اللغة: {}", ja: "言語: {}", pt: "Idioma: {}", zh: "语言：{}", es: "Idioma: {}", de: "Sprache: {}", fr: "Langue\u{00a0}: {}", tr: "Dil: {}", tw: "語言：{}", ko: "언어: {}", uk: "Мова: {}", l.name()));
+        say(&tf!("Язык: {}", "Language: {}", ar: "اللغة: {}", ja: "言語: {}", pt: "Idioma: {}", zh: "语言：{}", es: "Idioma: {}", de: "Sprache: {}", fr: "Langue\u{00a0}: {}", tr: "Dil: {}", tw: "語言：{}", ko: "언어: {}", uk: "Мова: {}", it: "Lingua: {}", l.name()));
     }
-    let usage = t!("использование: plugin-launcher list | install <плагин>...|all [--wintools <список>] --yes | update <плагин>|all [--wintools <список>] | uninstall <плагин> | rollback --yes | try [минут] [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar]", "usage: plugin-launcher list | install <plugin>...|all [--wintools <list>] --yes | update <plugin>|all [--wintools <list>] | uninstall <plugin> | rollback --yes | try [minutes] [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar]", ar: "الاستخدام: plugin-launcher list | install <plugin>...|all [--wintools <list>] --yes | update <plugin>|all [--wintools <list>] | uninstall <plugin> | rollback --yes | try [minutes] [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar]", ja: "使い方: plugin-launcher list | install <プラグイン>...|all [--wintools <一覧>] --yes | update <プラグイン>|all | uninstall <プラグイン> | rollback --yes [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar]", pt: "uso: plugin-launcher list | install <plugin>...|all [--wintools <lista>] --yes | update <plugin>|all | uninstall <plugin> | rollback --yes [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar]", zh: "用法：plugin-launcher list | install <插件>...|all [--wintools <列表>] --yes | update <插件>|all | uninstall <插件> | rollback --yes [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar]", es: "uso: plugin-launcher list | install <plugin>...|all [--wintools <lista>] --yes | update <plugin>|all | uninstall <plugin> | rollback --yes | try [minutos] [--lang en|ru|ja|pt|zh|cs|es|uk|ar]", de: "Verwendung: plugin-launcher list | install <Plugin>...|all [--wintools <Liste>] --yes | update <Plugin>|all | uninstall <Plugin> | rollback --yes | try [Minuten] [--lang en|ru|ja|pt|zh|de|uk|ar]", tw: "用法：plugin-launcher list | install <外掛程式>...|all [--wintools <清單>] --yes | update <外掛程式>|all [--wintools <清單>] | uninstall <外掛程式> | rollback --yes | try [分鐘] [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar]", uk: "використання: plugin-launcher list | install <плагін>...|all [--wintools <список>] --yes | update <плагін>|all [--wintools <список>] | uninstall <плагін> | rollback --yes | try [хвилин] [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar]");
+    let usage = t!("использование: plugin-launcher list | install <плагин>...|all [--wintools <список>] --yes | update <плагин>|all [--wintools <список>] | uninstall <плагин> | rollback --yes | try [минут] [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar|it]", "usage: plugin-launcher list | install <plugin>...|all [--wintools <list>] --yes | update <plugin>|all [--wintools <list>] | uninstall <plugin> | rollback --yes | try [minutes] [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar|it]", ar: "الاستخدام: plugin-launcher list | install <plugin>...|all [--wintools <list>] --yes | update <plugin>|all [--wintools <list>] | uninstall <plugin> | rollback --yes | try [minutes] [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar|it]", ja: "使い方: plugin-launcher list | install <プラグイン>...|all [--wintools <一覧>] --yes | update <プラグイン>|all | uninstall <プラグイン> | rollback --yes [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar|it]", pt: "uso: plugin-launcher list | install <plugin>...|all [--wintools <lista>] --yes | update <plugin>|all | uninstall <plugin> | rollback --yes [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar|it]", zh: "用法：plugin-launcher list | install <插件>...|all [--wintools <列表>] --yes | update <插件>|all | uninstall <插件> | rollback --yes [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar|it]", es: "uso: plugin-launcher list | install <plugin>...|all [--wintools <lista>] --yes | update <plugin>|all | uninstall <plugin> | rollback --yes | try [minutos] [--lang en|ru|ja|pt|zh|cs|es|uk|ar]", de: "Verwendung: plugin-launcher list | install <Plugin>...|all [--wintools <Liste>] --yes | update <Plugin>|all | uninstall <Plugin> | rollback --yes | try [Minuten] [--lang en|ru|ja|pt|zh|de|uk|ar]", tw: "用法：plugin-launcher list | install <外掛程式>...|all [--wintools <清單>] --yes | update <外掛程式>|all [--wintools <清單>] | uninstall <外掛程式> | rollback --yes | try [分鐘] [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar|it]", uk: "використання: plugin-launcher list | install <плагін>...|all [--wintools <список>] --yes | update <плагін>|all [--wintools <список>] | uninstall <плагін> | rollback --yes | try [хвилин] [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar|it]", it: "uso: plugin-launcher list | install <plugin>...|all [--wintools <elenco>] --yes | update <plugin>|all [--wintools <elenco>] | uninstall <plugin> | rollback --yes | try [minuti] [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar|it]");
     let result = match words.as_slice() {
         ["list"] => {
             let rows: Vec<(&str, &str)> = PLUGINS.iter().map(|p| {
                 let status = if p.actions.is_none() {
-                    t!("заглушка", "stub", ar: "بديل مؤقت", ja: "未実装", pt: "esboço", zh: "占位", es: "provisional", de: "Platzhalter", fr: "non implémenté", tw: "預留位置", uk: "заглушка")
+                    t!("заглушка", "stub", ar: "بديل مؤقت", ja: "未実装", pt: "esboço", zh: "占位", es: "provisional", de: "Platzhalter", fr: "non implémenté", tw: "預留位置", uk: "заглушка", it: "non implementato")
                 } else if (p.installed)() {
-                    t!("установлен", "installed", ar: "مثبّت", ja: "インストール済み", pt: "instalado", zh: "已安装", es: "instalado", de: "installiert", fr: "installé", tr: "yüklendi", tw: "已安裝", uk: "установлено")
+                    t!("установлен", "installed", ar: "مثبّت", ja: "インストール済み", pt: "instalado", zh: "已安装", es: "instalado", de: "installiert", fr: "installé", tr: "yüklendi", tw: "已安裝", uk: "установлено", it: "installato")
                 } else {
-                    t!("не установлен", "not installed", ar: "غير مثبّت", ja: "未インストール", pt: "não instalado", zh: "未安装", es: "no instalado", de: "nicht installiert", fr: "non installé", tr: "yüklenmedi", tw: "未安裝", uk: "не встановлено")
+                    t!("не установлен", "not installed", ar: "غير مثبّت", ja: "未インストール", pt: "não instalado", zh: "未安装", es: "no instalado", de: "nicht installiert", fr: "non installé", tr: "yüklenmedi", tw: "未安裝", uk: "не встановлено", it: "non installato")
                 };
                 (p.name, status)
             }).collect();
@@ -169,20 +169,20 @@ pub(crate) fn cli(args: &[String]) -> i32 {
                         say(&note);
                     }
                 }
-                return { say(t!("Ничего не изменено. Повторите с --yes, чтобы установить.", "Nothing changed. Repeat with --yes to install.", ar: "لم يتغير شيء. كرر الأمر مع --yes للتثبيت.", ja: "何も変更していません。--yes を付けてやり直してください。", pt: "Nada foi alterado. Repita com --yes para instalar.", zh: "没有任何更改。请加上 --yes 重新执行以安装。", es: "No se cambió nada. Repite con --yes para instalar.", de: "Nichts geändert. Zum Installieren mit --yes wiederholen.", fr: "Aucune modification. Relancez avec --yes pour installer.", tr: "Hiçbirşey değişikliğe uğramadı Lütfen indirmeyi --yes yazarak tekrar deneyin.", tw: "沒有任何變更。請加上 --yes 重新執行以安裝。", uk: "Нічого не змінено. Повторіть із --yes, щоб встановити.")); 2 };
+                return { say(t!("Ничего не изменено. Повторите с --yes, чтобы установить.", "Nothing changed. Repeat with --yes to install.", ar: "لم يتغير شيء. كرر الأمر مع --yes للتثبيت.", ja: "何も変更していません。--yes を付けてやり直してください。", pt: "Nada foi alterado. Repita com --yes para instalar.", zh: "没有任何更改。请加上 --yes 重新执行以安装。", es: "No se cambió nada. Repite con --yes para instalar.", de: "Nichts geändert. Zum Installieren mit --yes wiederholen.", fr: "Aucune modification. Relancez avec --yes pour installer.", tr: "Hiçbirşey değişikliğe uğramadı Lütfen indirmeyi --yes yazarak tekrar deneyin.", tw: "沒有任何變更。請加上 --yes 重新執行以安裝。", uk: "Нічого не змінено. Повторіть із --yes, щоб встановити.", it: "Nessuna modifica. Ripeti con --yes per installare.")); 2 };
             }
             // one that fails or is already there does not stop the rest
             let mut failed = false;
             for i in idx {
                 if (PLUGINS[i].installed)() && !(PLUGINS[i].name == "wintools" && wt_sel.is_some()) {
-                    say(&tf!("{} уже установлен", "{} is already installed", ar: "{} مثبّت بالفعل", ja: "{} はインストール済みです", pt: "{} já está instalado", zh: "{} 已经安装", es: "{} ya está instalado", de: "{} ist bereits installiert", fr: "{} est déjà installé", tr: "{} zaten inik aslanım", tw: "{} 已經安裝", uk: "{} уже встановлено", PLUGINS[i].name));
+                    say(&tf!("{} уже установлен", "{} is already installed", ar: "{} مثبّت بالفعل", ja: "{} はインストール済みです", pt: "{} já está instalado", zh: "{} 已经安装", es: "{} ya está instalado", de: "{} ist bereits installiert", fr: "{} est déjà installé", tr: "{} zaten inik aslanım", tw: "{} 已經安裝", uk: "{} уже встановлено", it: "{} è già installato", PLUGINS[i].name));
                     continue;
                 }
                 match install_plugin(i) {
                     Ok(m) => say(&m),
                     Err(e) => {
                         failed = true;
-                        say(&tf!("ошибка: {0}: {1}", "error: {0}: {1}", ar: "خطأ: {0}: {1}", ja: "エラー: {0}: {1}", pt: "erro: {0}: {1}", zh: "错误：{0}：{1}", es: "error: {0}: {1}", de: "Fehler: {0}: {1}", fr: "erreur : {0} : {1}", tr: "hata: {0}: {1}", tw: "錯誤：{0}：{1}", uk: "помилка: {0}: {1}", PLUGINS[i].name, e));
+                        say(&tf!("ошибка: {0}: {1}", "error: {0}: {1}", ar: "خطأ: {0}: {1}", ja: "エラー: {0}: {1}", pt: "erro: {0}: {1}", zh: "错误：{0}：{1}", es: "error: {0}: {1}", de: "Fehler: {0}: {1}", fr: "erreur : {0} : {1}", tr: "hata: {0}: {1}", tw: "錯誤：{0}：{1}", uk: "помилка: {0}: {1}", it: "errore: {0}: {1}", PLUGINS[i].name, e));
                     }
                 }
             }
@@ -196,15 +196,15 @@ pub(crate) fn cli(args: &[String]) -> i32 {
                     Ok(m) => say(&m),
                     Err(e) => {
                         failed = true;
-                        say(&tf!("ошибка: {0}: {1}", "error: {0}: {1}", ar: "خطأ: {0}: {1}", ja: "エラー: {0}: {1}", pt: "erro: {0}: {1}", zh: "错误：{0}：{1}", es: "error: {0}: {1}", de: "Fehler: {0}: {1}", fr: "erreur : {0} : {1}", tr: "hata: {0}: {1}", tw: "錯誤：{0}：{1}", uk: "помилка: {0}: {1}", PLUGINS[i].name, e));
+                        say(&tf!("ошибка: {0}: {1}", "error: {0}: {1}", ar: "خطأ: {0}: {1}", ja: "エラー: {0}: {1}", pt: "erro: {0}: {1}", zh: "错误：{0}：{1}", es: "error: {0}: {1}", de: "Fehler: {0}: {1}", fr: "erreur : {0} : {1}", tr: "hata: {0}: {1}", tw: "錯誤：{0}：{1}", uk: "помилка: {0}: {1}", it: "errore: {0}: {1}", PLUGINS[i].name, e));
                     }
                 }
             }
             return if failed { 1 } else { 0 };
         }
         ["update", n] => match plugin_index(n) {
-            None => return { say(&tf!("неизвестный плагин: {n}", "unknown plugin: {n}", ar: "مكوّن إضافي غير معروف: {n}", ja: "不明なプラグイン: {n}", pt: "plugin desconhecido: {n}", zh: "未知插件：{n}", es: "plugin desconocido: {n}", de: "unbekanntes Plugin: {n}", fr: "composant inconnu : {n}", tr: "bilinmeyen plugin(sanırım): {n}", tw: "未知的外掛程式：{n}", uk: "невідомий плагін: {n}")); 2 },
-            Some(i) if !(PLUGINS[i].installed)() => return { say(&tf!("{n} не установлен (используйте install)", "{n} is not installed (use install)", ar: "{n} غير مثبّت (استخدم install)", ja: "{n} はインストールされていません (install を使用してください)", pt: "{n} não está instalado (use install)", zh: "{n} 未安装（请使用 install）", es: "{n} no está instalado (usa install)", de: "{n} ist nicht installiert (install verwenden)", fr: "{n} n’est pas installé (utilisez install)", tr: "{n} inik değil (indirmeyi kullansana :( )", tw: "{n} 尚未安裝（請使用 install）", uk: "{n} не встановлено (використовуйте install)")); 2 },
+            None => return { say(&tf!("неизвестный плагин: {n}", "unknown plugin: {n}", ar: "مكوّن إضافي غير معروف: {n}", ja: "不明なプラグイン: {n}", pt: "plugin desconhecido: {n}", zh: "未知插件：{n}", es: "plugin desconocido: {n}", de: "unbekanntes Plugin: {n}", fr: "composant inconnu : {n}", tr: "bilinmeyen plugin(sanırım): {n}", tw: "未知的外掛程式：{n}", uk: "невідомий плагін: {n}", it: "plugin sconosciuto: {n}")); 2 },
+            Some(i) if !(PLUGINS[i].installed)() => return { say(&tf!("{n} не установлен (используйте install)", "{n} is not installed (use install)", ar: "{n} غير مثبّت (استخدم install)", ja: "{n} はインストールされていません (install を使用してください)", pt: "{n} não está instalado (use install)", zh: "{n} 未安装（请使用 install）", es: "{n} no está instalado (usa install)", de: "{n} ist nicht installiert (install verwenden)", fr: "{n} n’est pas installé (utilisez install)", tr: "{n} inik değil (indirmeyi kullansana :( )", tw: "{n} 尚未安裝（請使用 install）", uk: "{n} не встановлено (використовуйте install)", it: "{n} non è installato (usa install)")); 2 },
             Some(i) => match update_action(n, PLUGINS[i].bulk, yes) {
                 UpdateAction::Confirm => {
                     let warn = if PLUGINS[i].name == "wintools" {
@@ -213,7 +213,7 @@ pub(crate) fn cli(args: &[String]) -> i32 {
                         PLUGINS[i].warn.get().to_string()
                     };
                     say(&format!("{}: {}", PLUGINS[i].name, warn));
-                    return { say(t!("Ничего не изменено. Повторите с --yes, чтобы обновить.", "Nothing changed. Repeat with --yes to update.", ar: "لم يتغير شيء. كرر الأمر مع --yes للتحديث.", ja: "何も変更していません。--yes を付けてやり直してください。", pt: "Nada foi alterado. Repita com --yes para atualizar.", zh: "没有任何更改。请加上 --yes 重新执行以更新。", es: "No se cambió nada. Repite con --yes para actualizar.", de: "Nichts geändert. Zum Aktualisieren mit --yes wiederholen.", fr: "Aucune modification. Relancez avec --yes pour mettre à jour.", tr: "Hiçbir şey değiştirilmedi. Güncellemek için --yes ile tekrar deneyin.", tw: "沒有任何變更。請加上 --yes 重新執行以更新。", uk: "Нічого не змінено. Повторіть із --yes, щоб оновити.")); 2 };
+                    return { say(t!("Ничего не изменено. Повторите с --yes, чтобы обновить.", "Nothing changed. Repeat with --yes to update.", ar: "لم يتغير شيء. كرر الأمر مع --yes للتحديث.", ja: "何も変更していません。--yes を付けてやり直してください。", pt: "Nada foi alterado. Repita com --yes para atualizar.", zh: "没有任何更改。请加上 --yes 重新执行以更新。", es: "No se cambió nada. Repite con --yes para actualizar.", de: "Nichts geändert. Zum Aktualisieren mit --yes wiederholen.", fr: "Aucune modification. Relancez avec --yes pour mettre à jour.", tr: "Hiçbir şey değiştirilmedi. Güncellemek için --yes ile tekrar deneyin.", tw: "沒有任何變更。請加上 --yes 重新執行以更新。", uk: "Нічого не змінено. Повторіть із --yes, щоб оновити.", it: "Nessuna modifica. Ripeti con --yes per aggiornare.")); 2 };
                 }
                 UpdateAction::RefreshPurge => tool_install("purge.exe", &pu_dir(), None).map(|_| n.to_string()),
                 UpdateAction::RefreshDebloat => tool_install("debloat.exe", &db_dir(), None).map(|_| n.to_string()),
@@ -221,11 +221,11 @@ pub(crate) fn cli(args: &[String]) -> i32 {
             },
         },
         ["uninstall", n] => match plugin_index(n) {
-            None => return { say(&tf!("неизвестный плагин: {n}", "unknown plugin: {n}", ar: "مكوّن إضافي غير معروف: {n}", ja: "不明なプラグイン: {n}", pt: "plugin desconhecido: {n}", zh: "未知插件：{n}", es: "plugin desconocido: {n}", de: "unbekanntes Plugin: {n}", fr: "composant inconnu : {n}", tr: "bilinmeyen plugin(sanırım): {n}", tw: "未知的外掛程式：{n}", uk: "невідомий плагін: {n}")); 2 },
-            Some(i) if !(PLUGINS[i].installed)() && !leftovers(n) => return { say(&tf!("{n} не установлен", "{n} is not installed", ar: "{n} غير مثبّت", ja: "{n} はインストールされていません", pt: "{n} não está instalado", zh: "{n} 未安装", es: "{n} no está instalado", de: "{n} ist nicht installiert", fr: "{n} n’est pas installé", tr: "{n} inik değil", tw: "{n} 尚未安裝", uk: "{n} не встановлено")); 0 },
+            None => return { say(&tf!("неизвестный плагин: {n}", "unknown plugin: {n}", ar: "مكوّن إضافي غير معروف: {n}", ja: "不明なプラグイン: {n}", pt: "plugin desconhecido: {n}", zh: "未知插件：{n}", es: "plugin desconocido: {n}", de: "unbekanntes Plugin: {n}", fr: "composant inconnu : {n}", tr: "bilinmeyen plugin(sanırım): {n}", tw: "未知的外掛程式：{n}", uk: "невідомий плагін: {n}", it: "plugin sconosciuto: {n}")); 2 },
+            Some(i) if !(PLUGINS[i].installed)() && !leftovers(n) => return { say(&tf!("{n} не установлен", "{n} is not installed", ar: "{n} غير مثبّت", ja: "{n} はインストールされていません", pt: "{n} não está instalado", zh: "{n} 未安装", es: "{n} no está instalado", de: "{n} ist nicht installiert", fr: "{n} n’est pas installé", tr: "{n} inik değil", tw: "{n} 尚未安裝", uk: "{n} не встановлено", it: "{n} non è installato")); 0 },
             Some(i) => match linked(PLUGINS[i].name, false).and_then(|(dep, _)| plugin_index(dep)).filter(|&d| (PLUGINS[d].installed)()) {
                 // the window switches the dependent off first; without its bar the replaced Explorer has no taskbar
-                Some(d) => return { say(&tf!("сначала удалите {}: он не работает без {n}", "uninstall {} first: it needs {n}", ar: "ألغِ تثبيت {} أولًا: فهو يحتاج إلى {n}", tw: "請先解除安裝 {}：它需要 {n}", uk: "спочатку видаліть {}: він не працює без {n}", es: "desinstale {} primero: necesita {n}", PLUGINS[d].name)); 2 },
+                Some(d) => return { say(&tf!("сначала удалите {}: он не работает без {n}", "uninstall {} first: it needs {n}", ar: "ألغِ تثبيت {} أولًا: فهو يحتاج إلى {n}", tw: "請先解除安裝 {}：它需要 {n}", uk: "спочатку видаліть {}: він не працює без {n}", es: "desinstale {} primero: necesita {n}", it: "disinstalla prima {}: richiede {n}", PLUGINS[d].name)); 2 },
                 None => uninstall_plugin(i),
             },
         },
@@ -263,11 +263,11 @@ pub(crate) fn cli(args: &[String]) -> i32 {
         ["autoupdate", "now"] => {
             let r = manual_check(|new| {
                 let old = current();
-                let prompt = tf!("Установить WinRust {new} вместо {old}? Локальные изменения будут заменены.", "Install WinRust {new} over {old}? This replaces local builds.", ar: "هل تريد تثبيت WinRust {new} فوق {old}؟ سيستبدل هذا الإصدارات المحلية.", tw: "要將 WinRust 從 {old} 更新到 {new} 嗎？更新會覆蓋目前的客製版本。", uk: "Установити WinRust {new} замість {old}? Локальні збірки буде замінено.", es: "¿Instalar WinRust {new} sobre {old}? Esto reemplaza las compilaciones locales.");
+                let prompt = tf!("Установить WinRust {new} вместо {old}? Локальные изменения будут заменены.", "Install WinRust {new} over {old}? This replaces local builds.", ar: "هل تريد تثبيت WinRust {new} فوق {old}؟ سيستبدل هذا الإصدارات المحلية.", tw: "要將 WinRust 從 {old} 更新到 {new} 嗎？更新會覆蓋目前的客製版本。", uk: "Установити WinRust {new} замість {old}? Локальні збірки буде замінено.", es: "¿Instalar WinRust {new} sobre {old}? Esto reemplaza las compilaciones locales.", it: "Installare WinRust {new} sopra {old}? Le build locali verranno sostituite.");
                 unsafe { MessageBoxW(std::ptr::null_mut(), wide(&prompt).as_ptr(), wide("WinRust").as_ptr(), MB_YESNO | MB_DEFBUTTON2 | MB_ICONQUESTION) == IDYES }
             });
             let text = match &r {
-                Ok(m) if m.is_empty() => t!("Всё актуально", "Up to date", ar: "محدّث", ja: "最新です", pt: "Atualizado", zh: "已是最新", es: "Al día", de: "Auf dem neuesten Stand", fr: "À jour", tr: "Güncel", tw: "已是最新版本", ko: "최신 상태입니다", uk: "Усе актуально").to_string(),
+                Ok(m) if m.is_empty() => t!("Всё актуально", "Up to date", ar: "محدّث", ja: "最新です", pt: "Atualizado", zh: "已是最新", es: "Al día", de: "Auf dem neuesten Stand", fr: "À jour", tr: "Güncel", tw: "已是最新版本", ko: "최신 상태입니다", uk: "Усе актуально", it: "Aggiornato").to_string(),
                 Ok(m) | Err(m) => m.clone(),
             };
             let wide = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
@@ -282,11 +282,11 @@ pub(crate) fn cli(args: &[String]) -> i32 {
             None => return { say(usage); 2 },
         },
         ["rollback"] if yes => rollback(),
-        ["rollback"] => return { say(t!("Удаляет все установленные плагины. Повторите с --yes.", "Removes every installed plugin. Repeat with --yes.", ja: "インストール済みのプラグインをすべて削除します。--yes を付けてやり直してください。", pt: "Remove todos os plugins instalados. Repita com --yes.", zh: "会移除所有已安装的插件。请加上 --yes 重新执行。", es: "Quita todos los plugins instalados. Repite con --yes para instalar.", de: "Entfernt jedes installierte Plugin. Mit --yes wiederholen.", fr: "Supprime tous les composants installés. Relancez avec --yes.", tr: "Bütün pluginler yok olacak, emin misiniz? Eminseniz --yes yazın", tw: "將移除所有已安裝的外掛程式。請加上 --yes 重新執行。", uk: "Видаляє всі встановлені плагіни. Повторіть із --yes.", ar: "يزيل كل المكونات الإضافية المثبّتة. كرر الأمر مع --yes.")); 2 },
+        ["rollback"] => return { say(t!("Удаляет все установленные плагины. Повторите с --yes.", "Removes every installed plugin. Repeat with --yes.", ja: "インストール済みのプラグインをすべて削除します。--yes を付けてやり直してください。", pt: "Remove todos os plugins instalados. Repita com --yes.", zh: "会移除所有已安装的插件。请加上 --yes 重新执行。", es: "Quita todos los plugins instalados. Repite con --yes para instalar.", de: "Entfernt jedes installierte Plugin. Mit --yes wiederholen.", fr: "Supprime tous les composants installés. Relancez avec --yes.", tr: "Bütün pluginler yok olacak, emin misiniz? Eminseniz --yes yazın", tw: "將移除所有已安裝的外掛程式。請加上 --yes 重新執行。", uk: "Видаляє всі встановлені плагіни. Повторіть із --yes.", ar: "يزيل كل المكونات الإضافية المثبّتة. كرر الأمر مع --yes.", it: "Rimuove tutti i plugin installati. Ripeti con --yes.")); 2 },
         _ => return { say(usage); say(preview_usage()); 2 },
     };
     match result {
         Ok(m) => { say(&m); 0 }
-        Err(e) => { say(&tf!("ошибка: {e}", "error: {e}", ar: "خطأ: {e}", ja: "エラー: {e}", pt: "erro: {e}", zh: "错误：{e}", es: "error: {e}", de: "Fehler: {e}", fr: "erreur : {e}", tr: "hata: {e}", tw: "錯誤：{e}", uk: "помилка: {e}")); 1 }
+        Err(e) => { say(&tf!("ошибка: {e}", "error: {e}", ar: "خطأ: {e}", ja: "エラー: {e}", pt: "erro: {e}", zh: "错误：{e}", es: "error: {e}", de: "Fehler: {e}", fr: "erreur : {e}", tr: "hata: {e}", tw: "錯誤：{e}", uk: "помилка: {e}", it: "errore: {e}")); 1 }
     }
 }

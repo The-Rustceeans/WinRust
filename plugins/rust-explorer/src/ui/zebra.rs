@@ -43,7 +43,7 @@ pub(crate) fn toggle() {
 }
 
 pub(crate) fn label() -> &'static str {
-    t!("Чередование строк", "Alternating row colors", ja: "行の背景色を交互に変える", pt: "Cores alternadas nas linhas", zh: "交替行颜色", cs: "Střídavé barvy řádků", es: "Colores de fila alternos", de: "Abwechselnde Zeilenfarben", fr: "Couleurs de ligne alternées", tr: "Değişken satır renkleri", tw: "交替列色彩", ko: "교대 행 색상", uk: "Чергування кольорів рядків")
+    t!("Чередование строк", "Alternating row colors", ja: "行の背景色を交互に変える", pt: "Cores alternadas nas linhas", zh: "交替行颜色", cs: "Střídavé barvy řádků", es: "Colores de fila alternos", de: "Abwechselnde Zeilenfarben", fr: "Couleurs de ligne alternées", tr: "Değişken satır renkleri", tw: "交替列色彩", ko: "교대 행 색상", uk: "Чергування кольорів рядків", it: "Colori di riga alternati")
 }
 
 /// Row background color for Details view: even rows, headers and the off state keep `base`; odd rows tint subtly

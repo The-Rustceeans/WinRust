@@ -29,7 +29,7 @@
   <a href="CODE_SIGNING.md">Kod imzalama politikası</a>
 </p>
 
-<p align="center"><a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a> · <a href="README.ja.md">日本語</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.zh.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文（台灣）</a> · <a href="README.ko.md">한국어</a> · <a href="README.fr.md">Français</a> · <b>Türkçe</b></p>
+<p align="center"><a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a> · <a href="README.ja.md">日本語</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.zh.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文（台灣）</a> · <a href="README.ko.md">한국어</a> · <a href="README.fr.md">Français</a> · <b>Türkçe</b> · <a href="README.it.md">Italiano</a></p>
 
 <p align="center"><img src="docs/screenshots/taskbar.webp" alt="Normal stilinde WinRust masaüstü. Mavi ve turuncu duvar kâğıdının üzerinde Rust Explorer ve Ayarlar, altta uygulama simgelerini, işlemciyi ve belleği gösteren çubuk" width="100%"></p>
 
@@ -69,7 +69,7 @@
 - **Hafif.** Kabuğun tamamı 46 MB bellek kullanır. Testte explorer.exe 366 MB kullandı.
 - **Yerel uygulamalar.** Küçük Win32 programları .NET veya Electron gerektirmez.
 - **Geri alınabilir ayarlar.** Her değer değiştirilmeden önce kaydedilir ve kaldırma sırasında geri yüklenir. Tek düğmeyle tüm bileşenleri kaldırabilirsiniz.
-- **Kişiselleştirme.** Liquid Glass efektli Oxid (BETA) dâhil on üç stil arasından seçim yapın, görünümlerinizi kaydedin, dilediğiniz rengi seçin ve çubuğu ekranın istediğiniz kenarına taşıyın. 14 dil desteklenir.
+- **Kişiselleştirme.** Liquid Glass efektli Oxid (BETA) dâhil on üç stil arasından seçim yapın, görünümlerinizi kaydedin, dilediğiniz rengi seçin ve çubuğu ekranın istediğiniz kenarına taşıyın. 15 dil desteklenir.
 - **Topluluk.** [Discord’da](https://discord.gg/5H4r7kBsxP) İngilizce ve Rusça yardım alabilir, fikirlerinizi ve masaüstü düzeninizi paylaşabilirsiniz.
 
 ## Ekran görüntüleri
@@ -106,9 +106,9 @@ Kullanıcı Hesabı Denetimi (UAC) **başka bir yöneticinin** parolasını iste
 
 **Elle güncelleme.** Sürümler sayfasından yeni `WinRust.exe` dosyasını indirin, yönetici olarak çalıştırın ve ilk sayfada **Güncelle… (Update…)** düğmesine basın. Düğme, kurulu bileşenlerden en az biri pakettekinden farklıysa görünür. Farklı bileşenler işaretlidir. Değişmesini istemediklerinizin işaretini kaldırıp **Güncelle** düğmesine basın. Ayarlarınız ve Windows’un kaydedilmiş ilk değerleri korunur.
 
-**Dil seçimi.** Kurulum programı İngilizce açılır. Pencerenin köşesindeki açılır menüden **Türkçe** seçebilirsiniz. Desteklenen diller İngilizce, Rusça, Japonca, Brezilya Portekizcesi, Basitleştirilmiş Çince, Çekçe, İspanyolca, Almanca, Fransızca, Türkçe, Geleneksel Çince (Tayvan), Korece, Ukraynaca ve Arapçadır. Çevirisi eksik metinler İngilizce görünür. Aynı listeye çubuktaki dişli simgesinden **Bar settings → Language** (Çubuk ayarları → Dil) veya rust-settings uygulamasında **Kişiselleştirme → Arayüz dili** üzerinden ulaşabilirsiniz.
+**Dil seçimi.** Kurulum programı İngilizce açılır. Pencerenin köşesindeki açılır menüden **Türkçe** seçebilirsiniz. Desteklenen diller İngilizce, Rusça, Japonca, Brezilya Portekizcesi, Basitleştirilmiş Çince, Çekçe, İspanyolca, Almanca, Fransızca, Türkçe, Geleneksel Çince (Tayvan), Korece, Ukraynaca, Arapça ve İtalyancadır. Çevirisi eksik metinler İngilizce görünür. Aynı listeye çubuktaki dişli simgesinden **Bar settings → Language** (Çubuk ayarları → Dil) veya rust-settings uygulamasında **Kişiselleştirme → Arayüz dili** üzerinden ulaşabilirsiniz.
 
-Seçim `%ProgramData%\WinRust\lang.txt` dosyasına kaydedilir (`en`, `ru`, `ja`, `pt`, `zh`, `cs`, `es`, `de`, `fr`, `tr`, `zh-TW`, `ko`, `uk`, `ar`). Çalışan tüm WinRust programları bir saniye içinde yeni dile geçer. Yeniden başlatmak gerekmez. Pencere açılırken oluşturulan menüler ve sütun başlıkları gibi metinler pencereyi yeniden açtığınızda güncellenir.
+Seçim `%ProgramData%\WinRust\lang.txt` dosyasına kaydedilir (`en`, `ru`, `ja`, `pt`, `zh`, `cs`, `es`, `de`, `fr`, `tr`, `zh-TW`, `ko`, `uk`, `ar`, `it`). Çalışan tüm WinRust programları bir saniye içinde yeni dile geçer. Yeniden başlatmak gerekmez. Pencere açılırken oluşturulan menüler ve sütun başlıkları gibi metinler pencereyi yeniden açtığınızda güncellenir.
 
 </details>
 
@@ -461,7 +461,7 @@ src/            Kurulum programı (plugin-launcher.exe)
   main.rs         PLUGINS tablosu. Ad, metinler, kurma ve kaldırma işlevleri, simge
   install/        Her eklentinin yaptığı değişiklikler ve geri alma işlemleri (eklenti başına bir dosya)
   cli.rs, ui.rs   Komut satırı ve pencere. İkisi de aynı kurulum işlevlerini çağırır.
-common/         winrust-common. Dil seçimi (t!/tf!, 14 dil), arayüz stilleri ve paletleri,
+common/         winrust-common. Dil seçimi (t!/tf!, 15 dil), arayüz stilleri ve paletleri,
                 reg.exe çıktı ayrıştırıcısı ve NTFS MFT okuyucusu
 plugins/        Her eklentinin kaynak kodu ayrı bir Rust paketinde (crate)
 ReShell/        topbar ile gelen reshell (masaüstü kısayolları ve topbar için kurtarma işlevi)
@@ -474,7 +474,7 @@ Proje tek bir Cargo çalışma alanında bulunur. Tek bir `Cargo.lock` vardır v
 
 ### Dil ekleme
 
-`t!("русский", "english", ja: "日本語", pt: "português", zh: "中文", ko: "한국어", uk: "українська")` ve `tf!(…)` metni geçerli dilde döndürür. Rusça ve İngilizce zorunludur. Diğer diller isteğe bağlıdır (`ja:`, `pt:`, `zh:`, `cs:`, `es:`, `de:`, `fr:`, `tr:`, `tw:`, `ko:`, `uk:`). Çeviri eksikse İngilizce metin gösterilir. Diller `common/src/i18n.rs` dosyasındaki `Lang` enum türünde tanımlanır.
+`t!("русский", "english", ja: "日本語", pt: "português", zh: "中文", ko: "한국어", uk: "українська")` ve `tf!(…)` metni geçerli dilde döndürür. Rusça ve İngilizce zorunludur. Diğer diller isteğe bağlıdır (`ja:`, `pt:`, `zh:`, `cs:`, `es:`, `de:`, `fr:`, `tr:`, `tw:`, `ko:`, `uk:`, `it:`). Çeviri eksikse İngilizce metin gösterilir. Diller `common/src/i18n.rs` dosyasındaki `Lang` enum türünde tanımlanır.
 
 ### Derleme
 

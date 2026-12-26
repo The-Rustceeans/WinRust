@@ -40,7 +40,7 @@ pub(super) fn central_directory<F: Read + Seek>(f: &mut F, mut visit: impl FnMut
     let end = f.seek(SeekFrom::End(0))?;
     let tail_len = end.min(22 + 65535);
     let tail = read_at(f, end - tail_len, tail_len as usize)?;
-    let at = (0..tail.len().saturating_sub(21)).rev().find(|&i| u32_at(&tail, i) == 0x0605_4b50).ok_or_else(|| bad(winrust_common::t!("Это не ZIP-архив", "not a ZIP archive", ar: "ليس أرشيف ZIP", zh: "文件不是 ZIP 压缩包", tw: "檔案不是 ZIP 壓縮檔", ja: "ZIP ファイルではありません", pt: "Não é um arquivo ZIP", cs: "Nejde o archiv ZIP", es: "No es un archivo ZIP", de: "Kein ZIP-Archiv", fr: "Ce fichier n’est pas une archive ZIP", tr: "ZIP arşivi değil", ko: "ZIP 파일이 아닙니다", uk: "Це не ZIP-архів")))?;
+    let at = (0..tail.len().saturating_sub(21)).rev().find(|&i| u32_at(&tail, i) == 0x0605_4b50).ok_or_else(|| bad(winrust_common::t!("Это не ZIP-архив", "not a ZIP archive", ar: "ليس أرشيف ZIP", zh: "文件不是 ZIP 压缩包", tw: "檔案不是 ZIP 壓縮檔", ja: "ZIP ファイルではありません", pt: "Não é um arquivo ZIP", cs: "Nejde o archiv ZIP", es: "No es un archivo ZIP", de: "Kein ZIP-Archiv", fr: "Ce fichier n’est pas une archive ZIP", tr: "ZIP arşivi değil", ko: "ZIP 파일이 아닙니다", uk: "Це не ZIP-архів", it: "non è un archivio ZIP")))?;
     let eocd = end - tail_len + at as u64;
     let (mut count, mut size, mut start) = (u16_at(&tail, at + 10) as u64, u32_at(&tail, at + 12) as u64, u32_at(&tail, at + 16) as u64);
     let mut dir_end = eocd; // what stands right after the directory
@@ -54,13 +54,13 @@ pub(super) fn central_directory<F: Read + Seek>(f: &mut F, mut visit: impl FnMut
                 z = read_at(f, dir_end, 56)?;
             }
             if u32_at(&z, 0) != 0x0606_4b50 {
-                return Err(bad(winrust_common::t!("Каталог ZIP64 повреждён", "broken ZIP64 directory", ar: "دليل ZIP64 تالف", zh: "ZIP64 目录已损坏", tw: "ZIP64 目錄已損毀", ja: "ZIP64 ディレクトリが破損しています", pt: "Diretório ZIP64 danificado", cs: "Poškozený adresář ZIP64", es: "Directorio ZIP64 dañado", de: "ZIP64-Verzeichnis beschädigt", fr: "Répertoire ZIP64 endommagé", tr: "ZIP64 dizini bozuk", ko: "ZIP64 디렉터리 손상", uk: "Каталог ZIP64 пошкоджено")));
+                return Err(bad(winrust_common::t!("Каталог ZIP64 повреждён", "broken ZIP64 directory", ar: "دليل ZIP64 تالف", zh: "ZIP64 目录已损坏", tw: "ZIP64 目錄已損毀", ja: "ZIP64 ディレクトリが破損しています", pt: "Diretório ZIP64 danificado", cs: "Poškozený adresář ZIP64", es: "Directorio ZIP64 dañado", de: "ZIP64-Verzeichnis beschädigt", fr: "Répertoire ZIP64 endommagé", tr: "ZIP64 dizini bozuk", ko: "ZIP64 디렉터리 손상", uk: "Каталог ZIP64 пошкоджено", it: "directory ZIP64 danneggiata")));
             }
             (count, size, start) = (u64_at(&z, 32), u64_at(&z, 40), u64_at(&z, 48));
         }
     }
     if size > 1 << 30 {
-        return Err(bad(winrust_common::t!("Центральный каталог слишком велик", "central directory is too big", ar: "الدليل المركزي كبير جدًا", zh: "压缩包中央目录过大", tw: "壓縮檔中央目錄過大", ja: "中央ディレクトリが大きすぎます", pt: "Diretório central muito grande", cs: "Příliš velký centrální adresář", es: "Directorio central demasiado grande", de: "Zentrales Verzeichnis zu groß", fr: "Répertoire central trop volumineux", tr: "Merkez dizin çok büyük", ko: "중앙 디렉터리가 너무 큽니다", uk: "Центральний каталог завеликий")));
+        return Err(bad(winrust_common::t!("Центральный каталог слишком велик", "central directory is too big", ar: "الدليل المركزي كبير جدًا", zh: "压缩包中央目录过大", tw: "壓縮檔中央目錄過大", ja: "中央ディレクトリが大きすぎます", pt: "Diretório central muito grande", cs: "Příliš velký centrální adresář", es: "Directorio central demasiado grande", de: "Zentrales Verzeichnis zu groß", fr: "Répertoire central trop volumineux", tr: "Merkez dizin çok büyük", ko: "중앙 디렉터리가 너무 큽니다", uk: "Центральний каталог завеликий", it: "la directory centrale è troppo grande")));
     }
     // A self-extracting archive has a program before it, and its offsets may not count that: then the directory is not at `start`.
     let in_place = count == 0 || read_at(f, start, 4).is_ok_and(|b| u32_at(&b, 0) == 0x0201_4b50);
@@ -69,12 +69,12 @@ pub(super) fn central_directory<F: Read + Seek>(f: &mut F, mut visit: impl FnMut
     let mut i = 0usize;
     for _ in 0..count {
         if i + 46 > cd.len() || u32_at(&cd, i) != 0x0201_4b50 {
-            return Err(bad(winrust_common::t!("Повреждён центральный каталог", "broken central directory", ar: "دليل مركزي تالف", zh: "压缩包中央目录已损坏", tw: "壓縮檔中央目錄已損毀", ja: "中央ディレクトリが破損しています", pt: "Diretório central danificado", cs: "Poškozený centrální adresář", es: "Directorio central dañado", de: "Zentrales Verzeichnis beschädigt", fr: "Répertoire central endommagé", tr: "Merkez dizin bozuk", ko: "중앙 디렉터리 손상", uk: "Центральний каталог пошкоджено")));
+            return Err(bad(winrust_common::t!("Повреждён центральный каталог", "broken central directory", ar: "دليل مركزي تالف", zh: "压缩包中央目录已损坏", tw: "壓縮檔中央目錄已損毀", ja: "中央ディレクトリが破損しています", pt: "Diretório central danificado", cs: "Poškozený centrální adresář", es: "Directorio central dañado", de: "Zentrales Verzeichnis beschädigt", fr: "Répertoire central endommagé", tr: "Merkez dizin bozuk", ko: "중앙 디렉터리 손상", uk: "Центральний каталог пошкоджено", it: "directory centrale danneggiata")));
         }
         let (flags, method) = (u16_at(&cd, i + 8), u16_at(&cd, i + 10));
         let (nl, el, cl) = (u16_at(&cd, i + 28) as usize, u16_at(&cd, i + 30) as usize, u16_at(&cd, i + 32) as usize);
         if i + 46 + nl + el + cl > cd.len() {
-            return Err(bad(winrust_common::t!("Повреждён центральный каталог", "broken central directory", ar: "دليل مركزي تالف", zh: "压缩包中央目录已损坏", tw: "壓縮檔中央目錄已損毀", ja: "中央ディレクトリが破損しています", pt: "Diretório central danificado", cs: "Poškozený centrální adresář", es: "Directorio central dañado", de: "Zentrales Verzeichnis beschädigt", fr: "Répertoire central endommagé", tr: "Merkez dizin bozuk", ko: "중앙 디렉터리 손상", uk: "Центральний каталог пошкоджено")));
+            return Err(bad(winrust_common::t!("Повреждён центральный каталог", "broken central directory", ar: "دليل مركزي تالف", zh: "压缩包中央目录已损坏", tw: "壓縮檔中央目錄已損毀", ja: "中央ディレクトリが破損しています", pt: "Diretório central danificado", cs: "Poškozený centrální adresář", es: "Directorio central dañado", de: "Zentrales Verzeichnis beschädigt", fr: "Répertoire central endommagé", tr: "Merkez dizin bozuk", ko: "중앙 디렉터리 손상", uk: "Центральний каталог пошкоджено", it: "directory centrale danneggiata")));
         }
         let mut e = Entry {
             time: (u16_at(&cd, i + 12), u16_at(&cd, i + 14)),
@@ -116,8 +116,8 @@ pub fn safe_path(out: &Path, name: &str) -> Result<Option<PathBuf>, String> {
     for c in name.replace('\\', "/").split('/') {
         match c {
             "" | "." => continue,
-            ".." => return Err(format!("{name}: {}", winrust_common::t!("Имя ведёт за пределы папки", "the name leads out of the folder", ar: "يؤدي الاسم إلى خارج المجلد", zh: "路径超出目标文件夹", tw: "路徑超出目的資料夾", ja: "パスが展開先の外を指しています", pt: "Caminho fora da pasta de destino", cs: "Cesta vede mimo cílovou složku", es: "La ruta sale de la carpeta de destino", de: "Pfad außerhalb des Zielordners", fr: "Chemin hors du dossier cible", tr: "Yol hedef klasörün dışında", ko: "대상 폴더를 벗어난 경로", uk: "Шлях виходить за межі теки"))),
-            _ if Path::new(c).components().any(|k| !matches!(k, Component::Normal(_))) || c.contains(':') => return Err(format!("{name}: {}", winrust_common::t!("Неверное имя", "bad name", ar: "اسم غير صالح", zh: "文件名无效", tw: "檔名無效", ja: "ファイル名が無効です", pt: "Nome inválido", cs: "Neplatný název", es: "Nombre no válido", de: "Ungültiger Name", fr: "Nom invalide", tr: "Geçersiz ad", ko: "잘못된 이름", uk: "Хибне ім’я"))),
+            ".." => return Err(format!("{name}: {}", winrust_common::t!("Имя ведёт за пределы папки", "the name leads out of the folder", ar: "يؤدي الاسم إلى خارج المجلد", zh: "路径超出目标文件夹", tw: "路徑超出目的資料夾", ja: "パスが展開先の外を指しています", pt: "Caminho fora da pasta de destino", cs: "Cesta vede mimo cílovou složku", es: "La ruta sale de la carpeta de destino", de: "Pfad außerhalb des Zielordners", fr: "Chemin hors du dossier cible", tr: "Yol hedef klasörün dışında", ko: "대상 폴더를 벗어난 경로", uk: "Шлях виходить за межі теки", it: "il nome porta fuori dalla cartella"))),
+            _ if Path::new(c).components().any(|k| !matches!(k, Component::Normal(_))) || c.contains(':') => return Err(format!("{name}: {}", winrust_common::t!("Неверное имя", "bad name", ar: "اسم غير صالح", zh: "文件名无效", tw: "檔名無效", ja: "ファイル名が無効です", pt: "Nome inválido", cs: "Neplatný název", es: "Nombre no válido", de: "Ungültiger Name", fr: "Nom invalide", tr: "Geçersiz ad", ko: "잘못된 이름", uk: "Хибне ім’я", it: "nome non valido"))),
             _ => {
                 p.push(plain_name(c));
                 any = true;
@@ -222,12 +222,12 @@ fn unpack(archive: &Path, out: &Path, names: Option<&[String]>, total: impl FnOn
             continue;
         }
         if e.flags & 1 != 0 {
-            return Err(format!("{name}: {}", winrust_common::t!("Зашифрованные файлы не поддерживаются", "encrypted entries are not supported", ar: "الإدخالات المشفرة غير مدعومة", zh: "暂不支持加密文件", tw: "不支援加密檔案", ja: "暗号化ファイルはサポートされていません", pt: "Entradas criptografadas não são aceitas", cs: "Šifrované položky nejsou podporovány", es: "No se admiten entradas cifradas", de: "Verschlüsselte Einträge werden nicht unterstützt", fr: "Entrées chiffrées non prises en charge", tr: "Şifreli girdiler desteklenmiyor", ko: "암호화된 항목은 지원되지 않습니다", uk: "Зашифровані файли не підтримуються")));
+            return Err(format!("{name}: {}", winrust_common::t!("Зашифрованные файлы не поддерживаются", "encrypted entries are not supported", ar: "الإدخالات المشفرة غير مدعومة", zh: "暂不支持加密文件", tw: "不支援加密檔案", ja: "暗号化ファイルはサポートされていません", pt: "Entradas criptografadas não são aceitas", cs: "Šifrované položky nejsou podporovány", es: "No se admiten entradas cifradas", de: "Verschlüsselte Einträge werden nicht unterstützt", fr: "Entrées chiffrées non prises en charge", tr: "Şifreli girdiler desteklenmiyor", ko: "암호화된 항목은 지원되지 않습니다", uk: "Зашифровані файли не підтримуються", it: "le voci crittografate non sono supportate")));
         }
         let ctx = |x: io::Error| if x.kind() == io::ErrorKind::Interrupted { "cancelled".to_string() } else { format!("{name}: {x}") };
         let lh = read_at(&mut f, e.offset, 30).map_err(ctx)?;
         if u32_at(&lh, 0) != 0x0403_4b50 {
-            return Err(format!("{name}: {}", winrust_common::t!("Повреждён локальный заголовок", "broken local header", ar: "ترويسة محلية تالفة", zh: "本地文件头已损坏", tw: "本機檔頭已損毀", ja: "ローカルヘッダーが破損しています", pt: "Cabeçalho local danificado", cs: "Poškozená místní hlavička", es: "Encabezado local dañado", de: "Lokaler Dateikopf beschädigt", fr: "En-tête local endommagé", tr: "Yerel başlık bozuk", ko: "로컬 헤더 손상", uk: "Пошкоджено локальний заголовок")));
+            return Err(format!("{name}: {}", winrust_common::t!("Повреждён локальный заголовок", "broken local header", ar: "ترويسة محلية تالفة", zh: "本地文件头已损坏", tw: "本機檔頭已損毀", ja: "ローカルヘッダーが破損しています", pt: "Cabeçalho local danificado", cs: "Poškozená místní hlavička", es: "Encabezado local dañado", de: "Lokaler Dateikopf beschädigt", fr: "En-tête local endommagé", tr: "Yerel başlık bozuk", ko: "로컬 헤더 손상", uk: "Пошкоджено локальний заголовок", it: "intestazione locale danneggiata")));
         }
         let data = e.offset + 30 + u16_at(&lh, 26) as u64 + u16_at(&lh, 28) as u64;
         f.seek(SeekFrom::Start(data)).map_err(ctx)?;
@@ -257,7 +257,7 @@ fn unpack(archive: &Path, out: &Path, names: Option<&[String]>, total: impl FnOn
                 (crc, n)
             }
             8 => inflate(src, &mut w, &mut step).map_err(ctx)?,
-            m => return Err(format!("{name}: {}", winrust_common::tf!("Метод сжатия {m} не поддерживается", "compression method {m} is not supported", ar: "طريقة الضغط {m} غير مدعومة", zh: "不支持压缩方法 {m}", tw: "不支援壓縮方法 {m}", ja: "圧縮方式 {m} はサポートされていません", pt: "Método de compressão {m} não aceito", cs: "Metoda komprese {m} není podporována", es: "Método de compresión {m} no admitido", de: "Kompressionsmethode {m} wird nicht unterstützt", fr: "Méthode de compression {m} non prise en charge", tr: "{m} sıkıştırma yöntemi desteklenmiyor", ko: "압축 방식 {m}은 지원되지 않습니다", uk: "Метод стиснення {m} не підтримується"))),
+            m => return Err(format!("{name}: {}", winrust_common::tf!("Метод сжатия {m} не поддерживается", "compression method {m} is not supported", ar: "طريقة الضغط {m} غير مدعومة", zh: "不支持压缩方法 {m}", tw: "不支援壓縮方法 {m}", ja: "圧縮方式 {m} はサポートされていません", pt: "Método de compressão {m} não aceito", cs: "Metoda komprese {m} není podporována", es: "Método de compresión {m} no admitido", de: "Kompressionsmethode {m} wird nicht unterstützt", fr: "Méthode de compression {m} non prise en charge", tr: "{m} sıkıştırma yöntemi desteklenmiyor", ko: "압축 방식 {m}은 지원되지 않습니다", uk: "Метод стиснення {m} не підтримується", it: "il metodo di compressione {m} non è supportato"))),
         };
         let file = w.into_inner().map_err(|x| ctx(x.into_error()))?;
         if let Some(t) = from_dos(e.time) {
@@ -265,7 +265,7 @@ fn unpack(archive: &Path, out: &Path, names: Option<&[String]>, total: impl FnOn
         }
         drop(file);
         if crc != e.crc || size != e.usize {
-            return Err(format!("{name}: {}", winrust_common::t!("Данные повреждены (не совпадает контрольная сумма или размер)", "the data is damaged (checksum or size differs)", ar: "البيانات تالفة (يختلف المجموع الاختباري أو الحجم)", zh: "数据已损坏（校验和或大小不符）", tw: "資料已損毀（總和檢查碼或大小不符）", ja: "データが破損しています（チェックサムまたはサイズが不一致）", pt: "Dados danificados (soma de verificação ou tamanho incorreto)", cs: "Poškozená data (nesouhlasí kontrolní součet nebo velikost)", es: "Datos dañados (suma de comprobación o tamaño distinto)", de: "Daten beschädigt (Prüfsumme oder Größe weicht ab)", fr: "Données endommagées (somme de contrôle ou taille incorrecte)", tr: "Veri bozuk (sağlama toplamı veya boyut farklı)", ko: "데이터 손상(체크섬 또는 크기 불일치)", uk: "Дані пошкоджено (контрольна сума або розмір не збігається)")));
+            return Err(format!("{name}: {}", winrust_common::t!("Данные повреждены (не совпадает контрольная сумма или размер)", "the data is damaged (checksum or size differs)", ar: "البيانات تالفة (يختلف المجموع الاختباري أو الحجم)", zh: "数据已损坏（校验和或大小不符）", tw: "資料已損毀（總和檢查碼或大小不符）", ja: "データが破損しています（チェックサムまたはサイズが不一致）", pt: "Dados danificados (soma de verificação ou tamanho incorreto)", cs: "Poškozená data (nesouhlasí kontrolní součet nebo velikost)", es: "Datos dañados (suma de comprobación o tamaño distinto)", de: "Daten beschädigt (Prüfsumme oder Größe weicht ab)", fr: "Données endommagées (somme de contrôle ou taille incorrecte)", tr: "Veri bozuk (sağlama toplamı veya boyut farklı)", ko: "데이터 손상(체크섬 또는 크기 불일치)", uk: "Дані пошкоджено (контрольна сума або розмір не збігається)", it: "i dati sono danneggiati (checksum o dimensione diversi)")));
         }
     }
     for (p, t) in dirs.into_iter().rev().filter_map(|(p, t)| Some((p, t?))) {

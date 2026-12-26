@@ -70,7 +70,7 @@ pub fn choices(pid: u32) -> (Vec<String>, Option<usize>) {
         None => Some(0),
         Some(id) => devs.iter().position(|d| d.id.eq_ignore_ascii_case(id)).map(|i| i + 1),
     };
-    let follows = t!("По умолчанию", "Default", ja: "既定", pt: "Padrão", zh: "默认", es: "Predeterminado", de: "Standard", fr: "Par défaut", tr: "Varsayılan", tw: "預設", ko: "기본값", uk: "За замовчуванням", ar: "افتراضي");
+    let follows = t!("По умолчанию", "Default", ja: "既定", pt: "Padrão", zh: "默认", es: "Predeterminado", de: "Standard", fr: "Par défaut", tr: "Varsayılan", tw: "預設", ko: "기본값", uk: "За замовчуванням", ar: "افتراضي", it: "Predefinito");
     (std::iter::once(follows.to_string()).chain(devs.iter().map(|d| d.name.clone())).collect(), at)
 }
 
@@ -78,7 +78,7 @@ pub fn text(pid: u32) -> String {
     let (mut names, at) = choices(pid);
     match at {
         Some(i) => names.swap_remove(i),
-        None => t!("Не подключено", "Not connected", ja: "未接続", pt: "Não conectado", zh: "未连接", es: "No conectado", de: "Nicht verbunden", fr: "Non connecté", tr: "Bağlı değil", tw: "未連線", ko: "연결되지 않음", uk: "Не підключено", ar: "غير متصل").into(),
+        None => t!("Не подключено", "Not connected", ja: "未接続", pt: "Não conectado", zh: "未连接", es: "No conectado", de: "Nicht verbunden", fr: "Non connecté", tr: "Bağlı değil", tw: "未連線", ko: "연결되지 않음", uk: "Не підключено", ar: "غير متصل", it: "Non connesso").into(),
     }
 }
 

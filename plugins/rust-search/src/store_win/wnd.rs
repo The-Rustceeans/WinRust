@@ -32,7 +32,7 @@ pub unsafe fn open(main: HWND) {
     GetMonitorInfoW(MonitorFromPoint(pt, MONITOR_DEFAULTTOPRIMARY), &mut mi);
     let wa = mi.rcWork;
     let (w, h) = (((SW as f32 * scale) as i32).min(wa.right - wa.left), ((SH as f32 * scale) as i32).min(wa.bottom - wa.top));
-    let title = wide(t!("Магазин модов WinRust", "WinRust mod store", ar: "متجر إضافات WinRust", ja: "WinRust MOD ストア", pt: "Loja de mods da WinRust", zh: "WinRust 模组商店", es: "Tienda de mods de WinRust", de: "WinRust Mod-Store", fr: "Boutique de mods WinRust", tr: "WinRust mod mağazası", tw: "WinRust 模組商店", uk: "Магазин модів WinRust"));
+    let title = wide(t!("Магазин модов WinRust", "WinRust mod store", ar: "متجر إضافات WinRust", ja: "WinRust MOD ストア", pt: "Loja de mods da WinRust", zh: "WinRust 模组商店", es: "Tienda de mods de WinRust", de: "WinRust Mod-Store", fr: "Boutique de mods WinRust", tr: "WinRust mod mağazası", tw: "WinRust 模組商店", uk: "Магазин модів WinRust", it: "Mod store di WinRust"));
     let hw = CreateWindowExW(WS_EX_APPWINDOW, cls.as_ptr(), title.as_ptr(), WS_POPUP | WS_MINIMIZEBOX | WS_SYSMENU, wa.left + (wa.right - wa.left - w) / 2, wa.top + (wa.bottom - wa.top - h) / 2, w, h, null_mut(), null_mut(), GetModuleHandleW(null()), null());
     if hw.is_null() {
         return;
@@ -213,7 +213,7 @@ unsafe fn click(h: HWND, hit: Option<Hit>) {
         Some(Hit::Issue) => {
             let version = winrust_common::install::installed_version().unwrap_or_else(|| "unknown".to_string());
             let body = winrust_common::store::issue_tool_body("Bug", "", &version, winrust_common::windows_build(), None);
-            let title = t!("Проблема из магазина модов WinRust", "Issue from WinRust store", ar: "مشكلة من متجر WinRust", ja: "WinRust MOD ストアからの報告", pt: "Problema da loja de mods da WinRust", zh: "来自 WinRust 模组商店的问题", cs: "Problém z obchodu s mody WinRust", es: "Problema de la tienda de mods de WinRust", de: "Problem aus dem WinRust Mod-Store", fr: "Problème depuis la boutique de mods WinRust", tr: "WinRust mod mağazasından sorun", tw: "來自 WinRust 模組商店的問題", ko: "WinRust 모드 스토어에서 보낸 문제", uk: "Проблема з магазину модів WinRust");
+            let title = t!("Проблема из магазина модов WinRust", "Issue from WinRust store", ar: "مشكلة من متجر WinRust", ja: "WinRust MOD ストアからの報告", pt: "Problema da loja de mods da WinRust", zh: "来自 WinRust 模组商店的问题", cs: "Problém z obchodu s mody WinRust", es: "Problema de la tienda de mods de WinRust", de: "Problem aus dem WinRust Mod-Store", fr: "Problème depuis la boutique de mods WinRust", tr: "WinRust mod mağazasından sorun", tw: "來自 WinRust 模組商店的問題", ko: "WinRust 모드 스토어에서 보낸 문제", uk: "Проблема з магазину модів WinRust", it: "Segnalazione dallo store di WinRust");
             let url = winrust_common::store::issue_url("HuhDept/WinRust", title, &body);
             let _ = winrust_common::store::open_in_browser(&url);
         }

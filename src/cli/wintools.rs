@@ -62,6 +62,7 @@ pub(crate) fn format_wintools_error(err: &WtArgError) -> String {
             tw: "請在 --wintools 後指定應用程式（{}）",
             ko: "--wintools 뒤에 앱을 지정하세요 ({})",
             uk: "вкажіть програми після --wintools ({})",
+            it: "indica le app dopo --wintools ({})",
             VALID_WT_LIST
         ),
         WtArgError::InvalidTool(bad) => winrust_common::tf!(
@@ -78,7 +79,8 @@ pub(crate) fn format_wintools_error(err: &WtArgError) -> String {
             tw: "未知的 wintools 應用程式：{bad}（可用：{VALID_WT_LIST}）",
             ko: "알 수 없는 wintools 앱: {bad} (사용 가능: {VALID_WT_LIST})",
             uk: "невідома програма wintools: {bad} (доступні: {VALID_WT_LIST})"
-        ),
+        ,
+            it: "app wintools sconosciuta: {bad} (disponibili: {VALID_WT_LIST})"),
     }
 }
 

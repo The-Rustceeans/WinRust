@@ -203,14 +203,14 @@ pub(crate) fn forget() {
 }
 
 pub(crate) fn data() -> Option<(String, String)> {
-    let click = t!("Нажмите, чтобы изменить", "Click to edit", ar: "انقر للتحرير", tw: "按一下以編輯", zh: "点击编辑", es: "Haz clic para editar", uk: "Натисніть, щоб змінити", fr: "Cliquez pour modifier", de: "Zum Bearbeiten klicken", tr: "Düzenlemek için tıklayın");
+    let click = t!("Нажмите, чтобы изменить", "Click to edit", ar: "انقر للتحرير", tw: "按一下以編輯", zh: "点击编辑", es: "Haz clic para editar", uk: "Натисніть, щоб змінити", fr: "Cliquez pour modifier", de: "Zum Bearbeiten klicken", tr: "Düzenlemek için tıklayın", it: "Fai clic per modificare");
     ACTIVE.with_borrow(|a| {
         let x = a.as_ref()?;
         let has_bmp = !x.bmp.is_null();
         let title = if x.copied {
-            t!("Скриншот скопирован в буфер обмена", "Screenshot copied to clipboard", ar: "نُسخت لقطة الشاشة إلى الحافظة", ja: "スクリーンショットをクリップボードにコピーしました", pt: "Captura de tela copiada para a área de transferência", zh: "截图已复制到剪贴板", es: "Captura de pantalla copiada al portapapeles", de: "Screenshot in die Zwischenablage kopiert", fr: "Capture d’écran copiée dans le presse-papiers", tr: "Ekran görüntüsü panoya kopyalandı", tw: "截圖已複製到剪貼簿", ko: "스크린샷이 클립보드에 복사됨", uk: "Знімок екрана скопійовано до буфера обміну").to_string()
+            t!("Скриншот скопирован в буфер обмена", "Screenshot copied to clipboard", ar: "نُسخت لقطة الشاشة إلى الحافظة", ja: "スクリーンショットをクリップボードにコピーしました", pt: "Captura de tela copiada para a área de transferência", zh: "截图已复制到剪贴板", es: "Captura de pantalla copiada al portapapeles", de: "Screenshot in die Zwischenablage kopiert", fr: "Capture d’écran copiée dans le presse-papiers", tr: "Ekran görüntüsü panoya kopyalandı", tw: "截圖已複製到剪貼簿", ko: "스크린샷이 클립보드에 복사됨", uk: "Знімок екрана скопійовано до буфера обміну", it: "Screenshot copiato negli Appunti").to_string()
         } else {
-            t!("Не удалось скопировать в буфер обмена", "Could not copy screenshot to clipboard", ar: "تعذّر نسخ لقطة الشاشة إلى الحافظة", ja: "スクリーンショットをクリップボードにコピーできませんでした", pt: "Não foi possível copiar a captura de tela para a área de transferência", zh: "无法将截图复制到剪贴板", es: "No se pudo copiar la captura al portapapeles", de: "Screenshot konnte nicht in die Zwischenablage kopiert werden", fr: "Impossible de copier la capture d’écran dans le presse-papiers", tr: "Ekran görüntüsü panoya kopyalanamadı", tw: "無法將截圖複製到剪貼簿", ko: "스크린샷을 클립보드에 복사할 수 없습니다", uk: "Не вдалося скопіювати знімок екрана до буфера обміну").to_string()
+            t!("Не удалось скопировать в буфер обмена", "Could not copy screenshot to clipboard", ar: "تعذّر نسخ لقطة الشاشة إلى الحافظة", ja: "スクリーンショットをクリップボードにコピーできませんでした", pt: "Não foi possível copiar a captura de tela para a área de transferência", zh: "无法将截图复制到剪贴板", es: "No se pudo copiar la captura al portapapeles", de: "Screenshot konnte nicht in die Zwischenablage kopiert werden", fr: "Impossible de copier la capture d’écran dans le presse-papiers", tr: "Ekran görüntüsü panoya kopyalanamadı", tw: "無法將截圖複製到剪貼簿", ko: "스크린샷을 클립보드에 복사할 수 없습니다", uk: "Не вдалося скопіювати знімок екрана до буфера обміну", it: "Impossibile copiare lo screenshot negli Appunti").to_string()
         };
         let sub = format_sub(&x.time, x.w, x.h, has_bmp.then_some(click));
         Some((title, sub))

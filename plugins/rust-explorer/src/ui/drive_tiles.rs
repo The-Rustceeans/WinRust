@@ -67,9 +67,9 @@ pub(crate) fn free_text((free, total): (u64, u64)) -> String {
     let gb = |b: u64| b as f64 / 1_073_741_824.0;
     // whole gigabytes would read "0 GB", or a number of four digits
     if free < 1 << 30 || !(10 << 30..1 << 40).contains(&total) {
-        tf!("{} свободно из {}", "{} free of {}", ar: "{} حرة من {}", ja: "{} 空き / {}", pt: "{} livres de {}", zh: "{} 可用，共 {}", es: "{} libres de {}", de: "{} frei von {}", fr: "{} libres sur {}", tr: "{} boş / {}", tw: "可用 {}，共 {}", uk: "{} вільно з {}", size_text(free), size_text(total))
+        tf!("{} свободно из {}", "{} free of {}", ar: "{} حرة من {}", ja: "{} 空き / {}", pt: "{} livres de {}", zh: "{} 可用，共 {}", es: "{} libres de {}", de: "{} frei von {}", fr: "{} libres sur {}", tr: "{} boş / {}", tw: "可用 {}，共 {}", uk: "{} вільно з {}", it: "{} liberi su {}", size_text(free), size_text(total))
     } else {
-        tf!("Свободно {} ГБ из {} ГБ", "{} GB free of {} GB", ar: "{} GB حرة من {} GB", ja: "空き {} GB / {} GB", pt: "{} GB livres de {} GB", zh: "可用 {} GB，共 {} GB", es: "{} GB libres de {} GB", de: "{} GB frei von {} GB", fr: "{} Go libres sur {} Go", tr: "{} GB boş / {} GB", tw: "可用 {} GB，共 {} GB", uk: "Вільно {} ГБ із {} ГБ", format!("{:.0}", gb(free)), format!("{:.0}", gb(total)))
+        tf!("Свободно {} ГБ из {} ГБ", "{} GB free of {} GB", ar: "{} GB حرة من {} GB", ja: "空き {} GB / {} GB", pt: "{} GB livres de {} GB", zh: "可用 {} GB，共 {} GB", es: "{} GB libres de {} GB", de: "{} GB frei von {} GB", fr: "{} Go libres sur {} Go", tr: "{} GB boş / {} GB", tw: "可用 {} GB，共 {} GB", uk: "Вільно {} ГБ із {} ГБ", it: "{} GB liberi su {} GB", format!("{:.0}", gb(free)), format!("{:.0}", gb(total)))
     }
 }
 

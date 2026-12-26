@@ -46,7 +46,7 @@ pub(crate) fn toggle() {
 }
 
 pub(crate) fn label() -> &'static str {
-    t!("Цветные значки в левой панели", "Colored icons in the left pane", ja: "左ペインに色付きアイコンを表示", pt: "Ícones coloridos no painel esquerdo", zh: "左侧窗格使用彩色图标", cs: "Barevné ikony v levém panelu", es: "Íconos de colores en el panel izquierdo", de: "Farbige Symbole im linken Bereich", fr: "Icônes en couleur dans le volet gauche", tr: "Sol bölmede renkli simgeler", tw: "左側窗格使用彩色圖示", ko: "왼쪽 창에 컬러 아이콘 표시", uk: "Кольорові значки на лівій панелі")
+    t!("Цветные значки в левой панели", "Colored icons in the left pane", ja: "左ペインに色付きアイコンを表示", pt: "Ícones coloridos no painel esquerdo", zh: "左侧窗格使用彩色图标", cs: "Barevné ikony v levém panelu", es: "Íconos de colores en el panel izquierdo", de: "Farbige Symbole im linken Bereich", fr: "Icônes en couleur dans le volet gauche", tr: "Sol bölmede renkli simgeler", tw: "左側窗格使用彩色圖示", ko: "왼쪽 창에 컬러 아이콘 표시", uk: "Кольорові значки на лівій панелі", it: "Icone colorate nel riquadro sinistro")
 }
 
 /// Where a row's icon comes from.

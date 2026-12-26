@@ -164,7 +164,7 @@ pub(super) unsafe fn paint_rows(
             Kind::Head | Kind::Note | Kind::Field => {}
             Kind::MenuList | Kind::PosPicker => {} // drawn with their own hit targets above
         }
-        let hint = if r.confirm && ARMED.get() { t!("Нажмите ещё раз, чтобы подтвердить", "Click again to confirm", ja: "もう一度クリックして確定", pt: "Clique de novo para confirmar", zh: "再次点击以确认", es: "Haz clic otra vez para confirmar", de: "Zum Bestätigen erneut klicken", fr: "Cliquez à nouveau pour confirmer", tr: "Onaylamak için tekrar tıklayın", tw: "再按一下以確認", ko: "한 번 더 눌러 확인", uk: "Натисніть ще раз, щоб підтвердити", ar: "انقر مرة أخرى للتأكيد") } else { r.hint.as_str() };
+        let hint = if r.confirm && ARMED.get() { t!("Нажмите ещё раз, чтобы подтвердить", "Click again to confirm", ja: "もう一度クリックして確定", pt: "Clique de novo para confirmar", zh: "再次点击以确认", es: "Haz clic otra vez para confirmar", de: "Zum Bestätigen erneut klicken", fr: "Cliquez à nouveau pour confirmer", tr: "Onaylamak için tekrar tıklayın", tw: "再按一下以確認", ko: "한 번 더 눌러 확인", uk: "Натисніть ще раз, щоб підтвердити", ar: "انقر مرة أخرى للتأكيد", it: "Fai di nuovo clic per confermare") } else { r.hint.as_str() };
         let mut hint_w = 0;
         if !hint.is_empty() {
             SelectObject(dc, f_small);
@@ -234,7 +234,7 @@ unsafe fn paint_menu_list(dc: HDC, rc: RECT, cl: i32, crt: i32, ml_i: usize, f_m
         }
         // the row's words: why the row is dimmed, at the right end, left of the chips. The menu's shortcut hints
         // (Win+D and friends) stay on the menu itself — beside these arrows they only stood in their way.
-        let hint = if shown_now { String::new() } else { t!("на этой панели его нет", "not on this bar", ar: "ليس على هذا الشريط", ja: "このバーには表示されない", pt: "não nesta barra", zh: "此任务栏不显示", es: "no en esta barra", de: "nicht auf dieser Leiste", fr: "pas sur cette barre", tr: "bu çubukta yok", tw: "此工作列不顯示", ko: "이 작업 표시줄에는 없음", uk: "на цій панелі цього немає").to_string() };
+        let hint = if shown_now { String::new() } else { t!("на этой панели его нет", "not on this bar", ar: "ليس على هذا الشريط", ja: "このバーには表示されない", pt: "não nesta barra", zh: "此任务栏不显示", es: "no en esta barra", de: "nicht auf dieser Leiste", fr: "pas sur cette barre", tr: "bu çubukta yok", tw: "此工作列不顯示", ko: "이 작업 표시줄에는 없음", uk: "на цій панелі цього немає", it: "non su questa barra").to_string() };
         let mut right = chip_x0 - sc(8);
         if !hint.is_empty() {
             SelectObject(dc, f_small);

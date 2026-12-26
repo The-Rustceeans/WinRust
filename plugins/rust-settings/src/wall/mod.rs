@@ -11,11 +11,11 @@ pub(super) mod link;
 pub(super) mod lock;
 
 fn not_saved(e: impl std::fmt::Display) -> String {
-    tf!("Не удалось сохранить картинку: {}", "Could not save the picture: {}", ar: "تعذّر حفظ الصورة: {}", ja: "画像を保存できませんでした: {}", pt: "Não foi possível salvar a imagem: {}", zh: "无法保存图片：{}", es: "No se pudo guardar la imagen: {}", de: "Das Bild konnte nicht gespeichert werden: {}", fr: "Impossible d’enregistrer l’image : {}", tr: "Resim kaydedilemedi: {}", tw: "無法儲存圖片：{}", ko: "사진을 저장할 수 없습니다: {}", uk: "Не вдалося зберегти зображення: {}", e)
+    tf!("Не удалось сохранить картинку: {}", "Could not save the picture: {}", ar: "تعذّر حفظ الصورة: {}", ja: "画像を保存できませんでした: {}", pt: "Não foi possível salvar a imagem: {}", zh: "无法保存图片：{}", es: "No se pudo guardar la imagen: {}", de: "Das Bild konnte nicht gespeichert werden: {}", fr: "Impossible d’enregistrer l’image : {}", tr: "Resim kaydedilemedi: {}", tw: "無法儲存圖片：{}", ko: "사진을 저장할 수 없습니다: {}", uk: "Не вдалося зберегти зображення: {}", it: "Impossibile salvare l'immagine: {}", e)
 }
 
 fn refused() -> String {
-    t!("Windows не приняла фон", "Windows refused the background", ar: "رفض Windows الخلفية", ja: "Windows が背景を受け付けませんでした", pt: "O Windows recusou o plano de fundo", zh: "Windows 拒绝了该背景", es: "Windows rechazó el fondo", de: "Windows hat den Hintergrund abgelehnt", fr: "Windows a refusé l’arrière-plan", tr: "Windows arka planı kabul etmedi", tw: "Windows 拒絕了此背景", ko: "Windows에서 배경을 받아들이지 않았습니다", uk: "Windows не прийняла тло").into()
+    t!("Windows не приняла фон", "Windows refused the background", ar: "رفض Windows الخلفية", ja: "Windows が背景を受け付けませんでした", pt: "O Windows recusou o plano de fundo", zh: "Windows 拒绝了该背景", es: "Windows rechazó el fondo", de: "Windows hat den Hintergrund abgelehnt", fr: "Windows a refusé l’arrière-plan", tr: "Windows arka planı kabul etmedi", tw: "Windows 拒絕了此背景", ko: "Windows에서 배경을 받아들이지 않았습니다", uk: "Windows не прийняла тло", it: "Windows ha rifiutato lo sfondo").into()
 }
 
 /// Pictures\Wallpapers, made when missing.

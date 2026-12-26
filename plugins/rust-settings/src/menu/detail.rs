@@ -189,26 +189,26 @@ pub(super) fn subtitle(f: &Facts) -> String {
 pub(super) fn details(f: &Facts) -> Vec<Detail> {
     let dash = || "—".to_string();
     let mut out = vec![
-        Detail::Info(t!("Программа", "Program", ar: "البرنامج", ja: "プログラム", pt: "Programa", zh: "所属程序", es: "Programa", de: "Programm", fr: "Programme", tr: "Program", tw: "所屬程式", uk: "Програма").into(), if f.program.is_empty() { dash() } else { f.program.clone() }),
-        Detail::Info(t!("Компания", "Company", ar: "الشركة", ja: "会社", pt: "Empresa", zh: "所属公司", es: "Empresa", de: "Unternehmen", fr: "Société", tr: "Şirket", tw: "所屬公司", uk: "Компанія").into(), if f.company.is_empty() { dash() } else { f.company.clone() }),
+        Detail::Info(t!("Программа", "Program", ar: "البرنامج", ja: "プログラム", pt: "Programa", zh: "所属程序", es: "Programa", de: "Programm", fr: "Programme", tr: "Program", tw: "所屬程式", uk: "Програма", it: "Programma").into(), if f.program.is_empty() { dash() } else { f.program.clone() }),
+        Detail::Info(t!("Компания", "Company", ar: "الشركة", ja: "会社", pt: "Empresa", zh: "所属公司", es: "Empresa", de: "Unternehmen", fr: "Société", tr: "Şirket", tw: "所屬公司", uk: "Компанія", it: "Azienda").into(), if f.company.is_empty() { dash() } else { f.company.clone() }),
     ];
     if let Some(feature) = known::describe(&f.clsid) {
-        out.push(Detail::Info(t!("Назначение", "Function", ar: "الوظيفة", ja: "機能", pt: "Função", zh: "功能", es: "Función", de: "Funktion", fr: "Fonction", tr: "İşlev", tw: "功能", uk: "Призначення").into(), feature.to_string()));
+        out.push(Detail::Info(t!("Назначение", "Function", ar: "الوظيفة", ja: "機能", pt: "Função", zh: "功能", es: "Función", de: "Funktion", fr: "Fonction", tr: "İşlev", tw: "功能", uk: "Призначення", it: "Funzione").into(), feature.to_string()));
     }
     if !f.path.is_empty() {
-        let label = t!("Файл", "File", ar: "الملف", ja: "ファイル", pt: "Arquivo", zh: "文件", es: "Archivo", de: "Datei", fr: "Fichier", tr: "Dosya", tw: "檔案", uk: "Файл").to_string();
+        let label = t!("Файл", "File", ar: "الملف", ja: "ファイル", pt: "Arquivo", zh: "文件", es: "Archivo", de: "Datei", fr: "Fichier", tr: "Dosya", tw: "檔案", uk: "Файл", it: "File").to_string();
         out.push(if f.file_exists { Detail::File { label, path: f.path.clone() } } else { Detail::Info(label, f.path.clone()) });
     } else if !f.package.is_empty() || !f.raw.is_empty() {
         let server = if !f.package.is_empty() { f.package.clone() } else { f.raw.clone() };
-        out.push(Detail::Info(t!("Сервер / пакет", "Server / package", ar: "الخادم / الحزمة", ja: "サーバー / パッケージ", pt: "Servidor / pacote", zh: "程序 / 包", es: "Servidor / paquete", de: "Server / Paket", fr: "Serveur / package", tr: "Sunucu / paket", tw: "程式 / 套件", uk: "Сервер / пакет").into(), server));
+        out.push(Detail::Info(t!("Сервер / пакет", "Server / package", ar: "الخادم / الحزمة", ja: "サーバー / パッケージ", pt: "Servidor / pacote", zh: "程序 / 包", es: "Servidor / paquete", de: "Server / Paket", fr: "Serveur / package", tr: "Sunucu / paket", tw: "程式 / 套件", uk: "Сервер / пакет", it: "Server / pacchetto").into(), server));
     }
     if !f.version.is_empty() {
-        out.push(Detail::Info(t!("Версия", "Version", ar: "الإصدار", ja: "バージョン", pt: "Versão", zh: "版本", es: "Versión", de: "Version", fr: "Version", tr: "Sürüm", tw: "版本", uk: "Версія").into(), f.version.clone()));
+        out.push(Detail::Info(t!("Версия", "Version", ar: "الإصدار", ja: "バージョン", pt: "Versão", zh: "版本", es: "Versión", de: "Version", fr: "Version", tr: "Sürüm", tw: "版本", uk: "Версія", it: "Versione").into(), f.version.clone()));
     }
     if !f.description.is_empty() && f.description != f.name {
-        out.push(Detail::Info(t!("Описание", "Description", ar: "الوصف", ja: "説明", pt: "Descrição", zh: "描述", es: "Descripción", de: "Beschreibung", fr: "Description", tr: "Açıklama", tw: "描述", uk: "Опис").into(), f.description.clone()));
+        out.push(Detail::Info(t!("Описание", "Description", ar: "الوصف", ja: "説明", pt: "Descrição", zh: "描述", es: "Descripción", de: "Beschreibung", fr: "Description", tr: "Açıklama", tw: "描述", uk: "Опис", it: "Descrizione").into(), f.description.clone()));
     }
-    out.push(Detail::Info(t!("Ключ реестра", "Registry key", ar: "مفتاح التسجيل", ja: "レジストリ キー", pt: "Chave do registro", zh: "注册表键", es: "Clave del registro", de: "Registrierungsschlüssel", fr: "Clé de registre", tr: "Kayıt defteri anahtarı", tw: "登錄機碼", uk: "Ключ реєстру").into(), if f.key.is_empty() { dash() } else { f.key.clone() }));
+    out.push(Detail::Info(t!("Ключ реестра", "Registry key", ar: "مفتاح التسجيل", ja: "レジストリ キー", pt: "Chave do registro", zh: "注册表键", es: "Clave del registro", de: "Registrierungsschlüssel", fr: "Clé de registre", tr: "Kayıt defteri anahtarı", tw: "登錄機碼", uk: "Ключ реєстру", it: "Chiave del registro").into(), if f.key.is_empty() { dash() } else { f.key.clone() }));
     out
 }
 

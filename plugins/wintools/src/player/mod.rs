@@ -29,7 +29,7 @@ pub fn run(path: Option<PathBuf>) {
     }
     g::start();
     state::load_vol();
-    let h = window("wintools-player", t!("Плеер", "Player", tw: "媒體播放器", uk: "Плеєр", ar: "المشغّل", es: "Reproductor", fr: "Lecteur", de: "Player", tr: "Oynatıcı"), 900, 580, proc, MAIN, 0);
+    let h = window("wintools-player", t!("Плеер", "Player", tw: "媒體播放器", uk: "Плеєр", ar: "المشغّل", es: "Reproductor", fr: "Lecteur", de: "Player", tr: "Oynatıcı", it: "Lettore"), 900, 580, proc, MAIN, 0);
     if let Some(p) = path {
         open_all(h, vec![p]);
     }

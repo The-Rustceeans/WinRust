@@ -19,7 +19,7 @@ thread_local! { static FRAME: RefCell<Frame>=RefCell::default(); }
 
 pub(super) unsafe fn option(menu: HMENU, id: usize) {
     let flags = if FRAME.with_borrow(|s| s.hidden) { MF_CHECKED } else { 0 };
-    AppendMenuW(menu,MF_STRING|flags,id,crate::wide(t!("Скрыть рамку", "Hide border", ar: "إخفاء الحد", zh: "隐藏边框", tw: "隱藏邊框", ja: "枠を非表示", pt: "Ocultar borda", cs: "Skrýt rámeček", es: "Ocultar borde", de: "Rahmen ausblenden", fr: "Masquer la bordure", tr: "Kenarlığı gizle", ko: "테두리 숨기기", uk: "Приховати рамку")).as_ptr());
+    AppendMenuW(menu,MF_STRING|flags,id,crate::wide(t!("Скрыть рамку", "Hide border", ar: "إخفاء الحد", zh: "隐藏边框", tw: "隱藏邊框", ja: "枠を非表示", pt: "Ocultar borda", cs: "Skrýt rámeček", es: "Ocultar borde", de: "Rahmen ausblenden", fr: "Masquer la bordure", tr: "Kenarlığı gizle", ko: "테두리 숨기기", uk: "Приховати рамку", it: "Nascondi bordo")).as_ptr());
 }
 
 pub(super) unsafe fn toggle(hw: HWND) {

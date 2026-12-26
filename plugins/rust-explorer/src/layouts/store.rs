@@ -15,7 +15,7 @@ pub(super) const LIMIT: usize = 20;
 const MAX: u64 = 8 * 1024 * 1024;
 type Points = HashMap<String, (i32, i32)>;
 
-pub(super) fn bad() -> io::Error { io::Error::new(io::ErrorKind::InvalidData, t!("Неверное расположение значков", "Invalid icon layout", ar: "تخطيط رموز غير صالح", ja: "アイコンの配置データが無効です", pt: "Dados de disposição dos ícones inválidos", zh: "图标布局数据无效", cs: "Neplatná data rozložení ikon", es: "Datos de distribución de iconos no válidos", de: "Ungültige Daten für die Symbolanordnung", fr: "Données de disposition des icônes invalides", tr: "Simge düzeni verileri geçersiz", tw: "圖示版面配置資料無效", ko: "아이콘 배치 데이터가 잘못되었습니다", uk: "Некоректне розташування значків")) }
+pub(super) fn bad() -> io::Error { io::Error::new(io::ErrorKind::InvalidData, t!("Неверное расположение значков", "Invalid icon layout", ar: "تخطيط رموز غير صالح", ja: "アイコンの配置データが無効です", pt: "Dados de disposição dos ícones inválidos", zh: "图标布局数据无效", cs: "Neplatná data rozložení ikon", es: "Datos de distribución de iconos no válidos", de: "Ungültige Daten für die Symbolanordnung", fr: "Données de disposition des icônes invalides", tr: "Simge düzeni verileri geçersiz", tw: "圖示版面配置資料無效", ko: "아이콘 배치 데이터가 잘못되었습니다", uk: "Некоректне розташування значків", it: "Disposizione delle icone non valida")) }
 
 // Unlike the legacy reader, reject partial lines and ambiguous or stacked positions.
 pub(super) fn validate(text: &str) -> io::Result<((i32, i32), Points)> {
@@ -276,7 +276,7 @@ impl Store {
     pub(super) fn restore(&self, chosen: &CopyPoint, visible: &str, names: &[String]) -> io::Result<()> {
         let (_, points) = validate(&chosen.data)?;
         if !names.iter().any(|name| points.contains_key(name)) {
-            return Err(io::Error::other(t!("Нет совпадающих значков.", "No matching icons on this desktop.", ar: "لا توجد رموز مطابقة على سطح المكتب هذا.", tw: "此桌面上沒有相符的圖示。", zh: "当前桌面没有匹配的图标。", es: "No hay iconos coincidentes en este escritorio.", uk: "Немає відповідних значків.", fr: "Aucune icône correspondante sur ce Bureau.", de: "Keine passenden Symbole auf diesem Desktop.", tr: "Bu masaüstünde eşleşen simge yok.")));
+            return Err(io::Error::other(t!("Нет совпадающих значков.", "No matching icons on this desktop.", ar: "لا توجد رموز مطابقة على سطح المكتب هذا.", tw: "此桌面上沒有相符的圖示。", zh: "当前桌面没有匹配的图标。", es: "No hay iconos coincidentes en este escritorio.", uk: "Немає відповідних значків.", fr: "Aucune icône correspondante sur ce Bureau.", de: "Keine passenden Symbole auf diesem Desktop.", tr: "Bu masaüstünde eşleşen simge yok.", it: "Nessuna icona corrispondente su questo desktop.")));
         }
         let previous = self.current()?.unwrap_or_else(|| visible.to_owned());
         let rollback = CopyPoint::new(0, &previous)?;

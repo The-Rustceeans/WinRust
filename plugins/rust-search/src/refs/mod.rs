@@ -32,7 +32,8 @@ pub(crate) fn unsupported_fs_error(drive: char) -> String {
         tw: "不支援磁碟區 {drive}:（需要 NTFS 或 ReFS）",
         uk: "том {drive}: не підтримується (потрібен NTFS або ReFS)",
         es: "el volumen {drive}: no es compatible (se requiere NTFS o ReFS)"
-    )
+    ,
+        it: "volume {drive}: non è supportato (richiede NTFS o ReFS)")
 }
 
 /// Loads a saved ReFS index snapshot if present and tagged with `REFS_JID`.

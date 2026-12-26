@@ -26,7 +26,7 @@ fn template(prefix: &str, suffix: &str) -> String {
 
 fn save(prefix: &str, suffix: &str) -> Result<(), String> {
     let name = template(prefix, suffix);
-    let error = || t!("Не удалось сохранить настройки снимков", "Could not save screenshot settings", ar: "تعذّر حفظ إعدادات لقطة الشاشة", zh: "无法保存截图设置", tw: "無法儲存螢幕擷取設定", ja: "スクリーンショット設定を保存できません", pt: "Não foi possível salvar as configurações de captura", cs: "Nastavení snímků se nepodařilo uložit", es: "No se pudo guardar la configuración de capturas", de: "Screenshot-Einstellungen konnten nicht gespeichert werden", fr: "Impossible d’enregistrer les paramètres de capture", tr: "Ekran görüntüsü ayarları kaydedilemedi", ko: "스크린샷 설정을 저장할 수 없습니다", uk: "Не вдалося зберегти налаштування знімків").to_string();
+    let error = || t!("Не удалось сохранить настройки снимков", "Could not save screenshot settings", ar: "تعذّر حفظ إعدادات لقطة الشاشة", zh: "无法保存截图设置", tw: "無法儲存螢幕擷取設定", ja: "スクリーンショット設定を保存できません", pt: "Não foi possível salvar as configurações de captura", cs: "Nastavení snímků se nepodařilo uložit", es: "No se pudo guardar la configuración de capturas", de: "Screenshot-Einstellungen konnten nicht gespeichert werden", fr: "Impossible d’enregistrer les paramètres de capture", tr: "Ekran görüntüsü ayarları kaydedilemedi", ko: "스크린샷 설정을 저장할 수 없습니다", uk: "Не вдалося зберегти налаштування знімків", it: "Impossibile salvare le impostazioni degli screenshot").to_string();
     let text = shot_text().ok_or_else(error)?;
     std::fs::write(shot::cfg_file(), shotcfg::with_line(&text, "name", &name)).map_err(|_| error())
 }
@@ -41,7 +41,7 @@ pub(super) unsafe fn rows(rows: &mut Vec<Row>, name: &str) {
     GetLocalTime(&mut t);
     let date = [t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond];
     let ext = ["png", "jpg", "webp"][crate::opt(Opt::ShotFormat).min(2) as usize];
-    rows.push(head(t!("Имя файла снимка", "Screenshot file name", ar: "اسم ملف لقطة الشاشة", zh: "截图文件名", tw: "螢幕擷取檔名", ja: "スクリーンショットのファイル名", pt: "Nome do arquivo da captura", cs: "Název souboru snímku", es: "Nombre de archivo de la captura", de: "Dateiname für Screenshots", fr: "Nom du fichier de capture", tr: "Ekran görüntüsü dosya adı", ko: "스크린샷 파일 이름", uk: "Ім’я файлу знімка")));
+    rows.push(head(t!("Имя файла снимка", "Screenshot file name", ar: "اسم ملف لقطة الشاشة", zh: "截图文件名", tw: "螢幕擷取檔名", ja: "スクリーンショットのファイル名", pt: "Nome do arquivo da captura", cs: "Název souboru snímku", es: "Nombre de archivo de la captura", de: "Dateiname für Screenshots", fr: "Nom du fichier de capture", tr: "Ekran görüntüsü dosya adı", ko: "스크린샷 파일 이름", uk: "Ім’я файлу знімка", it: "Nome del file dello screenshot")));
     for style in STYLES {
         let current = prefix.clone();
         rows.push(radio(shotcfg::file_name(style, date, "WinRust"), style == suffix, move || {
@@ -53,11 +53,11 @@ pub(super) unsafe fn rows(rows: &mut Vec<Row>, name: &str) {
     });
     if let Some((text, error)) = editing {
         prefix = text;
-        let hint = if error.is_empty() { t!("Enter: сохранить, Esc: отмена", "Enter: save, Esc: cancel", ar: "Enter: حفظ، Esc: إلغاء", zh: "Enter 保存，Esc 取消", tw: "Enter 儲存，Esc 取消", ja: "Enter で保存、Esc でキャンセル", pt: "Enter: salvar, Esc: cancelar", cs: "Enter: uložit, Esc: zrušit", es: "Enter: guardar, Esc: cancelar", de: "Enter: speichern, Esc: abbrechen", fr: "Entrée : enregistrer, Échap : annuler", tr: "Enter: kaydet, Esc: iptal", ko: "Enter: 저장, Esc: 취소", uk: "Enter: зберегти, Esc: скасувати").to_string() } else { error };
+        let hint = if error.is_empty() { t!("Enter: сохранить, Esc: отмена", "Enter: save, Esc: cancel", ar: "Enter: حفظ، Esc: إلغاء", zh: "Enter 保存，Esc 取消", tw: "Enter 儲存，Esc 取消", ja: "Enter で保存、Esc でキャンセル", pt: "Enter: salvar, Esc: cancelar", cs: "Enter: uložit, Esc: zrušit", es: "Enter: guardar, Esc: cancelar", de: "Enter: speichern, Esc: abbrechen", fr: "Entrée : enregistrer, Échap : annuler", tr: "Enter: kaydet, Esc: iptal", ko: "Enter: 저장, Esc: 취소", uk: "Enter: зберегти, Esc: скасувати", it: "Invio: salva, Esc: annulla").to_string() } else { error };
         rows.push(Row::new(prefix.clone(), Kind::Field, |_| {}).hint(hint));
     } else {
         let edit = prefix.clone();
-        rows.push(Row::new(t!("Префикс имени файла", "File name prefix", ar: "بادئة اسم الملف", zh: "文件名前缀", tw: "檔名前綴", ja: "ファイル名の接頭辞", pt: "Prefixo do nome do arquivo", cs: "Předpona názvu souboru", es: "Prefijo del nombre de archivo", de: "Dateinamenpräfix", fr: "Préfixe du nom de fichier", tr: "Dosya adı öneki", ko: "파일 이름 접두사", uk: "Префікс імені файлу"), Kind::Action, move |_| open_field(FieldMode::ShotPrefix, edit.clone())).hint(&prefix));
+        rows.push(Row::new(t!("Префикс имени файла", "File name prefix", ar: "بادئة اسم الملف", zh: "文件名前缀", tw: "檔名前綴", ja: "ファイル名の接頭辞", pt: "Prefixo do nome do arquivo", cs: "Předpona názvu souboru", es: "Prefijo del nombre de archivo", de: "Dateinamenpräfix", fr: "Préfixe du nom de fichier", tr: "Dosya adı öneki", ko: "파일 이름 접두사", uk: "Префікс імені файлу", it: "Prefisso del nome file"), Kind::Action, move |_| open_field(FieldMode::ShotPrefix, edit.clone())).hint(&prefix));
     }
     let example = shotcfg::file_name(&template(&prefix, suffix), date, "WinRust");
     rows.push(Row::new(format!("{example}.{ext}"), Kind::Note, |_| {}));

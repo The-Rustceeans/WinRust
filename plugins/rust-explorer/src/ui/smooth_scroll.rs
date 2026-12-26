@@ -54,7 +54,7 @@ pub(crate) fn toggle() {
 }
 
 pub(crate) fn label() -> &'static str {
-    t!("Плавная прокрутка", "Smooth scrolling", ja: "スムーズ スクロール", pt: "Rolagem suave", zh: "平滑滚动", cs: "Plynulé posouvání", es: "Desplazamiento suave", de: "Sanftes Scrollen", fr: "Défilement fluide", tr: "Yumuşak kaydırma", tw: "平滑捲動", ko: "부드러운 스크롤", uk: "Плавне прокручування")
+    t!("Плавная прокрутка", "Smooth scrolling", ja: "スムーズ スクロール", pt: "Rolagem suave", zh: "平滑滚动", cs: "Plynulé posouvání", es: "Desplazamiento suave", de: "Sanftes Scrollen", fr: "Défilement fluide", tr: "Yumuşak kaydırma", tw: "平滑捲動", ko: "부드러운 스크롤", uk: "Плавне прокручування", it: "Scorrimento fluido")
 }
 
 /// Pure exponential smooth-scroll accumulator for one list control.

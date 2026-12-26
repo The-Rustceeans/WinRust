@@ -54,14 +54,14 @@ fn shell_set_with(
             continue;
         };
         if rc != 0 {
-            return Err(tf!("{exe}: ошибка реестра {rc}", "{exe}: registry error {rc}", ar: "{exe}: خطأ في السجل {rc}", ja: "{exe}: レジストリ エラー {rc}", pt: "{exe}: erro de registro {rc}", zh: "{exe}：注册表错误 {rc}", es: "{exe}: error del registro {rc}", de: "{exe}: Registrierungsfehler {rc}", fr: "{exe} : erreur de registre {rc}", tr: "{exe}: kayıt defteri hatası {rc}", tw: "{exe}：登錄檔錯誤 {rc}", uk: "{exe}: помилка реєстру {rc}"));
+            return Err(tf!("{exe}: ошибка реестра {rc}", "{exe}: registry error {rc}", ar: "{exe}: خطأ في السجل {rc}", ja: "{exe}: レジストリ エラー {rc}", pt: "{exe}: erro de registro {rc}", zh: "{exe}：注册表错误 {rc}", es: "{exe}: error del registro {rc}", de: "{exe}: Registrierungsfehler {rc}", fr: "{exe} : erreur de registre {rc}", tr: "{exe}: kayıt defteri hatası {rc}", tw: "{exe}：登錄檔錯誤 {rc}", uk: "{exe}: помилка реєстру {rc}", it: "{exe}: errore del registro {rc}"));
         }
         n += 1;
     }
     if on && to_kill != 0 {
         kill_mask(to_kill);
     }
-    Ok(if on { tf!("заблокировано процессов: {n}", "{n} processes blocked", ar: "حُظرت {n} من العمليات", ja: "{n} 個のプロセスをブロックしました", pt: "{n} processos bloqueados", zh: "已阻止 {n} 个进程", es: "{n} procesos bloqueados", de: "{n} Prozesse blockiert", fr: "{n} processus bloqués", tr: "{n} işlem engellendi", tw: "已封鎖 {n} 個處理程序", uk: "заблоковано процесів: {n}") } else { tf!("разблокировано процессов: {n}", "{n} processes unblocked", ar: "أُلغي حظر {n} من العمليات", ja: "{n} 個のプロセスのブロックを解除しました", pt: "{n} processos desbloqueados", zh: "已解除阻止 {n} 个进程", es: "{n} procesos desbloqueados", de: "{n} Prozesse freigegeben", fr: "{n} processus débloqués", tr: "{n} işlemin engeli kaldırıldı", tw: "已解除封鎖 {n} 個處理程序", uk: "розблоковано процесів: {n}") })
+    Ok(if on { tf!("заблокировано процессов: {n}", "{n} processes blocked", ar: "حُظرت {n} من العمليات", ja: "{n} 個のプロセスをブロックしました", pt: "{n} processos bloqueados", zh: "已阻止 {n} 个进程", es: "{n} procesos bloqueados", de: "{n} Prozesse blockiert", fr: "{n} processus bloqués", tr: "{n} işlem engellendi", tw: "已封鎖 {n} 個處理程序", uk: "заблоковано процесів: {n}", it: "{n} processi bloccati") } else { tf!("разблокировано процессов: {n}", "{n} processes unblocked", ar: "أُلغي حظر {n} من العمليات", ja: "{n} 個のプロセスのブロックを解除しました", pt: "{n} processos desbloqueados", zh: "已解除阻止 {n} 个进程", es: "{n} procesos desbloqueados", de: "{n} Prozesse freigegeben", fr: "{n} processus débloqués", tr: "{n} işlemin engeli kaldırıldı", tw: "已解除封鎖 {n} 個處理程序", uk: "розблоковано процесів: {n}", it: "{n} processi sbloccati") })
 }
 
 pub(super) fn shell_set(on: bool) -> Result<String, String> {

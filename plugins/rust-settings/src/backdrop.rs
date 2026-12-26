@@ -34,7 +34,7 @@ fn text() -> String {
 
 /// Which display the rows below act on (a picture, a color, a link); no row with a single display.
 pub fn row() -> Option<Row> {
-    (displays().len() > 1).then(|| Row::Cycle(t!("Экран", "Display", ja: "ディスプレイ", pt: "Tela", zh: "显示器", es: "Pantalla", de: "Bildschirm", fr: "Écran", tr: "Ekran", tw: "顯示器", ko: "디스플레이", uk: "Екран", ar: "الشاشة").into(), text, Op::PictureScreen))
+    (displays().len() > 1).then(|| Row::Cycle(t!("Экран", "Display", ja: "ディスプレイ", pt: "Tela", zh: "显示器", es: "Pantalla", de: "Bildschirm", fr: "Écran", tr: "Ekran", tw: "顯示器", ko: "디스플레이", uk: "Екран", ar: "الشاشة", it: "Schermo").into(), text, Op::PictureScreen))
 }
 
 /// The key of the chosen display; None = all of them.
@@ -72,7 +72,7 @@ pub fn set(file: &str) -> Result<(), String> {
 
 /// File-picker filter for desktop and lock screen pictures.
 pub fn image_filter() -> String {
-    format!("{}\0*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.tif;*.tiff;*.webp;*.jfif", t!("Изображения", "Images", zh: "图片", tw: "圖片", ja: "画像", pt: "Imagens", cs: "Obrázky", es: "Imágenes", de: "Bilder", fr: "Images", tr: "Resimler", ko: "이미지", uk: "Зображення", ar: "الصور"))
+    format!("{}\0*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.tif;*.tiff;*.webp;*.jfif", t!("Изображения", "Images", zh: "图片", tw: "圖片", ja: "画像", pt: "Imagens", cs: "Obrázky", es: "Imágenes", de: "Bilder", fr: "Images", tr: "Resimler", ko: "이미지", uk: "Зображення", ar: "الصور", it: "Immagini"))
 }
 
 /// Asks for a picture and shows it. Ok(false) = cancelled.

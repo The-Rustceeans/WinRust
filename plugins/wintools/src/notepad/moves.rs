@@ -60,7 +60,7 @@ fn find(back: bool) -> bool {
 
 pub(super) fn search(back: bool) {
     if !find(back) {
-        info(main_h(), t!("Не найдено", "Not found", ja: "見つかりませんでした", pt: "Não encontrado", zh: "未找到", cs: "Nenalezeno", ko: "찾을 수 없음", tw: "找不到", uk: "Не знайдено", ar: "غير موجود", es: "No encontrado", fr: "Introuvable", de: "Nicht gefunden", tr: "Bulunamadı"));
+        info(main_h(), t!("Не найдено", "Not found", ja: "見つかりませんでした", pt: "Não encontrado", zh: "未找到", cs: "Nenalezeno", ko: "찾을 수 없음", tw: "找不到", uk: "Не знайдено", ar: "غير موجود", es: "No encontrado", fr: "Introuvable", de: "Nicht gefunden", tr: "Bulunamadı", it: "Non trovato"));
     }
 }
 
@@ -75,7 +75,7 @@ fn skip(part: &[u16], lines: usize) -> (usize, Option<usize>) {
 pub(super) fn go_to_line() {
     let e = edit();
     let now = place_of(e, selection(e).cpMax).0 + 1;
-    let title = t!("Перейти к строке", "Go to line", ja: "行へ移動", pt: "Ir para a linha", zh: "转到行", tw: "移至行", uk: "Перейти до рядка", ar: "الانتقال إلى سطر", es: "Ir a la línea", fr: "Atteindre la ligne", de: "Gehe zu Zeile", tr: "Satıra git");
+    let title = t!("Перейти к строке", "Go to line", ja: "行へ移動", pt: "Ir para a linha", zh: "转到行", tw: "移至行", uk: "Перейти до рядка", ar: "الانتقال إلى سطر", es: "Ir a la línea", fr: "Atteindre la ligne", de: "Gehe zu Zeile", tr: "Satıra git", it: "Vai alla riga");
     let Some(line) = prompt(main_h(), title, &now.to_string()).and_then(|s| s.trim().parse::<usize>().ok()) else { return };
     let (mut left, mut start) = (line.saturating_sub(1), 0);
     read(e, length(e) as i32, |at, part| {
