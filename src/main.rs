@@ -244,7 +244,7 @@ fn refresh() {
     for ((p, f), stale) in PLUGINS.iter().zip(&INSTALLED).zip(&STALE) {
         let on = (p.installed)();
         f.store(on, Relaxed);
-        stale.store(on && p.actions.is_some() && p.bulk && check.is_stale(p.name), Relaxed);
+        stale.store(on && p.actions.is_some() && p.group != CLEANUP && check.is_stale(p.name), Relaxed);
     }
 }
 // Initialized when the window opens. Refreshing installed state preserves the user's checkbox choices.

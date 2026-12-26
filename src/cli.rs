@@ -188,10 +188,10 @@ pub(crate) fn cli(args: &[String]) -> i32 {
             }
             return if failed { 1 } else { 0 };
         }
-        // every installed bulk plugin in table order (one UAC prompt for all); extras like purge/debloat are skipped
+        // every installed non-cleanup plugin in table order (one UAC prompt for all); cleanup tools like purge/debloat are skipped
         ["update", "all"] => {
             let mut failed = false;
-            for i in updatable_all((0..PLUGINS.len()).map(|i| (i, PLUGINS[i].actions.is_some(), PLUGINS[i].bulk, (PLUGINS[i].installed)()))) {
+            for i in updatable_all((0..PLUGINS.len()).map(|i| (i, PLUGINS[i].actions.is_some(), PLUGINS[i].group != CLEANUP, (PLUGINS[i].installed)()))) {
                 match install_plugin(i) {
                     Ok(m) => say(&m),
                     Err(e) => {

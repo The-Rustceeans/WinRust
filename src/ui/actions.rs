@@ -138,7 +138,10 @@ pub(crate) unsafe fn close_dialog(hwnd: HWND, run: bool) {
         }
         Act::UpdatePicked => {
             let (h, steps) = (hwnd as isize, picked().into_iter().map(|i| (i, true)).collect());
-            start(hwnd, STARTING, move || apply_steps(h, steps, true))
+            start(hwnd, STARTING, move || {
+                set_wt_target(None); // preserve the installed wintools subset on update
+                apply_steps(h, steps, true)
+            })
         }
     }
 }

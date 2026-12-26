@@ -30,7 +30,7 @@ thread_local! {
 /// Ticks of the "update selected" mode, apart from SELECTED: leaving the mode keeps the install / remove choice as it was.
 pub(crate) static PICK: [std::sync::atomic::AtomicBool; PLUGINS.len()] = [const { std::sync::atomic::AtomicBool::new(false) }; PLUGINS.len()];
 
-/// What "update selected" can refresh: installed components whose files differ from this installer, not the extras (debloat and purge would run again).
+/// What "update selected" can refresh: installed non-cleanup components whose files differ from this installer (debloat and purge would run again).
 pub(crate) fn open_update_page() {
     UPD_ONLY.set(true);
     updatable().for_each(|i| PICK[i].store(STALE[i].load(Relaxed), Relaxed));
@@ -40,7 +40,7 @@ pub(crate) fn open_update_page() {
 }
 
 pub(crate) fn updatable() -> impl Iterator<Item = usize> {
-    ready().filter(|&i| INSTALLED[i].load(Relaxed))
+    rows().filter(|&i| PLUGINS[i].group != CLEANUP && INSTALLED[i].load(Relaxed))
 }
 
 /// Whether an installed component differs from the copy this installer carries: what the Update page offers (#1411).
