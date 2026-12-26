@@ -93,22 +93,37 @@ pub(crate) fn point_in_rect(r: [i32; 4], (x, y): (i32, i32)) -> bool {
     x >= r[0] && x < r[2] && y >= r[1] && y < r[3]
 }
 
-/// The pointer is on the monitor (`sw` / `sh` themselves count for scaled far-edge rounding, #1036).
-pub(crate) fn on_primary(x: i32, y: i32, sw: i32, sh: i32) -> bool {
-    x >= 0 && x <= sw && y >= 0 && y <= sh
-}
-
-/// True when the pointer calls a hidden primary bar at `edge` or keeps a `shown` bar on screen.
-pub(crate) fn primary_over_edge(edge: Edge, mon: [i32; 4], bar_h: i32, dock_gap: i32, shown: bool, (x, y): (i32, i32)) -> bool {
+/// True when `pt` lies on `mon` (`[ml, mt, mr, mb]`). Uses half-open `[ml, mr) × [mt, mb)` bounds, allowing
+/// `x == mr` / `y == mb` (DPI-scaled far-edge rounding, #1036) only when no monitor in `others` shares that seam.
+pub(crate) fn on_monitor(pt: (i32, i32), mon: [i32; 4], others: &[[i32; 4]]) -> bool {
     let [ml, mt, mr, mb] = mon;
-    if !on_primary(x - ml, y - mt, mr - ml, mb - mt) {
+    let (x, y) = pt;
+    if x < ml || x > mr || y < mt || y > mb {
         return false;
     }
+    if x == mr && others.iter().any(|&o| o[0] <= mr && mr < o[2] && y >= o[1] && (y < o[3] || (y == o[3] && mb == o[3]))) {
+        return false;
+    }
+    if y == mb && others.iter().any(|&o| o[1] <= mb && mb < o[3] && x >= o[0] && (x < o[2] || (x == o[2] && mr == o[2]))) {
+        return false;
+    }
+    true
+}
+
+/// True when the pointer calls a hidden primary bar at `edge` (within `edge_px`) or keeps a `shown` bar on screen.
+pub(crate) fn primary_over_edge(
+    edge: Edge, mon: [i32; 4], others: &[[i32; 4]], bar_h: i32, dock_gap: i32, edge_px: i32, shown: bool, (x, y): (i32, i32),
+) -> bool {
+    if !on_monitor((x, y), mon, others) {
+        return false;
+    }
+    let [ml, mt, mr, mb] = mon;
+    let strip = edge_px.max(1);
     match edge {
-        Edge::Left => x <= ml || (shown && x < ml + bar_h),
-        Edge::Right => x >= mr - 1 || (shown && x >= mr - bar_h),
-        Edge::Top => y <= mt || (shown && y < mt + bar_h),
-        Edge::Bottom => y >= mb - 1 || (shown && y >= mb - bar_h - dock_gap),
+        Edge::Left => x < ml + strip || (shown && x < ml + bar_h),
+        Edge::Right => x >= mr - strip || (shown && x >= mr - bar_h),
+        Edge::Top => y < mt + strip || (shown && y < mt + bar_h),
+        Edge::Bottom => y >= mb - strip || (shown && y >= mb - bar_h - dock_gap),
     }
 }
 
@@ -302,31 +317,75 @@ mod tests {
     #[test]
     fn primary_edge_detection_handles_all_four_edges_and_scaled_far_edge() {
         let mon = [0, 0, 1920, 1080];
-        // Bottom edge + dock gap
-        assert!(primary_over_edge(Edge::Bottom, mon, 48, 8, false, (500, 1079)));
-        assert!(primary_over_edge(Edge::Bottom, mon, 48, 8, false, (500, 1080))); // DPI rounding (#1036)
-        assert!(!primary_over_edge(Edge::Bottom, mon, 48, 8, false, (500, 1050)));
-        assert!(primary_over_edge(Edge::Bottom, mon, 48, 8, true, (500, 1024)));
-        assert!(!primary_over_edge(Edge::Bottom, mon, 48, 8, true, (500, 1023)));
+        // Bottom edge + dock gap (2px strip)
+        assert!(primary_over_edge(Edge::Bottom, mon, &[], 48, 8, 2, false, (500, 1079)));
+        assert!(primary_over_edge(Edge::Bottom, mon, &[], 48, 8, 2, false, (500, 1078)));
+        assert!(!primary_over_edge(Edge::Bottom, mon, &[], 48, 8, 2, false, (500, 1077)));
+        assert!(primary_over_edge(Edge::Bottom, mon, &[], 48, 8, 2, false, (500, 1080))); // outer DPI rounding (#1036)
+        assert!(!primary_over_edge(Edge::Bottom, mon, &[], 48, 8, 2, false, (500, 1050)));
+        assert!(primary_over_edge(Edge::Bottom, mon, &[], 48, 8, 2, true, (500, 1024)));
+        assert!(!primary_over_edge(Edge::Bottom, mon, &[], 48, 8, 2, true, (500, 1023)));
         // Top edge
-        assert!(primary_over_edge(Edge::Top, mon, 48, 0, false, (500, 0)));
-        assert!(!primary_over_edge(Edge::Top, mon, 48, 0, false, (500, 20)));
-        assert!(primary_over_edge(Edge::Top, mon, 48, 0, true, (500, 47)));
-        assert!(!primary_over_edge(Edge::Top, mon, 48, 0, true, (500, 48)));
+        assert!(primary_over_edge(Edge::Top, mon, &[], 48, 0, 2, false, (500, 0)));
+        assert!(primary_over_edge(Edge::Top, mon, &[], 48, 0, 2, false, (500, 1)));
+        assert!(!primary_over_edge(Edge::Top, mon, &[], 48, 0, 2, false, (500, 2)));
+        assert!(primary_over_edge(Edge::Top, mon, &[], 48, 0, 2, true, (500, 47)));
+        assert!(!primary_over_edge(Edge::Top, mon, &[], 48, 0, 2, true, (500, 48)));
         // Left edge
-        assert!(primary_over_edge(Edge::Left, mon, 60, 0, false, (0, 500)));
-        assert!(!primary_over_edge(Edge::Left, mon, 60, 0, false, (30, 500)));
-        assert!(primary_over_edge(Edge::Left, mon, 60, 0, true, (59, 500)));
-        assert!(!primary_over_edge(Edge::Left, mon, 60, 0, true, (60, 500)));
+        assert!(primary_over_edge(Edge::Left, mon, &[], 60, 0, 2, false, (0, 500)));
+        assert!(primary_over_edge(Edge::Left, mon, &[], 60, 0, 2, false, (1, 500)));
+        assert!(!primary_over_edge(Edge::Left, mon, &[], 60, 0, 2, false, (2, 500)));
+        assert!(primary_over_edge(Edge::Left, mon, &[], 60, 0, 2, true, (59, 500)));
+        assert!(!primary_over_edge(Edge::Left, mon, &[], 60, 0, 2, true, (60, 500)));
         // Right edge
-        assert!(primary_over_edge(Edge::Right, mon, 60, 0, false, (1919, 500)));
-        assert!(primary_over_edge(Edge::Right, mon, 60, 0, false, (1920, 500)));
-        assert!(!primary_over_edge(Edge::Right, mon, 60, 0, false, (1880, 500)));
-        assert!(primary_over_edge(Edge::Right, mon, 60, 0, true, (1860, 500)));
-        assert!(!primary_over_edge(Edge::Right, mon, 60, 0, true, (1859, 500)));
+        assert!(primary_over_edge(Edge::Right, mon, &[], 60, 0, 2, false, (1919, 500)));
+        assert!(primary_over_edge(Edge::Right, mon, &[], 60, 0, 2, false, (1918, 500)));
+        assert!(!primary_over_edge(Edge::Right, mon, &[], 60, 0, 2, false, (1917, 500)));
+        assert!(primary_over_edge(Edge::Right, mon, &[], 60, 0, 2, false, (1920, 500)));
+        assert!(primary_over_edge(Edge::Right, mon, &[], 60, 0, 2, true, (1860, 500)));
+        assert!(!primary_over_edge(Edge::Right, mon, &[], 60, 0, 2, true, (1859, 500)));
         // Outside monitor
-        assert!(!primary_over_edge(Edge::Bottom, mon, 48, 0, true, (1921, 1079)));
-        assert!(!primary_over_edge(Edge::Left, mon, 60, 0, true, (-1, 500)));
+        assert!(!primary_over_edge(Edge::Bottom, mon, &[], 48, 0, 2, true, (1921, 1079)));
+        assert!(!primary_over_edge(Edge::Left, mon, &[], 60, 0, 2, true, (-1, 500)));
+    }
+
+    #[test]
+    fn multimonitor_seams_do_not_falsely_trigger_adjacent_bars() {
+        // Side-by-side monitors: cursor at x == 1920 belongs to right monitor, never left monitor's Right or Bottom bar.
+        let left = [0, 0, 1920, 1080];
+        let right = [1920, 0, 3840, 1080];
+        assert!(primary_over_edge(Edge::Right, left, &[right], 60, 0, 2, false, (1919, 540)));
+        assert!(!primary_over_edge(Edge::Right, left, &[right], 60, 0, 2, false, (1920, 540)));
+        assert!(!primary_over_edge(Edge::Bottom, left, &[right], 48, 0, 2, false, (1920, 1079)));
+        assert!(!primary_over_edge(Edge::Bottom, left, &[right], 48, 0, 2, false, (1920, 1080)));
+        assert!(primary_over_edge(Edge::Bottom, left, &[right], 48, 0, 2, false, (960, 1080))); // outer bottom edge still works
+        assert!(primary_over_edge(Edge::Left, right, &[left], 60, 0, 2, false, (1920, 540)));
+        assert!(!primary_over_edge(Edge::Left, right, &[left], 60, 0, 2, false, (1919, 540)));
+        assert!(primary_over_edge(Edge::Right, right, &[left], 60, 0, 2, false, (3840, 540))); // outer right edge still works
+
+        // Stacked monitors: cursor at y == 1080 belongs to lower monitor, never upper monitor's Bottom or Left bar.
+        let top = [0, 0, 1920, 1080];
+        let bottom = [0, 1080, 1920, 2160];
+        assert!(primary_over_edge(Edge::Bottom, top, &[bottom], 48, 8, 2, false, (960, 1079)));
+        assert!(!primary_over_edge(Edge::Bottom, top, &[bottom], 48, 8, 2, false, (960, 1080)));
+        assert!(!primary_over_edge(Edge::Left, top, &[bottom], 60, 0, 2, false, (0, 1080)));
+        assert!(!primary_over_edge(Edge::Right, top, &[bottom], 60, 0, 2, false, (1920, 1080)));
+        assert!(primary_over_edge(Edge::Right, top, &[bottom], 60, 0, 2, false, (1920, 540))); // outer right edge still works
+        assert!(primary_over_edge(Edge::Top, bottom, &[top], 48, 0, 2, false, (960, 1080)));
+        assert!(!primary_over_edge(Edge::Top, bottom, &[top], 48, 0, 2, false, (960, 1079)));
+
+        // Negative-coordinate left monitor sharing seam at x == 0 with primary monitor.
+        let neg = [-1920, 0, 0, 1080];
+        assert!(primary_over_edge(Edge::Right, neg, &[left], 60, 0, 2, false, (-1, 540)));
+        assert!(!primary_over_edge(Edge::Right, neg, &[left], 60, 0, 2, false, (0, 540)));
+        assert!(primary_over_edge(Edge::Left, left, &[neg], 60, 0, 2, false, (0, 540)));
+        assert!(!primary_over_edge(Edge::Left, left, &[neg], 60, 0, 2, false, (-1, 540)));
+
+        // Vertically staggered monitors: outer overhang above neighbor still allows rounding, shared seam does not.
+        let staggered = [1920, 200, 3840, 1280];
+        assert!(on_monitor((1920, 100), left, &[staggered]));
+        assert!(!on_monitor((1920, 200), left, &[staggered]));
+        assert!(!on_monitor((1920, 540), left, &[staggered]));
     }
 
     #[test]

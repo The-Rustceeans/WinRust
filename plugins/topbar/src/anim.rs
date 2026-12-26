@@ -26,9 +26,7 @@ impl SlideSpeed {
     }
 }
 
-pub(crate) fn slide_speed() -> SlideSpeed {
-    SlideSpeed::from_opt(opt(Opt::HideSlide))
-}
+pub(crate) fn slide_speed() -> SlideSpeed { SlideSpeed::from_opt(opt(Opt::HideSlide)) }
 
 pub(crate) fn slide_durations_for(animations_on: bool, speed: SlideSpeed, dock: bool) -> (f32, f32) {
     if !animations_on || speed == SlideSpeed::Off { return (1.0, 1.0); }
@@ -75,9 +73,7 @@ pub(super) fn mix(a: u32, b: u32, t: f32) -> u32 {
     ch(0) | ch(8) << 8 | ch(16) << 16
 }
 
-pub(super) fn ease(t: f32) -> f32 {
-    t * t * (3.0 - 2.0 * t)
-}
+pub(super) fn ease(t: f32) -> f32 { t * t * (3.0 - 2.0 * t) }
 
 static CLOCK_EPOCH: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
 const CLOCK_BASE_MS: u64 = 1_000_000;
@@ -158,14 +154,10 @@ pub(super) fn bar_off() -> i32 {
 
 /// The dock gets out of an app's way by lying down into its notch instead of sliding off the screen (the setting).
 /// A fullscreen game or video still makes it slide: nothing of it is to be left there.
-fn leans() -> bool {
-    shelf::on() && !FULLSCREEN.load(Relaxed)
-}
+fn leans() -> bool { shelf::on() && !FULLSCREEN.load(Relaxed) }
 
 /// How far the dock lies down (0 it stands, 1 flat) when its way out or in is `p` done.
-pub(crate) fn lie(p: f32) -> f32 {
-    (1.0 - p) * (1.0 - p)
-}
+pub(crate) fn lie(p: f32) -> f32 { (1.0 - p) * (1.0 - p) }
 
 /// 0 below `a`, 1 above `b`, smooth between.
 pub(crate) fn smooth(a: f32, b: f32, x: f32) -> f32 {
@@ -177,9 +169,7 @@ thread_local! {
     static SLID_ONCE: Cell<bool> = const { Cell::new(false) }; // the dock has slid in before (it has a frame to show)
 }
 
-fn slide_durations() -> (f32, f32) {
-    slide_durations_for(winrust_common::motion::enabled(), slide_speed(), mac_dock())
-}
+fn slide_durations() -> (f32, f32) { slide_durations_for(winrust_common::motion::enabled(), slide_speed(), mac_dock()) }
 
 pub(super) fn bar_target() -> f32 {
     // hides for a fullscreen game or video, and with "auto-hide" on while the pointer is away (never otherwise: not over the desktop,
@@ -187,12 +177,15 @@ pub(super) fn bar_target() -> f32 {
     if FULLSCREEN.load(Relaxed) || ((i18n::style::autohide() || mac_dock()) && DESK_HIDE.load(Relaxed)) { 0.0 } else { 1.0 }
 }
 
-pub(super) fn bar_sliding() -> bool {
-    BAR_SLIDE.get().is_some()
-}
+pub(super) fn bar_sliding() -> bool { BAR_SLIDE.get().is_some() }
 
 pub(super) fn should_start_slide(active: Option<BarSlide>, cur: f32, target: f32) -> bool {
     cur != target && !active.is_some_and(|s| s.target == target)
+}
+
+/// Re-assert `HWND_TOPMOST` once when revealing from hidden or reversing mid-hide, never while hiding or fullscreen.
+pub(super) fn should_raise_on_step(shown: bool, p: f32, target: f32, first_step: bool, fullscreen: bool) -> bool {
+    !fullscreen && p > 0.0 && (shown || (target > 0.0 && first_step))
 }
 
 unsafe fn set_hi_res_timer(on: bool) {
@@ -230,6 +223,12 @@ pub(super) unsafe fn bar_anim(hwnd: HWND) {
     if !should_start_slide(BAR_SLIDE.get(), cur, target) {
         if cur == target {
             finish_bar_slide(hwnd);
+            if target > 0.0 && IsWindowVisible(hwnd) == 0 {
+                ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+                let (px, py) = bar_pos();
+                SetWindowPos(hwnd, HWND_TOPMOST, px, py, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE | if FULLSCREEN.load(Relaxed) { SWP_NOZORDER } else { 0 });
+                InvalidateRect(hwnd, null(), 0);
+            }
         }
         return;
     }
@@ -249,7 +248,7 @@ pub(super) unsafe fn bar_step(hwnd: HWND) {
     };
     if slide.target != target {
         let (show_ms, hide_ms) = slide_durations();
-        slide = BarSlide { t0: now, p0: BAR_P.get(), target, show_ms, hide_ms, last_pos: slide.last_pos };
+        slide = BarSlide { t0: now, p0: BAR_P.get(), target, show_ms, hide_ms, last_pos: None };
     }
     let p = slide.progress(now);
     BAR_P.set(p);
@@ -257,16 +256,18 @@ pub(super) unsafe fn bar_step(hwnd: HWND) {
         // lying down or standing up, as far as it has come (before anything is painted: the first frame leans too)
         liquid::tilt(hwnd, if leans() && winrust_common::motion::enabled() && slide_speed() != SlideSpeed::Off { lie(p) } else { 0.0 });
     }
-    let shown = p > 0.0 && IsWindowVisible(hwnd) == 0;
+    let visible = IsWindowVisible(hwnd) != 0;
+    let shown = p > 0.0 && !visible;
     if shown {
         ShowWindow(hwnd, SW_SHOWNOACTIVATE);
     }
     let (px, py) = bar_pos();
-    if shown || p == target || slide.last_pos != Some((px, py)) {
+    if !(p == 0.0 && target > 0.0 && !visible) && (shown || p == target || slide.last_pos != Some((px, py))) {
         // on top of the other topmost windows only when it comes back, and never while a fullscreen window is up:
         // raising the bar there knocks it out of fullscreen, which then tries again — the bar flapping in and out
         // for no reason (the flicker reports). Sliding away never raises it.
-        SetWindowPos(hwnd, HWND_TOPMOST, px, py, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE | if shown && !FULLSCREEN.load(Relaxed) { 0 } else { SWP_NOZORDER });
+        let raise = should_raise_on_step(shown, p, target, slide.last_pos.is_none(), FULLSCREEN.load(Relaxed));
+        SetWindowPos(hwnd, HWND_TOPMOST, px, py, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE | if raise { 0 } else { SWP_NOZORDER });
         slide.last_pos = Some((px, py));
     }
     if shown && mac_dock() {
@@ -359,5 +360,19 @@ mod tests {
                 assert_eq!(slide_durations_for(false, speed, dock), (1.0, 1.0));
             }
         }
+    }
+
+    #[test]
+    fn reveal_raises_topmost_once_and_never_while_hiding_or_fullscreen() {
+        // Hidden bar revealed: raises on first visible frame, not on later frames.
+        assert!(should_raise_on_step(true, 0.1, 1.0, true, false));
+        assert!(!should_raise_on_step(false, 0.5, 1.0, false, false));
+        // Reversing mid-hide (still visible): raises once on the first reversal step.
+        assert!(should_raise_on_step(false, 0.4, 1.0, true, false));
+        // Same-millisecond step before p > 0 never raises off-screen.
+        assert!(!should_raise_on_step(false, 0.0, 1.0, true, false));
+        // Sliding away or fullscreen never raises.
+        assert!(!should_raise_on_step(false, 0.5, 0.0, true, false));
+        assert!(!should_raise_on_step(true, 0.5, 1.0, true, true));
     }
 }
