@@ -34,6 +34,7 @@ pub(crate) fn run(hwnd: HWND, act: KeyAction) {
         KeyAction::Last => go(hwnd, |_, n| n.saturating_sub(1)),
         KeyAction::Delete => menu::delete_current(hwnd),
         KeyAction::Copy => menu::copy(hwnd),
+        KeyAction::Print => crate::print::print(hwnd),
         KeyAction::Reveal | KeyAction::Background => menu::file(hwnd, act),
         KeyAction::Zoom(closer) => {
             let mut rc: RECT = unsafe { std::mem::zeroed() };
@@ -120,7 +121,7 @@ pub(crate) unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: 
                 0
             }
             WM_IMG => {
-                let (g, r) = *Box::from_raw(lp as *mut (u32, Result<decode::Img, String>));
+                let (g, r) = *Box::from_raw(lp as *mut (u32, Result<(decode::Img, bool), String>));
                 DECODING.fetch_sub(1, Relaxed);
                 if g != GEN.load(Relaxed) {
                     start_decode(hwnd); // skipped while the decoders were busy
@@ -128,13 +129,13 @@ pub(crate) unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: 
                     anim::reset();
                     cancel_hq(hwnd);
                     APP.with_borrow_mut(|a| match r {
-                        Ok(i) => {
+                        Ok((i, alpha)) => {
                             a.img_gen = a.img_gen.wrapping_add(1); // new pixels: the scaled copy is stale even at the same size (#510)
                             a.small.clear();
                             a.immediate_hq = true;
-                            (a.img, a.note) = (Some(Arc::new(i)), String::new())
+                            (a.img, a.has_alpha, a.note) = (Some(Arc::new(i)), alpha, String::new())
                         }
-                        Err(e) => (a.img, a.note) = (None, winrust_common::tf!("Не удалось открыть это изображение: {}", "Cannot open this picture: {}", ar: "تعذّر فتح هذه الصورة: {}", ja: "この画像を開けません: {}", pt: "Não foi possível abrir esta imagem: {}", zh: "无法打开这张图片：{}", es: "No se puede abrir esta imagen: {}", de: "Dieses Bild kann nicht geöffnet werden: {}", fr: "Impossible d’ouvrir cette image : {}", tr: "Bu resim açılamadı: {}", tw: "無法開啟此圖片：{}", uk: "Не вдалося відкрити це зображення: {}", e)),
+                        Err(e) => (a.img, a.has_alpha, a.note) = (None, false, winrust_common::tf!("Не удалось открыть это изображение: {}", "Cannot open this picture: {}", ar: "تعذّر فتح هذه الصورة: {}", ja: "この画像を開けません: {}", pt: "Não foi possível abrir esta imagem: {}", zh: "无法打开这张图片：{}", es: "No se puede abrir esta imagen: {}", de: "Dieses Bild kann nicht geöffnet werden: {}", fr: "Impossible d’ouvrir cette image : {}", tr: "Bu resim açılamadı: {}", tw: "無法開啟此圖片：{}", uk: "Не вдалося відкрити це зображення: {}", e)),
                     });
                     InvalidateRect(hwnd, null(), 0);
                     title(hwnd);
@@ -256,22 +257,20 @@ pub(crate) unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: 
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub(crate) enum KeyAction { Close, Next, Prev, First, Last, Delete, Copy, Reveal, Background, ActualSize, Fit, Rotate(bool), Zoom(bool), FullScreen }
+pub(crate) enum KeyAction { Close, Next, Prev, First, Last, Delete, Copy, Print, Reveal, Background, ActualSize, Fit, Rotate(bool), Zoom(bool), FullScreen }
 
 /// Maps a key press in PhotoView to its action, keeping navigation alternatives free from other tools' shortcuts.
 pub(crate) fn photo_key_action(table: &winrust_common::shortcuts::Table, vk: u32, mods: u32) -> Option<KeyAction> {
     use winrust_common::shortcuts::{ALL, Action, MOD_CONTROL, MOD_SHIFT, Tool};
     let is = |a: Action| table[a as usize].matches(mods, vk);
     if vk == VK_ESCAPE as u32 && mods == 0 { return Some(KeyAction::Close); }
-    if is(Action::PhotoNext) { return Some(KeyAction::Next); }
-    if is(Action::PhotoPrev) { return Some(KeyAction::Prev); }
-    if is(Action::PhotoFirst) { return Some(KeyAction::First); }
-    if is(Action::PhotoLast) { return Some(KeyAction::Last); }
-    if is(Action::PhotoDelete) { return Some(KeyAction::Delete); }
-    if is(Action::PhotoActualSize) { return Some(KeyAction::ActualSize); }
-    if is(Action::PhotoFit) { return Some(KeyAction::Fit); }
-    if is(Action::PhotoRotateCw) { return Some(KeyAction::Rotate(true)); }
-    if is(Action::PhotoRotateCcw) { return Some(KeyAction::Rotate(false)); }
+    const BINDINGS: [(Action, KeyAction); 10] = [
+        (Action::PhotoNext, KeyAction::Next), (Action::PhotoPrev, KeyAction::Prev), (Action::PhotoFirst, KeyAction::First),
+        (Action::PhotoLast, KeyAction::Last), (Action::PhotoDelete, KeyAction::Delete), (Action::PhotoPrint, KeyAction::Print),
+        (Action::PhotoActualSize, KeyAction::ActualSize), (Action::PhotoFit, KeyAction::Fit),
+        (Action::PhotoRotateCw, KeyAction::Rotate(true)), (Action::PhotoRotateCcw, KeyAction::Rotate(false)),
+    ];
+    if let Some((_, act)) = BINDINGS.into_iter().find(|&(a, _)| is(a)) { return Some(act); }
     let taken = |m: u32, k: u32| ALL.iter().any(|&a| a.tool() == Tool::PhotoView && table[a as usize].matches(m, k));
     // "+" needs Shift on some keyboards; Ctrl as in a browser
     if [0, MOD_SHIFT, MOD_CONTROL, MOD_CONTROL | MOD_SHIFT].contains(&mods) && !taken(mods, vk) {
@@ -293,8 +292,8 @@ pub(crate) fn photo_key_action(table: &winrust_common::shortcuts::Table, vk: u32
     (mods == MOD_CONTROL && vk == b'C' as u32 && !taken(mods, vk)).then_some(KeyAction::Copy)
 }
 
-/// Skips Windows key auto-repeat (bit 30 of `lParam`) for full-bitmap rotations, keeping repeat for navigation and zoom.
-pub(crate) const fn allow_key_event(act: KeyAction, lp: LPARAM) -> bool { !((lp & (1 << 30)) != 0 && matches!(act, KeyAction::Rotate(_))) }
+/// Skips Windows key auto-repeat (bit 30 of `lParam`) for full-bitmap rotations and print dialogs, keeping repeat for navigation and zoom.
+pub(crate) const fn allow_key_event(act: KeyAction, lp: LPARAM) -> bool { !((lp & (1 << 30)) != 0 && matches!(act, KeyAction::Rotate(_) | KeyAction::Print)) }
 
 #[cfg(test)]
 mod tests {
@@ -305,7 +304,7 @@ mod tests {
         APP.with_borrow_mut(|a| a.turns = 1);
         anim::MOVING.store(true, Relaxed);
         DECODING.fetch_add(1, Relaxed);
-        let stale: (u32, Result<decode::Img, String>) = (u32::MAX, Err(String::new()));
+        let stale: (u32, Result<(decode::Img, bool), String>) = (u32::MAX, Err(String::new()));
         // The album is empty in this test, so the stale result cannot start another decode.
         unsafe { proc(std::ptr::null_mut(), WM_IMG, 0, Box::into_raw(Box::new(stale)) as isize) };
         let moving = anim::MOVING.swap(false, Relaxed);
@@ -320,12 +319,16 @@ mod tests {
 
         assert!(allow_key_event(KeyAction::Rotate(true), 0));
         assert!(allow_key_event(KeyAction::Rotate(false), 0));
+        assert!(allow_key_event(KeyAction::Print, 0));
         assert!(allow_key_event(KeyAction::Rotate(true), FIRST));
         assert!(allow_key_event(KeyAction::Rotate(false), FIRST));
+        assert!(allow_key_event(KeyAction::Print, FIRST));
         assert!(!allow_key_event(KeyAction::Rotate(true), 1 << 30));
         assert!(!allow_key_event(KeyAction::Rotate(false), 1 << 30));
+        assert!(!allow_key_event(KeyAction::Print, 1 << 30));
         assert!(!allow_key_event(KeyAction::Rotate(true), REPEAT));
         assert!(!allow_key_event(KeyAction::Rotate(false), REPEAT));
+        assert!(!allow_key_event(KeyAction::Print, REPEAT));
 
         for act in [
             KeyAction::Close,

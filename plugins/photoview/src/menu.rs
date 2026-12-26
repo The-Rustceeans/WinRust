@@ -28,7 +28,7 @@ pub(crate) fn delete_current(hwnd: HWND) {
         APP.with_borrow_mut(|a| {
             a.files.remove(a.idx);
             a.idx = a.idx.min(a.files.len().saturating_sub(1));
-            a.img = None;
+            (a.img, a.anim_pbgra, a.has_alpha) = (None, None, false);
         });
         load(hwnd);
     }
@@ -83,6 +83,7 @@ pub(crate) fn open(hwnd: HWND, lp: LPARAM) {
     // None: a line between two groups; `false`: greyed without a picture
     let items = [
         Some((KeyAction::Copy, copy.to_string(), true)),
+        Some((KeyAction::Print, own(Action::PhotoPrint), picture)),
         Some((KeyAction::Reveal, folder.to_string(), true)),
         Some((KeyAction::Background, background.to_string(), picture)),
         None,
