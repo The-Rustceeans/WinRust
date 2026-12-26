@@ -23,6 +23,7 @@ pub(super) struct Doc {
 
 pub(super) const SAVE_TIMER: usize = 3;
 pub(super) const WM_SESSION_SYNC: u32 = WM_APP + 22;
+pub(super) const WM_CLOSE_TAB: u32 = WM_APP + 23; // wp: the button of the tab
 
 /// Single cached GDI font handle shared by every open editor tab.
 pub(super) struct FontCache(Cell<isize>);

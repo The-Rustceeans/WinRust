@@ -65,7 +65,10 @@ pub(super) fn close_tab() {
         unsafe { DestroyWindow(main_h()) };
         return;
     }
-    let d = DOCS.with_borrow_mut(|d| d.remove(CUR.get()));
+    let mut d = DOCS.with_borrow_mut(|d| d.remove(CUR.get()));
+    if let Some(p) = d.path.take() {
+        super::closed::keep(p);
+    }
     // before the windows go: destroying the focused one sends messages that look the current tab up
     let cur = CUR.get().min(DOCS.with_borrow(Vec::len) - 1);
     CUR.set(cur);
