@@ -161,6 +161,7 @@ pub(super) fn run() {
             }
             return;
         }
+        init_dpi_awareness(); // before any User32/GDI/GDI+ call so monitor rects and GetCursorPos share one DPI space
         // Atomic single-instance guard (FindWindow alone raced when two launchers started us at once); the handle lives until exit.
         let m = windows_sys::Win32::System::Threading::CreateMutexW(null(), 0, wide("Local\\topbar-single").as_ptr());
         if m.is_null() || GetLastError() == ERROR_ALREADY_EXISTS || !FindWindowW(wide("topbar").as_ptr(), null()).is_null() {
@@ -182,7 +183,6 @@ pub(super) fn run() {
         GdiplusStartup(&mut gtok, &gin, null_mut()); // anti-aliased shapes; fill() falls back to GDI if this failed
         winrust_common::style::load_private_fonts(); // Inter for the macOS style, when it ships next to the exe
         SH_MSG.set(RegisterWindowMessageW(wide("SHELLHOOK").as_ptr()));
-        init_dpi_awareness();
         barmon::apply(); // the monitor chosen for the main bar (default: the primary one)
         let s = main_bar_scale();
         SCALE.set(s);

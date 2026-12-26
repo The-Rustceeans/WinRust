@@ -5,6 +5,7 @@ use windows_sys::Win32::Graphics::Gdi::{EnumDisplayMonitors, HMONITOR, MONITORIN
 
 thread_local! {
     static MON: Cell<[i32; 4]> = const { Cell::new([0, 0, 0, 0]) }; // chosen monitor [left, top, right, bottom]; 0 = not read yet
+    static OTHERS: RefCell<Vec<[i32; 4]>> = const { RefCell::new(Vec::new()) }; // other monitors, refreshed in apply()
 }
 
 pub(crate) fn file() -> PathBuf {
@@ -45,11 +46,20 @@ pub(crate) unsafe fn all() -> Vec<(String, [i32; 4], bool)> {
 pub(crate) fn apply() -> bool {
     let mons = unsafe { all() };
     let r = pick(chosen().as_deref(), &mons).unwrap_or_else(|| unsafe { [0, 0, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN)] });
+    OTHERS.with_borrow_mut(|o| {
+        o.clear();
+        o.extend(mons.iter().map(|m| m.1).filter(|&m| m != r));
+    });
     MON.with(|c| {
         let old = c.get();
         c.set(r);
         old != r
     })
+}
+
+/// Runs `f` with the cached rectangles of all monitors other than the main bar's own.
+pub(crate) fn with_others<R>(f: impl FnOnce(&[[i32; 4]]) -> R) -> R {
+    OTHERS.with_borrow(|o| f(o))
 }
 
 /// Stores the chosen monitor (its GDI name, "" = primary), reads it back and tells the bar to place itself again.

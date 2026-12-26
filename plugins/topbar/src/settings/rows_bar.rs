@@ -53,7 +53,7 @@ pub(super) unsafe fn position_rows() -> Vec<Row> {
         let mut delays: Vec<(u32, String)> = vec![(1, t!("Сразу", "Immediately", ar: "فورًا", ja: "すぐに", pt: "Imediatamente", zh: "立即", es: "Inmediatamente", de: "Sofort", fr: "Immédiatement", tr: "Hemen", tw: "立即", ko: "즉시").to_string())];
         delays.extend([500u32, 1000, 2000, 5000].into_iter().map(|ms| (ms, tf!("{} с", "{} s", ar: "{} ثانية", ja: "{} 秒", pt: "{} s", zh: "{} 秒", cs: "{} s", es: "{} s", de: "{} s", fr: "{} s", tr: "{} sn", tw: "{} 秒", ko: "{}초", uk: "{} с", ms as f32 / 1000.0))));
         rows.push(choice(t!("Прятать, если включено, через", "When hiding is on, hide after", ar: "عند تشغيل الإخفاء، الإخفاء بعد", ja: "自動的に隠すまでの時間", pt: "Com ocultação ativa, esconder após", zh: "启用隐藏时，延迟", es: "Con la ocultación activa, ocultar tras", de: "Wenn Ausblenden aktiv ist, ausblenden nach", fr: "Délai avant masquage automatique", tr: "Gizleme açıkken şu süre sonra gizle", tw: "啟用自動隱藏時，延遲隱藏", ko: "자동 숨김 대기 시간", uk: "Ховати, якщо ввімкнено, через", cs: "Při zapnutém skrývání skrýt po"), &delays, match crate::opt(Opt::HideDelay) { 0 => 2000, v => v }, |ms| {
-            crate::set_opt(Opt::HideDelay, if ms == 2000 { 0 } else { ms })
+            crate::set_opt(Opt::HideDelay, if ms == 2000 { 0 } else { ms }); relook(true);
         }));
         rows.push(hide_slide_row());
     }

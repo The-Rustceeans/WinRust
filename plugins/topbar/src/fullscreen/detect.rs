@@ -274,15 +274,22 @@ unsafe fn window_covers_monitor(w: HWND, monitor: RECT, style: u32, zoomed: bool
     })
 }
 
-/// A framed maximized window overhangs the monitor (#88). A windowed game can also place its
-/// title bar above the screen, but in that case the client area itself covers the monitor.
+/// A framed maximized window overhangs the monitor (#88), and a non-zoomed framed window filling `rcWork == rcMonitor`
+/// under auto-hide has Win10 DWM side borders (`-7`/`-8`) with its title bar still on screen. A windowed game that
+/// pushed its title bar above the screen overhangs the top more than the sides (`top_over > left_over`) and its client
+/// area itself covers the monitor.
 pub(crate) fn covers_monitor(outer: RECT, monitor: RECT, caption: bool, zoomed: bool, client: impl FnOnce() -> Option<RECT>) -> bool {
     let covers = |r: RECT| r.left <= monitor.left && r.top <= monitor.top && r.right >= monitor.right && r.bottom >= monitor.bottom;
     if !covers(outer) || (caption && zoomed) {
         return false;
     }
-    if caption && (outer.left < monitor.left - 1 || outer.top < monitor.top - 1) {
-        return client().is_some_and(covers);
+    if caption {
+        let left_over = (monitor.left - outer.left).max(0);
+        let top_over = (monitor.top - outer.top).max(0);
+        if left_over > 1 || top_over > 1 {
+            return top_over > left_over && client().is_some_and(covers);
+        }
+        return client().is_none_or(covers);
     }
     true
 }
@@ -339,6 +346,25 @@ mod cover_tests {
         assert!(!is_capture_overlay(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_APPWINDOW));
         assert!(!is_capture_overlay(WS_EX_TOPMOST));
         assert!(!is_capture_overlay(WS_EX_TOOLWINDOW));
+    }
+
+    #[test]
+    fn framed_non_zoomed_desktop_windows_under_autohide_are_not_fullscreen() {
+        let m = RECT { left: 0, top: 0, right: 1920, bottom: 1080 };
+        let win10_max = RECT { left: -8, top: -8, right: 1928, bottom: 1088 };
+        let win10_tiled = RECT { left: -7, top: 0, right: 1927, bottom: 1087 };
+        // Non-zoomed Chromium/Electron/UWP window with Win10 DWM borders filling rcWork == rcMonitor.
+        assert!(!covers_monitor(win10_max, m, true, false, || Some(m)));
+        assert!(!covers_monitor(win10_tiled, m, true, false, || Some(m)));
+        // Ordinary framed window sized flush to the monitor still has a non-client title bar.
+        assert!(!covers_monitor(m, m, true, false, || Some(RECT { left: 8, top: 31, right: 1912, bottom: 1072 })));
+        // Windowed game pushing its title bar above the screen (top_over > left_over) still counts.
+        let framed_game = RECT { left: -8, top: -31, right: 1928, bottom: 1088 };
+        assert!(covers_monitor(framed_game, m, true, false, || Some(m)));
+        // Negative multi-monitor coordinates behave identically.
+        let left_mon = RECT { left: -1920, top: 0, right: 0, bottom: 1080 };
+        assert!(!covers_monitor(RECT { left: -1928, top: -8, right: 8, bottom: 1088 }, left_mon, true, false, || Some(left_mon)));
+        assert!(covers_monitor(RECT { left: -1928, top: -31, right: 8, bottom: 1088 }, left_mon, true, false, || Some(left_mon)));
     }
 }
 

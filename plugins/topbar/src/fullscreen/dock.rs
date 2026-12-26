@@ -127,10 +127,10 @@ pub(crate) fn hide_for_fullscreen(fullscreen: bool, revealed: bool) -> bool {
 #[cfg(test)]
 #[test]
 fn a_pointer_rounded_to_the_far_edge_is_still_on_the_screen() {
-    assert!(on_primary(1365, 300, 1365, 768)); // 2047 of 2048 pixels seen at 150 %
-    assert!(on_primary(600, 768, 1365, 768));
-    assert!(!on_primary(1366, 300, 1365, 768));
-    assert!(!on_primary(-1, 300, 1365, 768));
+    assert!(on_monitor((1365, 300), [0, 0, 1365, 768], &[])); // 2047 of 2048 pixels seen at 150 %
+    assert!(on_monitor((600, 768), [0, 0, 1365, 768], &[]));
+    assert!(!on_monitor((1366, 300), [0, 0, 1365, 768], &[]));
+    assert!(!on_monitor((-1, 300), [0, 0, 1365, 768], &[]));
 }
 
 /// How long auto-hide leaves a bar on screen once nothing keeps it there, ms (#321).
@@ -149,8 +149,9 @@ pub(crate) unsafe fn fs_update(hwnd: HWND) {
     GetCursorPos(&mut pt);
     // auto-hide: the bar leaves after HideDelay once nothing keeps it open (pointer, flyout, tray overflow, previews, menus, settings)
     let now = now_ms();
-    let over = primary_over_edge(second::current_edge(), crate::barmon::rect(), bar_h(), dock_gap(), BAR_P.get() > 0.0, (pt.x, pt.y))
-        || shelf::under(pt);
+    let over = crate::barmon::with_others(|others| {
+        primary_over_edge(second::current_edge(), crate::barmon::rect(), others, bar_h(), dock_gap(), sc(2).max(1), BAR_P.get() > 0.0, (pt.x, pt.y))
+    }) || shelf::under(pt);
     if mac_dock() {
         mac::fit_app(GetForegroundWindow()); // a window just maximized gets its app's height without waiting for the 1 s tick
     }
@@ -162,25 +163,20 @@ pub(crate) unsafe fn fs_update(hwnd: HWND) {
         i18n::style::AutoHide::Off => dock_covered(),
     };
     // out of a full-screen app's way at once; auto-hide waits for the pointer and popups to be gone
-    // (1 ms is the settings' "immediately": 0 still means unset, the 2 s default; see the edge watch below)
+    // (1 ms is the settings' "immediately": 0 still means unset, the 2 s default; see edge_watch)
     let imm = opt(Opt::HideDelay) == 1;
     let delay = if imm { 1 } else if mac_cov { 250 } else { hide_delay() };
-    // the 50 Hz look: the macOS dock always, and the bottom bar when set to hide immediately (top and side bars keep the slow tick)
-    if !vert() && !at_top() && (mac_dock() || imm) {
-        let watch = !fs && hides;
-        if watch && !EDGE.get().0 {
-            EDGE_MS.set(EDGE_NEAR_MS);
-            SetTimer(hwnd, 44, EDGE_NEAR_MS, None);
-        } else if !watch && EDGE.get().0 {
-            KillTimer(hwnd, 44);
-        }
-        EDGE.set((watch, delay));
-    } else if EDGE.get().0 {
+    let watch = should_watch_edge(fs, hides);
+    if watch && !EDGE.get().0 {
+        EDGE_MS.set(EDGE_NEAR_MS);
+        SetTimer(hwnd, 44, EDGE_NEAR_MS, None);
+    } else if !watch && EDGE.get().0 {
         KillTimer(hwnd, 44);
-        EDGE.set((false, 0));
     }
+    EDGE.set((watch, delay));
     let desk = !revealed && step_primary_autohide(fs, hides, keep, now, delay);
-    if DESK_HIDE.swap(desk, Relaxed) != desk {
+    let changed = DESK_HIDE.swap(desk, Relaxed) != desk;
+    if changed || should_reveal_autohide(desk, fs, BAR_P.get(), IsWindowVisible(hwnd) != 0, bar_sliding()) {
         bar_anim(hwnd);
     }
     if FULLSCREEN.swap(fs, Relaxed) != fs {
@@ -246,7 +242,7 @@ pub(crate) unsafe fn keep_in_place(hwnd: HWND) {
         place(hwnd);
         return;
     }
-    if FULLSCREEN.load(Relaxed) || DESK_HIDE.load(Relaxed) || i18n::style::autohide_mode() == i18n::style::AutoHide::Always {
+    if FULLSCREEN.load(Relaxed) || DESK_HIDE.load(Relaxed) {
         return;
     }
     if BAR_P.get() < 1.0 {

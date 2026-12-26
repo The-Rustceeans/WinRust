@@ -262,7 +262,7 @@ pub(crate) unsafe fn relook(moved: bool) {
     crate::bar_timer::cleanup_inactive_style();
     place(bar);
     if moved {
-        bar_anim(bar);
+        fs_update(bar); bar_anim(bar);
     }
     crate::system_theme::sync(); apply_opacity(bar);
     InvalidateRect(bar, null(), 0);
