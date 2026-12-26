@@ -78,10 +78,14 @@ pub fn tree(parent: HWND, id: usize) -> HWND {
 
 /// Adds a node; `has_children` shows the [+] before they are loaded. `parent` 0 = top level.
 pub fn node(h: HWND, parent: HTREEITEM, label: &str, param: isize, has_children: bool) -> HTREEITEM {
+    node_after(h, parent, TVI_LAST, label, param, has_children)
+}
+
+pub fn node_after(h: HWND, parent: HTREEITEM, after: HTREEITEM, label: &str, param: isize, has_children: bool) -> HTREEITEM {
     let mut t = w(label);
     let mut ins: TVINSERTSTRUCTW = unsafe { std::mem::zeroed() };
     ins.hParent = if parent == 0 { TVI_ROOT } else { parent };
-    ins.hInsertAfter = TVI_LAST;
+    ins.hInsertAfter = after;
     let item = unsafe { &mut ins.Anonymous.item };
     item.mask = TVIF_TEXT | TVIF_PARAM | TVIF_CHILDREN;
     item.pszText = t.as_mut_ptr();

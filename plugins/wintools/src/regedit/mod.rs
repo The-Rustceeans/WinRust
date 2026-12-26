@@ -9,6 +9,7 @@ mod address;
 mod context;
 mod multi;
 mod ops;
+mod refresh;
 mod value;
 
 use ops::{delete, edit_value, export, import, new_key, new_value, rename};
@@ -221,18 +222,7 @@ unsafe extern "system" fn proc(h: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRE
         // menu and keys only: a control with the same id (the path field, the details box) sends WM_COMMAND too
         WM_COMMAND if lp == 0 => match wp & 0xffff {
             1 => elevate(h, "regedit"),
-            2 => {
-                let item = current().0;
-                let mut c = tree_next(tree_h(), TVGN_CHILD, item);
-                if item != 0 && c != 0 {
-                    while c != 0 {
-                        send(tree_h(), TVM_DELETEITEM, 0, c as isize);
-                        c = tree_next(tree_h(), TVGN_CHILD, item);
-                    }
-                    fill_children(item);
-                }
-                show_values();
-            }
+            2 => refresh::all(),
             10 => edit_value(h),
             11 => delete(h),
             12 => new_key(h),
