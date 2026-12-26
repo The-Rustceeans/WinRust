@@ -84,6 +84,8 @@ pub(super) struct PanelState {
     pub(super) hover: Option<Hit>,
     pub(super) tracking: bool,
     pub(super) dragging: bool,
+    pub(super) query: String,     // what was typed to search (#3397); empty: every card shows
+    pub(super) shown: Vec<usize>, // the places in HIST of the cards on show, in their order
 }
 
 thread_local! {
@@ -111,14 +113,14 @@ pub fn is_open() -> bool {
     PANEL_HW.load(Ordering::SeqCst) != 0
 }
 
-/// Forward a navigation key to the panel (called from the hook thread). Returns true if the
+/// Forward a navigation key or a typed one to the panel (called from the hook thread). Returns true if the
 /// panel is open, so the hook eats the key instead of letting it reach the focused window.
-pub unsafe fn forward_key(vk: u16) -> bool {
+pub unsafe fn forward_key(vk: u16, scan: u16, shift: bool, altgr: bool) -> bool {
     let hw = PANEL_HW.load(Ordering::SeqCst) as HWND;
     if hw.is_null() {
         return false;
     }
-    PostMessageW(hw, KEY, vk as usize, 0);
+    PostMessageW(hw, KEY, vk as usize, search::pack(scan, shift, altgr));
     true
 }
 
@@ -136,6 +138,8 @@ mod layout;
 pub(crate) use layout::clamp_to_work;
 mod pack;
 mod panel;
+mod search;
+pub use search::hook_key;
 mod store;
 mod wnd;
 #[cfg(test)]

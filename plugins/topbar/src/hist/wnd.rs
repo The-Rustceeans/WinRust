@@ -7,18 +7,34 @@ use super::layout::*;
 use super::panel::*;
 use super::store::*;
 
+/// What is under the pointer. A card is named by its place in the panel, which a search makes another than its place
+/// in the history: `search::real` has that one.
 unsafe fn current_hit(x: i32, y: i32) -> Option<Hit> {
-    HIST.with_borrow(|v| {
+    search::with_view(|v| {
         let (_, ph) = content_and_panel_h(v);
         let scroll = PANEL.with_borrow(|p| p.as_ref().map_or(0, |s| s.scroll));
         hit_test(v, scroll, ph, x, y)
     })
 }
 
-unsafe fn on_key(hw: HWND, vk: u16) {
-    let len = HIST.with_borrow(Vec::len);
+/// The same for what is done to a card: with its place in the history.
+unsafe fn acted_hit(x: i32, y: i32) -> Option<Hit> {
+    Some(match current_hit(x, y)? {
+        Hit::Card(i) => Hit::Card(search::real(i)?),
+        Hit::Remove(i) => Hit::Remove(search::real(i)?),
+        Hit::Protect(i) => Hit::Protect(search::real(i)?),
+        Hit::Pin(i) => Hit::Pin(search::real(i)?),
+        other => other,
+    })
+}
+
+unsafe fn on_key(hw: HWND, vk: u16, lp: isize) {
+    let len = search::with_view(|v| v.len());
+    let searching = PANEL.with_borrow(|p| p.as_ref().is_some_and(|st| !st.query.is_empty()));
     match vk {
+        VK_ESCAPE if searching => retype(hw, |q| { q.clear(); true }), // the first Esc gives the search up, the second the panel
         VK_ESCAPE => close_panel(),
+        VK_BACK => retype(hw, |q| search::typed(q, '\u{8}')),
         VK_UP if len > 0 => {
             let next = PANEL.with_borrow_mut(|p| {
                 let st = p.as_mut()?;
@@ -43,23 +59,39 @@ unsafe fn on_key(hw: HWND, vk: u16) {
         }
         VK_HOME | VK_END | VK_PRIOR | VK_NEXT if len > 0 => {
             let Some(sel) = PANEL.with_borrow(|p| p.as_ref().map(|st| st.sel)) else { return };
-            let to = HIST.with_borrow(|v| jump(&card_spans(v), content_and_panel_h(v).1 - HEAD_H, sel, vk));
+            let to = search::with_view(|v| jump(&card_spans(v), content_and_panel_h(v).1 - HEAD_H, sel, vk));
             PANEL.with_borrow_mut(|p| if let Some(st) = p.as_mut() { st.sel = to });
             ensure_visible(to);
             InvalidateRect(hw, null(), 0);
         }
         VK_RETURN if len > 0 => {
-            if let Some(s) = PANEL.with_borrow(|p| p.as_ref().map(|st| st.sel)) {
+            if let Some(s) = PANEL.with_borrow(|p| p.as_ref().map(|st| st.sel)).and_then(search::real) {
                 paste_index(s);
             }
         }
         VK_DELETE if len > 0 => {
-            if let Some(s) = PANEL.with_borrow(|p| p.as_ref().map(|st| st.sel)) {
+            if let Some(s) = PANEL.with_borrow(|p| p.as_ref().map(|st| st.sel)).and_then(search::real) {
                 HIST.with_borrow_mut(|v| remove(v, s));
                 resize_and_repaint(hw);
             }
         }
-        _ => {}
+        VK_UP | VK_DOWN | VK_HOME | VK_END | VK_PRIOR | VK_NEXT | VK_RETURN | VK_DELETE => {} // nothing on show to go to
+        _ => {
+            let target = PANEL.with_borrow(|p| p.as_ref().map_or(null_mut(), |st| st.target));
+            let typed = search::chars(target, vk, lp);
+            retype(hw, |q| typed.iter().fold(false, |any, &c| search::typed(q, c) || any));
+        }
+    }
+}
+
+/// The search text changes: the first card that is left is the selected one, at the top.
+unsafe fn retype(hw: HWND, change: impl FnOnce(&mut String) -> bool) {
+    let changed = PANEL.with_borrow_mut(|p| {
+        let st = p.as_mut()?;
+        change(&mut st.query).then(|| (st.sel, st.scroll) = (0, 0))
+    });
+    if changed.is_some() {
+        resize_and_repaint(hw);
     }
 }
 
@@ -92,7 +124,7 @@ pub(super) unsafe extern "system" fn proc(hw: HWND, msg: u32, wp: WPARAM, lp: LP
             0
         }
         KEY => {
-            on_key(hw, wp as u16);
+            on_key(hw, wp as u16, lp);
             0
         }
         WM_MOUSEMOVE => {
@@ -145,7 +177,7 @@ pub(super) unsafe extern "system" fn proc(hw: HWND, msg: u32, wp: WPARAM, lp: LP
             0
         }
         WM_LBUTTONUP => {
-            match current_hit(x, y) {
+            match acted_hit(x, y) {
                 Some(Hit::Close) => close_panel(),
                 Some(Hit::Clear) => {
                     HIST.with_borrow_mut(clear);
@@ -169,7 +201,7 @@ pub(super) unsafe extern "system" fn proc(hw: HWND, msg: u32, wp: WPARAM, lp: LP
             0
         }
         WM_RBUTTONUP => {
-            let hit = current_hit(x, y);
+            let hit = acted_hit(x, y);
             if let Some(Hit::Protect(i)) = hit {
                 HIST.with_borrow_mut(|v| toggle_protection(v, i));
                 resize_and_repaint(hw);
@@ -180,7 +212,7 @@ pub(super) unsafe extern "system" fn proc(hw: HWND, msg: u32, wp: WPARAM, lp: LP
             0
         }
         WM_MBUTTONUP => {
-            if let Some(Hit::Card(i) | Hit::Pin(i) | Hit::Remove(i) | Hit::Protect(i)) = current_hit(x, y) {
+            if let Some(Hit::Card(i) | Hit::Pin(i) | Hit::Remove(i) | Hit::Protect(i)) = acted_hit(x, y) {
                 HIST.with_borrow_mut(|v| remove(v, i));
                 resize_and_repaint(hw);
             }
@@ -188,7 +220,7 @@ pub(super) unsafe extern "system" fn proc(hw: HWND, msg: u32, wp: WPARAM, lp: LP
         }
         WM_MOUSEWHEEL => {
             let delta = (wp >> 16) as i16 as i32;
-            HIST.with_borrow(|v| {
+            search::with_view(|v| {
                 let (_, ph) = content_and_panel_h(v);
                 let ms = max_scroll(v, ph);
                 PANEL.with_borrow_mut(|p| {
@@ -207,7 +239,7 @@ pub(super) unsafe extern "system" fn proc(hw: HWND, msg: u32, wp: WPARAM, lp: LP
         winrust_common::touch::WM_GESTURE => {
             if let Some(dy) = winrust_common::touch::vertical_pan_logical(hw, lp, crate::sc(96).max(96) as u32) {
                 if dy != 0 {
-                    HIST.with_borrow(|v| {
+                    search::with_view(|v| {
                         let (_, ph) = content_and_panel_h(v);
                         let ms = max_scroll(v, ph);
                         PANEL.with_borrow_mut(|p| {
@@ -224,7 +256,7 @@ pub(super) unsafe extern "system" fn proc(hw: HWND, msg: u32, wp: WPARAM, lp: LP
             }
         }
         WM_KEYDOWN => {
-            on_key(hw, wp as u16);
+            on_key(hw, wp as u16, search::pack((lp >> 16) as u8 as u16, GetKeyState(VK_SHIFT as i32) < 0, false));
             0
         }
         WM_DESTROY => {
