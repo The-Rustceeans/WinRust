@@ -237,7 +237,7 @@ pub(crate) fn maybe_auto_calc_folder_sizes(h: HWND, dir: &Path) {
         can_calc_folder_sizes(dir),
         is_drive_root(dir),
     ) {
-        calc_dir_folder_sizes(h, true, Some(AUTO_SIZE_MAX_DIRS));
+        super::size_watch::start(h, dir);
     }
 }
 

@@ -20,7 +20,7 @@ pub(super) use local::{flip_layout, local_search};
 pub(super) use net::{clear_shares, map_drive_dialog, net_connect, net_list_shares, shares_of_cached, unc_root_server, unc_server, unc_share};
 pub(crate) use recent::{Recent, opened_label, recent_allowed, recent_answered, recent_label, remote, show_recent};
 pub(crate) use scope::{SearchScope, drive_of, effective_scope, is_drive_root, next_scope, scope_chip_label, search_hint};
-pub(super) use sizes::{AUTO_SIZE_MAX_DIRS, can_calc_folder_sizes, cancel_dir_sizes, dir_size_era, fill_known_sizes, folder_sizes, forget_sizes, remember_size, should_auto_calc_folder_sizes};
+pub(super) use sizes::{AUTO_SIZE_MAX_DIRS, can_calc_folder_sizes, cancel_dir_sizes, dir_size_era, fill_known_sizes, folder_size_running, folder_sizes, forget_sizes, remember_size, should_auto_calc_folder_sizes};
 #[cfg(test)]
 use sizes::{Flight, can_spill, claim_inflight, clear_inflight, dir_count_within_limit, MAX_QUEUED_CHUNKS, SPILL};
 #[cfg(test)]

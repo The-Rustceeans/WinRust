@@ -15,6 +15,7 @@ mod reader;
 mod refresh;
 mod rows;
 mod select;
+pub(crate) mod size_watch;
 
 use super::*;
 pub(super) use group::{

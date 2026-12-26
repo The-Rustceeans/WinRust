@@ -94,6 +94,7 @@ pub(crate) unsafe fn refresh_if_changed(h: HWND) { unsafe {
     if network && !network_due(LAST_NETWORK_SCAN.get(), now) { return; }
     let zip = in_zip();
     if !network && zip { return; }
+    if !network && IsIconic(h) == 0 { super::size_watch::refresh(h, &dir); }
     let Some(guard) = ScanGuard::claim(if network { &NETWORK_BUSY } else { &LOCAL_BUSY }) else { return; };
     if network {
         LAST_NETWORK_SCAN.set(Some(now));

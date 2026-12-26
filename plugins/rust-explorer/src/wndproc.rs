@@ -240,6 +240,7 @@ pub(crate) unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARA
                 }
                 0
             }
+            wm::WM_SIZE_WATCH => { listing::size_watch::ready(h, wp as u32); 0 }
             WM_DIRSIZE => {
                 let (era, name, walked_time, n) = wm::DIRSIZE.take(wp);
                 if !ui::searching() && era == dir_size_era() {
@@ -271,7 +272,7 @@ pub(crate) unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARA
                         (st.list, st.main_list, row, time.map(|t| (dir.join(&name), t)))
                     });
                     if let Some((path, time)) = known {
-                        remember_size(&path, time, n); // the next listing shows it at once
+                        remember_size(&path, time, n); ui::status_dirty(h);
                         if let Some(i) = row { put(list, LVM_REDRAWITEMS, i, i as isize); }
                         if !desk() && !ui::searching() {
                             ui::folder_size_fits(main, n);

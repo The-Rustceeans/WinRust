@@ -20,6 +20,7 @@ pub(crate) const WM_NAV: u32 = WM_APP + 3; // wp: 1 back, 2 forward, 3 propertie
 pub(crate) const WM_UI: u32 = WM_APP + 4; // chrome -> window: wp = action (see Hit), lp = tab index
 pub(crate) const WM_JOB: u32 = WM_APP + 5; // jobs.rs worker finished: wp = Box<jobs::JobDone>
 pub(crate) const WM_SHELL_SELECT: u32 = WM_APP + 6; // shell RPC thread -> UI: wp = Box<PathBuf>
+pub(crate) const WM_SIZE_WATCH: u32 = WM_APP + 50; // start counts once notification setup finishes, wp = era
 pub(crate) const WM_DIRSIZE: u32 = WM_APP + 7; // folder-size worker -> UI: wp = Box<(era, folder name, time, bytes)> (#147)
 pub(crate) const WM_SELECT: u32 = WM_APP + 8; // wp = Box<String>: row to select once the window is up (/select)
 pub(crate) const WM_DESKCHANGED: u32 = WM_APP + 9; // something appeared or vanished on the desktop
@@ -148,6 +149,7 @@ mod tests {
             ("WM_UI", WM_UI),
             ("WM_JOB", WM_JOB),
             ("WM_SHELL_SELECT", WM_SHELL_SELECT),
+            ("WM_SIZE_WATCH", WM_SIZE_WATCH),
             ("WM_DIRSIZE", WM_DIRSIZE),
             ("WM_SELECT", WM_SELECT),
             ("WM_DESKCHANGED", WM_DESKCHANGED),

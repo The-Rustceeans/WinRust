@@ -32,7 +32,8 @@ pub(super) fn can_spill(pending_len: usize, idle: usize, queued_chunks: usize) -
     pending_len >= SPILL && idle > 0 && queued_chunks < MAX_QUEUED_CHUNKS
 }
 
-struct InFlight { era: u32, active: HashMap<String, (u64, bool)> }
+struct Work { time: u64, capped: bool, running: bool }
+struct InFlight { era: u32, active: HashMap<String, Work> }
 
 fn inflight() -> &'static Mutex<InFlight> {
     static ACTIVE: OnceLock<Mutex<InFlight>> = OnceLock::new();
@@ -46,18 +47,24 @@ pub(super) fn claim_inflight(era: u32, name: &str, time: u64, capped: bool) -> b
         st.active.clear();
     }
     match st.active.get(name) {
-        Some(&(cur_time, cur_capped)) if cur_time == time && (cur_capped == capped || !cur_capped) => return false,
+        Some(w) if w.time == time && (w.capped == capped || !w.capped) => return false,
         _ => {}
     }
-    st.active.insert(name.to_string(), (time, capped));
+    st.active.insert(name.to_owned(), Work { time, capped, running: true });
     true
 }
 
 pub(super) fn clear_inflight(era: u32, name: &str, time: u64, capped: bool) {
     let Ok(mut st) = inflight().lock() else { return };
-    if st.era == era && st.active.get(name) == Some(&(time, capped)) {
+    if st.era == era && st.active.get(name).is_some_and(|w| w.time == time && w.capped == capped) {
         st.active.remove(name);
     }
+}
+
+/// A capped scan that gave up remains blocked until F5. A live one gets
+/// another pass if an edit arrived before it finished.
+pub(crate) fn folder_size_running(era: u32, name: &str, time: u64) -> bool {
+    inflight().try_lock().map_or(true, |s| s.era == era && s.active.get(name).is_some_and(|w| w.running && w.time == time))
 }
 
 pub(super) struct Flight { pub(super) era: u32, pub(super) name: String, pub(super) time: u64, pub(super) capped: bool }
@@ -65,6 +72,8 @@ pub(super) struct Flight { pub(super) era: u32, pub(super) name: String, pub(sup
 impl Drop for Flight {
     fn drop(&mut self) {
         if !self.capped { clear_inflight(self.era, &self.name, self.time, false); }
+        else if let Ok(mut s) = inflight().lock() && s.era == self.era
+            && let Some(w) = s.active.get_mut(&self.name) && w.time == self.time && w.capped { w.running = false; }
     }
 }
 
@@ -260,6 +269,8 @@ fn finish(agg: &Agg) {
 
 /// Hands a folder size to the UI thread (`WM_DIRSIZE`); the window frees the box. If the window is gone, free it here.
 fn post_size(era: u32, hw: usize, name: &str, time: u64, bytes: u64) {
+    // Completed automatic walks can be queued again for a descendant edit.
+    clear_inflight(era, name, time, true);
     let _ = wm::DIRSIZE.post(hw as isize, (era, name.to_string(), time, bytes));
 }
 
