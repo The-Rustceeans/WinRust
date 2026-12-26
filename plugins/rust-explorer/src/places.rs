@@ -6,6 +6,7 @@ use super::*;
 thread_local! {
     pub(super) static WALL_STAMP: std::cell::RefCell<Option<winrust_common::wallpaper::Stamps>> = const { std::cell::RefCell::new(None) };
     static WALL_FIT: std::cell::Cell<Option<wall::Fit>> = const { std::cell::Cell::new(None) }; // how WALL was laid out
+    static WALL_BG: std::cell::Cell<Option<u32>> = const { std::cell::Cell::new(None) }; // desktop colour used in Fit/Center margins
 }
 
 /// The desktop's icon list covers every monitor (#125); the icons then keep to the monitors' areas (desk::Grid).
@@ -19,6 +20,7 @@ pub(super) fn place_desk_list(list: HWND) {
 pub(super) fn reload_wall() {
     let ((vx, vy, cw, ch), fit) = (virt(), wall::fit());
     WALL_FIT.set(Some(fit));
+    WALL_BG.set(Some(wall::bg_color()));
     let old = WALL.replace((wall::load(vx, vy, cw, ch, fit), cw, ch)).0;
     if old != 0 { unsafe { windows_sys::Win32::Graphics::Gdi::DeleteObject(old as _) }; }
 }
@@ -42,10 +44,13 @@ pub(super) fn follow_wallpaper(h: HWND) {
             unsafe { PostMessageW(hw as HWND, WM_TIMER, 7, 0) }; // the desktop's timer: back here at once
         });
     }
-    // The same picture laid out another way (fill, span, tile) changes no file: asked here too (#2707). Not while a picture
-    // is being converted: reading the BMP then keeps the conversion from replacing it, and the old picture stays. The
-    // conversion's own reload below takes the new layout.
-    let refit = CONVERTING.load(Relaxed) == 0 && WALL_FIT.get().is_some_and(|old| old != wall::fit());
+    // The same picture laid out another way (fill, fit, stretch, tile, center, span) or with another desktop colour changes
+    // no file: asked here too (#2707, #3062). Not while a picture is being converted: reading the BMP then keeps the
+    // conversion from replacing it, and the old picture stays. The conversion's own reload below takes the new layout.
+    let refit = CONVERTING.load(Relaxed) == 0 && (
+        WALL_FIT.get().is_some_and(|old| old != wall::fit())
+        || WALL_BG.get().is_some_and(|old| old != wall::bg_color())
+    );
     if READY.swap(false, Relaxed) || refit {
         reload_wall();
         unsafe { InvalidateRect(h, ptr::null(), 1) };

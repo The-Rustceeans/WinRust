@@ -217,4 +217,13 @@ mod tests {
         assert_eq!(place(rows, "Renamed", "Volume"), Some(1));
         assert_eq!((place(rows, "", "Input"), place(rows, "Input", "Gone"), place(rows, "", "")), (Some(2), None, None));
     }
+
+    #[test]
+    fn wallpaper_fit_row_is_searchable_on_wallpapers_page() {
+        let wall = crate::rows::pages_for(|i| i == WALL_PAGE);
+        let fit_name = label(&backdrop::fit_row()).unwrap().to_string();
+        let hits = hits_with(&wall, &fit_name, |_| true);
+        assert!(hits.iter().any(|h| h.page == WALL_PAGE && h.name == fit_name));
+        assert!(place(&wall[WALL_PAGE].rows, &hits[0].section, &fit_name).is_some());
+    }
 }
