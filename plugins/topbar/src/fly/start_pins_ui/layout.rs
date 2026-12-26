@@ -66,8 +66,8 @@ pub(in crate::fly) fn start_layout(w: i32) -> StartLayout {
                 fr: "Épinglés",
                 tr: "Sabitlenenler",
                 tw: "已釘選",
-                ko: "고정됨", uk: "Закріплені"
-            , it: "Fissati"),
+                ko: "고정됨", uk: "Закріплені", it: "Fissati"
+            ),
             top: y,
             bottom: y + START_HEADER_H,
         });
@@ -127,8 +127,8 @@ pub(in crate::fly) fn start_layout(w: i32) -> StartLayout {
                 fr: "Tout",
                 tr: "Tümü",
                 tw: "全部",
-                ko: "모두", uk: "Усі"
-            , it: "Tutte"),
+                ko: "모두", uk: "Усі", it: "Tutte"
+            ),
             top: y,
             bottom: y + START_HEADER_H,
         });

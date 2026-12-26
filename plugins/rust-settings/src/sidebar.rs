@@ -58,7 +58,7 @@ fn search_placeholder_for(l: winrust_common::Lang) -> &'static str {
     match l {
         Ru => "Поиск настроек", En => "Search settings", Ja => "設定を検索", Pt => "Buscar configurações",
         Zh => "搜索设置", Cs => "Hledat v nastavení", Es => "Buscar ajustes", De => "Einstellungen suchen",
-        Fr => "Rechercher", Tr => "Ayarlarda ara", ZhTw => "搜尋設定", Ko => "설정 검색", Uk => "Пошук налаштувань", Ar => "البحث في الإعدادات",
+        Fr => "Rechercher", Tr => "Ayarlarda ara", ZhTw => "搜尋設定", Ko => "설정 검색", Uk => "Пошук налаштувань", Ar => "البحث في الإعدادات", It => "Cerca impostazioni",
     }
 }
 
@@ -349,8 +349,6 @@ mod tests {
 
     #[test]
     fn sidebar_search_placeholder_fits_all_locales_without_clipping_across_dpi() {
-        use winrust_common::Lang::*;
-        let langs = [En, Ru, Ja, Pt, Zh, Cs, Es, De, Fr, Tr, ZhTw, Ko, Uk];
         unsafe {
             let dc = CreateCompatibleDC(null_mut());
             for dpi in [96, 120, 144, 192] {
@@ -363,7 +361,7 @@ mod tests {
                 let hint_font = CreateFontW(-hint_px, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, wide("Segoe UI").as_ptr()) as isize;
                 let hint_w = text_width(dc, hint_font, "Ctrl+K");
                 assert!(hint_w <= hr.right - hr.left, "Ctrl+K clipped at dpi={dpi}: {hint_w} > {}", hr.right - hr.left);
-                for l in langs {
+                for l in winrust_common::Lang::ALL {
                     let s = search_placeholder_for(l);
                     let w = text_width(dc, body_font, s);
                     let avail = pr.right - pr.left;

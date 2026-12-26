@@ -36,7 +36,7 @@ pub(in crate::fly::draw) unsafe fn mac_start(dc: HDC, w: i32, h: i32, hot: &dyn 
         SelectObject(dc, f_glyph);
         text(dc, "\u{E719}", tile, white, DT_CENTER);
         SelectObject(dc, f_semi);
-        text(dc, t!("Магазин модов", "Mod store", ar: "متجر الإضافات", ja: "MOD ストア", pt: "Loja de mods", zh: "模组商店", es: "Tienda de mods", tw: "模組商店", uk: "Магазин модів", fr: "Boutique de mods", de: "Mod-Store", tr: "Mod mağazası", it: "Mod store"), RECT { left: sr.left + sc(50), top: sr.top, right: sr.right - sc(30), bottom: (sr.top + sr.bottom) / 2 + sc(1) }, pal().text, DT_LEFT);
+        text(dc, t!("Магазин модов", "Mod store", ar: "متجر الإضافات", ja: "MOD ストア", pt: "Loja de mods", zh: "模组商店", es: "Tienda de mods", tw: "模組商店", uk: "Магазин модів", fr: "Boutique de mods", de: "Mod-Store", tr: "Mod mağazası", it: "Store delle mod"), RECT { left: sr.left + sc(50), top: sr.top, right: sr.right - sc(30), bottom: (sr.top + sr.bottom) / 2 + sc(1) }, pal().text, DT_LEFT);
         SelectObject(dc, f_small);
         text(dc, t!("Фишки от сообщества", "Features from the community", ar: "ميزات من المجتمع", ja: "コミュニティ製の機能", pt: "Recursos da comunidade", zh: "社区制作的功能", es: "Funciones de la comunidad", tw: "社群製作的功能", uk: "Фішки від спільноти", fr: "Des fonctions de la communauté", de: "Funktionen aus der Community", tr: "Topluluktan özellikler", it: "Funzionalità della community"), RECT { left: sr.left + sc(50), top: (sr.top + sr.bottom) / 2 - sc(1), right: sr.right - sc(30), bottom: sr.bottom }, pal().dim, DT_LEFT);
         SelectObject(dc, f_gs);

@@ -2,7 +2,7 @@
 
 <h1 align="center">WinRust</h1>
 
-<p align="center"><b>Il tuo Windows, senza zavorra.</b><br>La barra delle applicazioni, Esplora file, la ricerca dei file e Gestione attività riscritti in Rust: nativi, minuscoli e veloci.</p>
+<p align="center"><b>Il tuo Windows, senza zavorra.</b><br>La barra delle applicazioni, Esplora file, la ricerca dei file e Gestione attività riscritti in Rust per essere veloci e leggeri.</p>
 
 <p align="center">
   <a href="https://github.com/HuhDept/WinRust/releases/latest"><img src="https://img.shields.io/github/v/release/HuhDept/WinRust?style=for-the-badge&logo=github&label=release&color=B7410E" alt="Ultima release"></a>
@@ -36,7 +36,7 @@
 > [!WARNING]
 > **Leggi prima questo.** WinRust disattiva Windows Search, nasconde la barra delle applicazioni e può disattivare Explorer come shell. L'exe non è firmato digitalmente, quindi SmartScreen mostrerà un avviso. L'installer prova prima a creare un punto di ripristino (Windows lo crea solo con Protezione sistema attiva, al massimo una volta ogni 24 ore), quindi provalo prima su una macchina di riserva o in una VM.
 >
-> Scarica solo da [GitHub Releases](https://github.com/HuhDept/WinRust/releases); `winrust.com` non è nostro.
+> Scarica il programma solo da [GitHub Releases](https://github.com/HuhDept/WinRust/releases). Il sito `winrust.com` non appartiene al progetto.
 
 > [!IMPORTANT]
 > **Avviso sull'addestramento di IA.** Non consentiamo ad Anthropic di addestrare modelli su WinRust né su qualsiasi cosa produciamo. Questo vale per codice, documentazione, issue, pull request e commenti. Leggi la dichiarazione completa in [ANTHROPIC-AI-TRAINING-REFUSAL.md](ANTHROPIC-AI-TRAINING-REFUSAL.md).
@@ -83,7 +83,7 @@
 <table>
 <tr>
 <td width="50%" valign="top"><img src="docs/screenshots/explorer.webp" alt="Rust Explorer con il tema Normale: schede, Accesso rapido, unità e la cartella WinRustDemo"><br><sub><b>Rust Explorer</b> · Schede, Accesso rapido e una cartella di progetto ordinata</sub></td>
-<td width="50%" valign="top"><img src="docs/screenshots/task-manager.webp" alt="Pagina Prestazioni della Gestione attività di WinRust con grafico della CPU, memoria, dischi, Ethernet e GPU nel tema Normale"><br><sub><b>Gestione attività</b> · Pagina Prestazioni con CPU, memoria, dischi, Ethernet e GPU</sub></td>
+<td width="50%" valign="top"><img src="docs/screenshots/task-manager.webp" alt="Pagina Prestazioni di Gestione attività di WinRust con grafico della CPU, memoria, dischi, Ethernet e GPU nel tema Normale"><br><sub><b>Gestione attività</b> · Pagina Prestazioni con CPU, memoria, dischi, Ethernet e GPU</sub></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="docs/screenshots/settings.webp" alt="Panoramica Schermo e sistema delle Impostazioni di WinRust con navigazione laterale e schede per Schermo, Audio, Alimentazione e archiviazione, Rete, Windows Update e Sicurezza"><br><sub><b>Impostazioni</b> · Navigazione laterale e panoramica Schermo e sistema</sub></td>
@@ -112,7 +112,9 @@ Se il controllo dell'account utente (UAC) chiede la password di **un altro ammin
 
 **Aggiornamento manuale:** scarica il nuovo `WinRust.exe` dalla pagina delle release, eseguilo come amministratore e premi **Aggiorna…** nella prima pagina (compare quando almeno un componente installato differisce dall'installer): i componenti che differiscono sono spuntati, togli la spunta a ciò che deve restare com'è e premi **Aggiorna**. Le tue impostazioni e i valori originali di Windows salvati restano.
 
-L'installer parte nella lingua di Windows, se è tra quelle tradotte. Nell'angolo c'è un menu a discesa per la lingua — English, Русский, 日本語, Português (Brasil), 简体中文, Čeština, Español, Deutsch, Français, Türkçe, 繁體中文（台灣）, 한국어, Українська, العربية, Italiano (un testo senza traduzione viene mostrato in inglese); lo stesso elenco si trova dietro l'ingranaggio sulla barra (**Impostazioni della barra → Lingua**), e rust-settings lo ha nella pagina Personalizzazione (**Lingua dell'interfaccia**). La scelta è salvata in `%ProgramData%\WinRust\lang.txt` (`en`, `ru`, `ja`, `pt`, `zh`, `cs`, `es`, `de`, `fr`, `tr`, `zh-TW`, `ko`, `uk`, `ar`, `it`); ogni programma WinRust in esecuzione cambia lingua entro un secondo, senza riavvio (una finestra che costruisce alcuni testi all'apertura, come menu o intestazioni di colonna, li mostra nella nuova lingua la volta successiva che viene aperta).
+Il programma di installazione usa la lingua di Windows, se disponibile. Per passare all'italiano, scegli **Italiano** nel menu della lingua nell'angolo della finestra. Puoi cambiarla anche da **Impostazioni della barra → Lingua** o da **Personalizzazione → Lingua dell'interfaccia** in rust-settings.
+
+Le lingue disponibili sono English, Русский, 日本語, Português (Brasil), 简体中文, Čeština, Español, Deutsch, Français, Türkçe, 繁體中文（台灣）, 한국어, Українська, العربية e Italiano. I testi senza traduzione appaiono in inglese. La scelta viene salvata in `%ProgramData%\WinRust\lang.txt` (`en`, `ru`, `ja`, `pt`, `zh`, `cs`, `es`, `de`, `fr`, `tr`, `zh-TW`, `ko`, `uk`, `ar`, `it`). I programmi WinRust in esecuzione cambiano lingua entro un secondo, senza riavvio. Per aggiornare alcuni testi, come le voci dei menu e le intestazioni delle colonne, basta riaprire il menu o la finestra.
 
 </details>
 
@@ -146,14 +148,14 @@ Alla disinstallazione, `rust-explorer` ripristina i valori di avvio dei servizi 
 <summary><b>rust-search</b> · Ricerca di file su tutte le unità NTFS, Alt+Space</summary>
 <br>
 
-Con topbar, Win+R apre la sua modalità Esegui: cronologia, completamento delle cartelle (Tab), Ctrl+Shift+Enter esegue come amministratore. Anche Win+S e Win+Q aprono la ricerca. Righe istantanee sopra i file: una calcolatrice (`2+2*2`, Enter copia), strumenti e impostazioni di Windows per nome, `kill <nome>` termina un programma, i comandi delle tue mod. Il **mod store** è fissato in cima a Start (oppure digita `mods`): mod della community nel linguaggio per mod di WinRust (tasti di scelta rapida, comandi di ricerca, timer, reazioni a finestre / batteria / appunti, widget sulla barra, espansioni di testo; in sandbox, con le autorizzazioni mostrate prima dell'installazione), contrassegnate **✓ Verificata da un moderatore** quando sono state revisionate e firmate ([crea la tua](mods/README.md)). Per escludere delle cartelle dai risultati, elencale in `%APPDATA%\WinRust\search-exclude.txt`, una per riga: `D:\Builds` (quella cartella e tutto ciò che contiene), `W:` (l'intera unità) oppure `node_modules` (file o cartelle con quel nome ovunque); la ricerca successiva usa il file. Per smettere di indicizzare un'unità, disabilita la sua attività `rs-search-<lettera>` in Utilità di pianificazione (admin): reinstallazione e aggiornamento la lasciano disabilitata. Cerca dentro i file con `text:frase *.rs C:\cartella` (estensioni e cartella sono facoltative; predefinito: il tuo profilo utente): legge testo semplice, PDF e documenti Office, prima i file modificati di recente. Non c'è indicizzazione in background: la prima ricerca legge i file e può richiedere minuti (l'antivirus analizza ciascuno mentre viene aperto), le successive richiedono secondi. Ciò che ha appreso è conservato in `%LOCALAPPDATA%\rs-search\content.bin` (qualche centinaio di MB per centinaia di migliaia di file).
+Con topbar, Win+R apre la sua modalità Esegui: cronologia, completamento delle cartelle (Tab), Ctrl+Shift+Enter esegue come amministratore. Anche Win+S e Win+Q aprono la ricerca. Righe istantanee sopra i file: una calcolatrice (`2+2*2`, Enter copia), strumenti e impostazioni di Windows per nome, `kill <nome>` termina un programma, i comandi delle tue mod. Lo **store delle mod** è fissato in cima a Start (oppure digita `mods`): mod della community nel linguaggio per mod di WinRust (tasti di scelta rapida, comandi di ricerca, timer, reazioni a finestre / batteria / appunti, widget sulla barra, espansioni di testo; in sandbox, con le autorizzazioni mostrate prima dell'installazione), contrassegnate **✓ Verificata da un moderatore** quando sono state revisionate e firmate ([crea la tua](mods/README.md)). Per escludere delle cartelle dai risultati, elencale in `%APPDATA%\WinRust\search-exclude.txt`, una per riga: `D:\Builds` (quella cartella e tutto ciò che contiene), `W:` (l'intera unità) oppure `node_modules` (file o cartelle con quel nome ovunque); la ricerca successiva usa il file. Per smettere di indicizzare un'unità, disabilita la sua attività `rs-search-<lettera>` in Utilità di pianificazione (admin): reinstallazione e aggiornamento la lasciano disabilitata. Cerca dentro i file con `text:frase *.rs C:\cartella` (estensioni e cartella sono facoltative; predefinito: il tuo profilo utente): legge testo semplice, PDF e documenti Office, prima i file modificati di recente. Non c'è indicizzazione in background: la prima ricerca legge i file e può richiedere minuti (l'antivirus analizza ciascuno mentre viene aperto), le successive richiedono secondi. Ciò che ha appreso è conservato in `%LOCALAPPDATA%\rs-search\content.bin` (qualche centinaio di MB per centinaia di migliaia di file).
 
 **Cosa modifica in Windows:** Disabilita il servizio Windows Search, blocca SearchHost.exe, nasconde la casella di ricerca della barra delle applicazioni
 
 </details>
 
 <details>
-<summary><b>rtaskmgr-win32</b> · Task Manager (lo apre Ctrl+Shift+Esc)</summary>
+<summary><b>rtaskmgr-win32</b> · Gestione attività (Ctrl+Shift+Esc)</summary>
 <br>
 
 **Cosa modifica in Windows:** `taskmgr.exe` viene reindirizzato a questo programma (il file di sistema non viene toccato). Installa anche il pulitore di dischi **rs-du** (la sua quarantena a 30 giorni viene svuotata in background dall'attività di aggiornamento oraria, e `--restore` / `--purge` senza lettera di unità coprono tutte le unità). Settings permette anche di disattivare la conferma prima di terminare più processi o un albero di processi. La pagina **Velocità** ha interruttori facoltativi e reversibili: profili Gioco / Lavoro (arrestano i servizi in background, chiudono launcher o app di sincronizzazione, li riavviano; mentre Gioco è attivo, i programmi in background che tengono occupato un core della CPU passano in modalità efficienza), svuotamento della cache standby della memoria (subito, oppure automaticamente mentre topbar è in esecuzione), tenere tranquilli i programmi ridotti a icona (modalità efficienza e priorità di memoria più bassa mentre topbar è in esecuzione, piena velocità appena una finestra viene ripristinata), blocco dei processi del menu Start di Windows, dei widget e di Collegamento al telefono, un solo `winget upgrade` settimanale al posto degli updater di terze parti, esclusioni di Defender per le cache di build e le librerie di giochi, NTFS più veloce (niente data di ultimo accesso, niente nomi 8.3), un file hosts che blocca la pubblicità, meno lavoro in background (app dello Store tenute fuori dal background, nessuna condivisione peer-to-peer degli aggiornamenti, nessun ritardo all'avvio, analisi pianificate di Defender a bassa priorità) e la disattivazione della sicurezza basata su virtualizzazione / integrità della memoria (giochi più veloci, protezione del kernel più debole; chiede prima). **Avvio** elenca anche le attività di accesso/avvio e i servizi di terze parti ad avvio automatico, con quanto ciascuno ha rallentato gli ultimi avvii (il log di avvio di Windows stesso). **Cosa rallenta** mostra il tempo dei driver (DPC/interrupt), le finestre bloccate, i dischi lenti e i tempi di avvio. La disinstallazione riporta tutto com'era
@@ -166,22 +168,22 @@ Con topbar, Win+R apre la sua modalità Esegui: cronologia, completamento delle 
 
 Notifiche pop-up senza Explorer; Ricerca, Visualizzazione attività e l'ingranaggio si possono nascondere; un campo di ricerca largo, dimensione del testo e un pulsante per la tastiera touch. Nuove opzioni: la riga delle app centrata; ogni barra che mostra solo le finestre del proprio monitor; anteprime al clic quando ci sono più finestre; Stamp che cattura una regione; niente passaggio del mouse in Alt+Tab né banner dello store. Un clic su una notifica ne mostra il testo completo, e l'elenco delle reti ha un pulsante VPN. Dalla v0.8.7: anteprima di ancoraggio durante il trascinamento, Win+frecce senza Explorer, desktop virtuali dal pulsante Visualizzazione attività, jump list delle app, i file rilasciati sul pulsante di un'app si aprono in quell'app, riquadro VPN e mixer del volume nelle impostazioni rapide, un calendario sotto la data dell'isola, una domanda prima di bloccare, sospendere o arrestare, pulsante Cestino e widget GPU facoltativi, dimensione delle icone dell'area di notifica e spaziatura delle icone. Win+Shift+S apre una barra degli strumenti: cattura un'area, una finestra o lo schermo intero, come screenshot o come video; Win+Shift+R avvia e termina una registrazione (MP4 con l'audio del computer e, se lo attivi, il microfono, in `Videos\Screen Recordings`).
 
-**Cosa modifica in Windows:** Nasconde la barra delle applicazioni originale. Installa anche **reshell** (tasti di scelta rapida: Win+Ctrl+1/2/3 e Win+\` cambiano desktop (Win+1..9 aprono i pulsanti delle app sulla barra), Win+D mostra il desktop, Win+I apre Settings, Win+E il file manager; riporta la barra delle applicazioni se la barra muore), **rs-du** e un blocco nel tuo profilo PowerShell (`zoxide`, `grep`=rg, `ll`=eza, `cat`=bat; non fa nulla se mancano). Quando è installato anche **rust-settings**, **Impostazioni della barra** apre la pagina **Topbar** dentro le Impostazioni di WinRust (layout a 8 schede, anteprime dal vivo, editor nativo del menu della barra e interruttori per la visibilità dell'orologio e dell'icona dell'audio). Senza **rust-settings**, l'ingranaggio (o **Impostazioni della barra** nel menu del tasto destro della barra) apre la finestra delle impostazioni autonoma, con le sezioni a sinistra: Tema e colori (lo stile, qualsiasi colore per la barra e le finestre di WinRust, l'opacità della barra), Aspetti salvati (salva i tuoi aspetti e passa dall'uno all'altro), Posizione e dimensione (bordo inferiore / superiore / sinistro / destro, nascondi automaticamente, dimensione di barra, icone e testo), Pulsanti sulla barra (centrati o all'estremità sinistra come in Windows 10, Start nell'angolo all'estrema sinistra, quali pulsanti mostrare), Finestre e notifiche (ancoraggio, affiancamento, una barra su ogni monitor, Alt+Tab), Lingua e Reimposta; le modifiche si applicano subito, funziona anche la tastiera (frecce, Enter, Tab, Esc). I pulsanti delle app si riordinano trascinandoli. Inoltre: Start raggruppa le app in base alla loro cartella del menu Start (le app fissate restano in cima, le altre restano in elenco); con il campo di ricerca largo attivo, scrivi direttamente al suo interno e i risultati si aprono sopra di esso; widget integrati di CPU e memoria; la barra di ogni monitor aggiuntivo può mostrare le proprie icone dell'area di notifica; un clic centrale mentre trascini una finestra la manda al monitor successivo.
+**Cosa modifica in Windows:** Nasconde la barra delle applicazioni originale. Installa anche **reshell** (tasti di scelta rapida: Win+Ctrl+1/2/3 e Win+\` cambiano desktop (Win+1..9 aprono i pulsanti delle app sulla barra), Win+D mostra il desktop, Win+I apre Settings, Win+E il gestore di file; riporta la barra delle applicazioni se la barra muore), **rs-du** e un blocco nel tuo profilo PowerShell (`zoxide`, `grep`=rg, `ll`=eza, `cat`=bat; non fa nulla se mancano). Quando è installato anche **rust-settings**, **Impostazioni della barra** apre la pagina **Topbar** dentro le Impostazioni di WinRust (layout a 8 schede, anteprime dal vivo, editor nativo del menu della barra e interruttori per la visibilità dell'orologio e dell'icona dell'audio). Senza **rust-settings**, l'ingranaggio (o **Impostazioni della barra** nel menu del tasto destro della barra) apre la finestra delle impostazioni autonoma, con le sezioni a sinistra: Tema e colori (lo stile, qualsiasi colore per la barra e le finestre di WinRust, l'opacità della barra), Aspetti salvati (salva i tuoi aspetti e passa dall'uno all'altro), Posizione e dimensione (bordo inferiore / superiore / sinistro / destro, nascondi automaticamente, dimensione di barra, icone e testo), Pulsanti sulla barra (centrati o all'estremità sinistra come in Windows 10, Start nell'angolo all'estrema sinistra, quali pulsanti mostrare), Finestre e notifiche (ancoraggio, affiancamento, una barra su ogni monitor, Alt+Tab), Lingua e Reimposta; le modifiche si applicano subito, funziona anche la tastiera (frecce, Enter, Tab, Esc). I pulsanti delle app si riordinano trascinandoli. Inoltre: Start raggruppa le app in base alla loro cartella del menu Start (le app fissate restano in cima, le altre restano in elenco); con il campo di ricerca largo attivo, scrivi direttamente al suo interno e i risultati si aprono sopra di esso; widget integrati di CPU e memoria; la barra di ogni monitor aggiuntivo può mostrare le proprie icone dell'area di notifica; un clic con il pulsante centrale mentre trascini una finestra la sposta sul monitor successivo. Topbar installa anche [View Bar Spotify](plugins/view-bar-spotify/README.md), un widget che mostra sulla barra il brano in riproduzione. Usa `viewbar` per aprirlo e `viewbar off` per chiuderlo.
 
 </details>
 
 <details>
-<summary><b>rust-explorer</b> · Un file manager con schede, e il desktop</summary>
+<summary><b>rust-explorer</b> · Un gestore di file con schede, e il desktop</summary>
 <br>
 
 Cestino, WSL e OneDrive nel riquadro sinistro; Apri nel Terminale / VS Code; facoltativamente tutte le cartelle in un'unica finestra; copia di file da e verso i telefoni. F11 schermo intero, Ctrl+Y ripeti, eliminazione nel Cestino in background, elenchi delle condivisioni `\\server`, cartelle di rete fissabili, salvataggio e ripristino della disposizione delle icone del desktop, menu di trascinamento con il tasto destro (con conferma per il Cestino e gli eseguibili) e richieste di sblocco BitLocker per le unità bloccate.
 
-**Cosa modifica in Windows:** Cartelle e unità si aprono in questo programma; **Explorer smette di essere la shell** (torna da solo se topbar fallisce). Nelle nuove installazioni regola le impostazioni di avvio di InventorySvc e DoSvc, e la soglia di raggruppamento di svchost, quando è possibile farne il backup. Un suo motore di copia (più file alla volta sugli SSD, senza buffer per i file grandi, avanzamento nella riga di stato) e, con il tasto destro, **Comprimi in ZIP** (tutti i core) / **Estrai qui** (ZIP e 7z), con il nostro motore ZIP; un `.zip` si apre come una cartella (sfoglia, copia fuori, apri i file al suo interno). "Mostra nella cartella" da altri programmi seleziona il file (per le cartelle comuni: Download, Documenti, Desktop, Immagini, Musica, Video e quelle fissate, anche quando non c'è nessuna finestra aperta); i pulsanti avanti / indietro del mouse funzionano; fai clic destro sul desktop per nascondere o ridimensionare icone e testo, oppure per Impostazioni schermo e Personalizza; i menu del desktop e delle cartelle aprono anche cmd o PowerShell come amministratore in quella cartella; telefoni e fotocamere compaiono sotto Dispositivi portatili (sfoglia, apri file). Richiede topbar
+**Cosa modifica in Windows:** Cartelle e unità si aprono in questo programma; **Explorer smette di essere la shell** (torna da solo se topbar fallisce). Nelle nuove installazioni modifica l'avvio di InventorySvc e la soglia di raggruppamento di svchost solo se può salvare i valori precedenti. Un suo motore di copia (più file alla volta sugli SSD, senza buffer per i file grandi, avanzamento nella riga di stato) e, con il tasto destro, **Comprimi in ZIP** (tutti i core) / **Estrai qui** (ZIP e 7z), con il nostro motore ZIP; un `.zip` si apre come una cartella (sfoglia, copia fuori, apri i file al suo interno). "Mostra nella cartella" da altri programmi seleziona il file (per le cartelle comuni: Download, Documenti, Desktop, Immagini, Musica, Video e quelle fissate, anche quando non c'è nessuna finestra aperta); i pulsanti avanti / indietro del mouse funzionano; fai clic destro sul desktop per nascondere o ridimensionare icone e testo, oppure per Impostazioni schermo e Personalizza; i menu del desktop e delle cartelle aprono anche cmd o PowerShell come amministratore in quella cartella; telefoni e fotocamere compaiono sotto Dispositivi portatili (sfoglia, apri file). Richiede topbar
 
 </details>
 
 <details>
-<summary><b>rust-explorer-app</b> · Solo il file manager rust-explorer, accanto alla normale barra delle applicazioni di Windows ("WinRust Explorer" in Start); topbar non è necessario</summary>
+<summary><b>rust-explorer-app</b> · Solo il gestore di file rust-explorer, accanto alla normale barra delle applicazioni di Windows ("WinRust Explorer" in Start); topbar non è necessario</summary>
 <br>
 
 **Cosa modifica in Windows:** Nulla, a parte il file e un collegamento
@@ -218,7 +220,7 @@ Gestione disco formatta, ridimensiona, crea ed elimina solo volumi non di sistem
 <summary><b>rust-settings</b> · Impostazioni in Rust</summary>
 <br>
 
-Impostazioni in Rust: schermo (risoluzione, frequenza di aggiornamento), audio (volume), combinazione per il risparmio di energia e spazio sulle unità, volume e scelta del dispositivo per singola app, luce notturna, impostazioni **Topbar** (quando `topbar` è installato), disposizione degli schermi tramite trascinamento, schede di rete, Wi-Fi su ogni scheda (password o 802.1X), VPN e proxy, hotspot mobile (nome, password), Bluetooth, app, Windows Update, pulizia del disco, tema, panoramica delle scorciatoie, informazioni. La pagina **Menu del tasto destro** disattiva ciò che i programmi aggiungono a quel menu (reversibile, ha effetto dopo il riavvio del file manager). Trasferimento file via Bluetooth, dati ricevuti e inviati per scheda, e programmi con dimensione e data di installazione. La pagina **Sicurezza** mostra lo stato di antivirus e firewall, esegue un'analisi rapida, completa o di una cartella, aggiorna le definizioni dei virus, elenca i rilevamenti recenti e lo stato di SmartScreen, integrità della memoria, Secure Boot e TPM; la disattivazione della protezione apre la finestra di Windows. **Sfondi animati:** la pagina Personalizzazione elenca le tue sottoscrizioni video di Wallpaper Engine e ne riproduce una dietro le icone del desktop (per schermo, con volume, velocità, riempi o adatta, pausa nei giochi e a schermo intero); le scene e gli sfondi web non vengono riprodotti. Anche i tuoi video (**Aggiungi un video…**).
+Impostazioni in Rust: schermo (risoluzione, frequenza di aggiornamento), audio (volume), combinazione per il risparmio di energia e spazio sulle unità, volume e scelta del dispositivo per singola app, luce notturna, impostazioni **Topbar** (quando `topbar` è installato), disposizione degli schermi tramite trascinamento, schede di rete, Wi-Fi su ogni scheda (password o 802.1X), VPN e proxy, hotspot mobile (nome, password), Bluetooth, app, Windows Update, pulizia del disco, tema, panoramica delle scorciatoie, informazioni. La pagina **Menu del tasto destro** disattiva ciò che i programmi aggiungono a quel menu (reversibile, ha effetto dopo il riavvio del gestore di file). Trasferimento file via Bluetooth, dati ricevuti e inviati per scheda, e programmi con dimensione e data di installazione. La pagina **Sicurezza** mostra lo stato di antivirus e firewall, esegue un'analisi rapida, completa o di una cartella, aggiorna le definizioni dei virus, elenca i rilevamenti recenti e lo stato di SmartScreen, integrità della memoria, Secure Boot e TPM; la disattivazione della protezione apre la finestra di Windows. **Sfondi animati:** la pagina Personalizzazione elenca le tue sottoscrizioni video di Wallpaper Engine e ne riproduce una dietro le icone del desktop (per schermo, con volume, velocità, riempi o adatta, pausa nei giochi e a schermo intero); le scene e gli sfondi web non vengono riprodotti. Anche i tuoi video (**Aggiungi un video…**).
 
 **Terminale con l'aspetto WinRust:** un interruttore in Personalizzazione dà a cmd e PowerShell nel Terminale Windows i colori del tuo stile e fa aprire cmd con il logo e un riepilogo del sistema (tramite il suo valore AutoRun; disattivando l'interruttore viene rimosso).
 
@@ -245,10 +247,10 @@ Impostazioni delle scorciatoie (`WinRust Shortcuts` nel menu Start): visualizza 
 </details>
 
 <details>
-<summary><b>purge</b> · Rimuove la spazzatura preinstallata come fa Tiny11 · <b>IRREVERSIBILE, non si può annullare</b></summary>
+<summary><b>purge</b> · Rimuove le app preinstallate come fa Tiny11 · <b>IRREVERSIBILE, non si può annullare</b></summary>
 <br>
 
-Rimuove la spazzatura preinstallata come fa Tiny11: Clipchamp, Notizie, Meteo, overlay Xbox, Cortana, Widget, Skype e altro, più le attività di telemetria
+Rimuove le app preinstallate come fa Tiny11: Clipchamp, Notizie, Meteo, overlay Xbox, Cortana, Widget, Skype e altro, più le attività di telemetria
 
 **Cosa modifica in Windows:** **IRREVERSIBILE, non si può annullare.** Le app vengono rimosse per tutti gli utenti e dall'immagine; lo Store, le Impostazioni, Start e i runtime restano. Esegui prima `purge.exe`: si limita a elencare. **Solo da riga di comando:** `install purge --yes` (OneDrive, Edge e le app di uso quotidiano come Outlook e Teams: `purge.exe --apply --onedrive --edge --all`)
 
@@ -260,7 +262,7 @@ Ogni modifica tranne `purge` è reversibile: la disinstallazione rimette i valor
 
 ## Stili
 
-L'ingranaggio all'estremità sinistra della barra apre **Impostazioni della barra**; uno stile scelto nella pagina **Tema e colori** si applica subito alla barra, al file manager (rust-explorer) e alla finestra di ricerca (Alt+Space):
+L'ingranaggio all'estremità sinistra della barra apre **Impostazioni della barra**; uno stile scelto nella pagina **Tema e colori** si applica subito alla barra, al gestore di file (rust-explorer) e alla finestra di ricerca (Alt+Space):
 
 <table>
 <tr>
@@ -332,14 +334,14 @@ In breve: **dal 61 al 99% più veloce o più piccolo nei test di dimensione/velo
 | Apertura di una finestra di cartella (rust-explorer, mediana di 5 esecuzioni) | 420 ms | 60 ms | **7×** · 86% più veloce |
 | Memoria della shell (topbar + rust-explorer + rs-shell + reshell contro explorer.exe) | 366 MB | 46 MB | **8×** · 87% in meno |
 | Lo stesso, più l'indice di ricerca (53 MB) | 366 MB | 99 MB | **3,7×** · 73% in meno |
-| Dimensione del binario del file manager (ora con ZIP e 7z inclusi) | 3.280 KB | 1.284 KB | **2,6×** · 61% più piccolo |
-| Dimensione del binario del task manager | 5.791 KB | 1.186 KB | **4,9×** · 80% più piccolo |
+| Dimensione del binario del gestore di file (ora con ZIP e 7z inclusi) | 3.280 KB | 1.284 KB | **2,6×** · 61% più piccolo |
+| Dimensione del binario di Gestione attività | 5.791 KB | 1.186 KB | **4,9×** · 80% più piccolo |
 | CPU a riposo della barra (topbar dopo l'ottimizzazione, % di un core) | 0,00–0,10% (explorer) | 0,05–0,10% | alla pari con Explorer |
 | Copia di 5.000 file piccoli, ~160 MB (rust-explorer: IFileOperation, il motore di Explorer, contro il proprio motore di copia) | 16,3 s | 2,3 s | **7×** · 86% più veloce |
 | Copia di un file da 1 GB (idem) | 0,58 s | 0,60 s | uguale |
 | Compressione degli stessi 5.000 file in ZIP (`Compress-Archive` contro Compress to ZIP di rust-explorer) | 48,4 s | 0,75 s | **64×** · 98% più veloce |
 
-In breve: **dal 61 al 99% più veloce o più piccolo nei test di dimensione/velocità, alla pari sulla CPU a riposo e sulla copia di un singolo file grande.** Avvertenze: rs cerca in un indice MFT già pronto (e lo paga con 53 MB di memoria), mentre `dir` e PowerShell percorrono il disco da zero; durante il test explorer.exe era ancora in esecuzione con le sue finestre, quindi il guadagno di memoria è leggermente sovrastimato; Windows Search e il Task Manager originale non sono stati confrontati. Le prove di copia e ZIP (`cargo test -p rust-explorer --release bench -- --ignored`) sono esecuzioni singole su dati appena scritti, quindi entrambe le parti leggevano dalla cache in memoria; il nostro ZIP era leggermente più grande (0,9 MB contro 0,7 MB) perché ogni file viene compresso su un proprio core.
+In breve: **dal 61 al 99% più veloce o più piccolo nei test di dimensione/velocità, alla pari sulla CPU a riposo e sulla copia di un singolo file grande.** Avvertenze: rs cerca in un indice MFT già pronto (e lo paga con 53 MB di memoria), mentre `dir` e PowerShell percorrono il disco da zero; durante il test explorer.exe era ancora in esecuzione con le sue finestre, quindi il guadagno di memoria è leggermente sovrastimato; Windows Search e Gestione attività di Windows non sono stati confrontati. Le prove di copia e ZIP (`cargo test -p rust-explorer --release bench -- --ignored`) sono esecuzioni singole su dati appena scritti, quindi entrambe le parti leggevano dalla cache in memoria; il nostro ZIP era leggermente più grande (0,9 MB contro 0,7 MB) perché ogni file viene compresso su un proprio core.
 
 ### Carico in background
 
@@ -365,7 +367,7 @@ Cosa è cambiato: la barra segue gli eventi delle finestre invece di elencare tu
 
 - **Hai trovato un bug o vuoi una funzionalità?** [Apri una issue](https://github.com/HuhDept/WinRust/issues/new). Indica la tua versione di Windows e quali plugin sono installati; se è coinvolto l'installer, allega la parte finale di `%ProgramData%\plugin-launcher\install.log`. Vanno bene sia l'inglese sia il russo.
 - **Le pull request sono benvenute.** Una correzione o una funzionalità per PR, compilata e testata (`cargo test --workspace`). Le PR grandi che mescolano molte modifiche sono difficili da revisionare e vengono chiuse.
-- **Le traduzioni** vivono nel codice: le macro `t!` / `tf!` in `common/`. Una nuova lingua significa aggiungerla lì e a ogni testo.
+- **Traduzioni.** WinRust usa le macro `t!` e `tf!` definite in `common/`. Per aggiungere una lingua, registrala in `Lang` e traducine tutti i testi.
 
 ## Cronologia delle stelle
 
@@ -390,7 +392,7 @@ Cosa è cambiato: la barra segue gli eventi delle finestre invece di elencare tu
 
 ## Per gli sviluppatori
 
-### Come si incastrano i pezzi
+### Architettura
 
 ```mermaid
 flowchart LR
@@ -475,7 +477,7 @@ Risultato: `target\release\plugin-launcher.exe`, con tutti i plugin all'interno.
 | `update-plugin.ps1 <plugin>` | ricompila e reinstalla un plugin installato senza ricompilare l'installer (chiede i privilegi di amministratore tramite UAC) |
 | `user-mode.ps1`, `dev-update.ps1` | modalità sviluppatore: esegue topbar, rust-explorer, rs-shell e reshell da `%LOCALAPPDATA%` sopra Explorer, e li sostituisce senza privilegi di amministratore |
 | `check.ps1` | clippy e test di tutti e tre i progetti; le note per gli agenti di coding sono in [AGENTS.md](AGENTS.md) |
-| `bench.ps1` | il benchmark della ricerca e del Task Manager |
+| `bench.ps1` | il benchmark della ricerca e di Gestione attività |
 | `publish.ps1`, `release.ps1` | commit e push; release su GitHub con `WinRust.exe` |
 
 ### Riga di comando

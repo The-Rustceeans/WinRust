@@ -14,7 +14,7 @@ pub(super) unsafe fn paint(h: HWND) {
     fill(dc, 0, 0, rc.right, rc.bottom, bg);
     fill(dc, 0, 0, rc.right, p(TITLE_H), HEAD);
     // title
-    draw_text(dc, t!("Магазин приложений WinRust", "WinRust app store", ar: "متجر تطبيقات WinRust", ja: "WinRust アプリストア", pt: "Loja de apps da WinRust", zh: "WinRust 应用商店", cs: "Obchod s aplikacemi WinRust", es: "Tienda de apps de WinRust", de: "WinRust App-Store", fr: "Boutique d’applications WinRust", tr: "WinRust uygulama mağazası", tw: "WinRust 應用程式商店", ko: "WinRust 앱 스토어", uk: "Магазин застосунків WinRust", it: "App store di WinRust"), p(24), p(12), HEAD_TEXT, 14, 700, sc);
+    draw_text(dc, t!("Магазин приложений WinRust", "WinRust app store", ar: "متجر تطبيقات WinRust", ja: "WinRust アプリストア", pt: "Loja de apps da WinRust", zh: "WinRust 应用商店", cs: "Obchod s aplikacemi WinRust", es: "Tienda de apps de WinRust", de: "WinRust App-Store", fr: "Boutique d’applications WinRust", tr: "WinRust uygulama mağazası", tw: "WinRust 應用程式商店", ko: "WinRust 앱 스토어", uk: "Магазин застосунків WinRust", it: "Store delle app di WinRust"), p(24), p(12), HEAD_TEXT, 14, 700, sc);
     let hover = ss(|s| s.hover);
     if hover == Some(Hit::Close) { fill(dc, p(AW - 46), 0, rc.right, p(TITLE_H), (0xE8, 0x11, 0x23)); }
     if hover == Some(Hit::Min) { fill(dc, p(AW - 92), 0, p(AW - 46), p(TITLE_H), (60, 60, 60)); }

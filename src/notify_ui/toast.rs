@@ -95,8 +95,8 @@ pub(super) fn notify_title(ver: &str) -> String {
         fr: "WinRust {ver} est disponible",
         tr: "WinRust {ver} kullanılabilir",
         tw: "WinRust {ver} 已推出",
-        ko: "WinRust {ver} 업데이트 사용 가능", uk: "Доступне оновлення WinRust {ver}"
-    , it: "È disponibile WinRust {ver}")
+        ko: "WinRust {ver} 업데이트 사용 가능", uk: "Доступне оновлення WinRust {ver}", it: "È disponibile WinRust {ver}"
+    )
 }
 
 pub(super) fn notify_body(ver: &str) -> &'static str {
@@ -114,8 +114,8 @@ pub(super) fn notify_body(ver: &str) -> &'static str {
         fr: "Mettez à jour vos composants WinRust installés quand vous êtes prêt.",
         tr: "Hazır olduğunuzda kurulu WinRust bileşenlerini güncelleyin.",
         tw: "準備好後即可更新已安裝的 WinRust 元件。",
-        ko: "준비가 되면 설치된 WinRust 구성 요소를 업데이트하세요.", uk: "Натисніть «Оновити», щоб оновити встановлені компоненти."
-    , it: "Aggiorna i componenti WinRust installati quando vuoi.")
+        ko: "준비가 되면 설치된 WinRust 구성 요소를 업데이트하세요.", uk: "Натисніть «Оновити», щоб оновити встановлені компоненти.", it: "Aggiorna i componenti WinRust installati quando vuoi."
+    )
 }
 
 pub(super) fn label_not_now() -> &'static str {

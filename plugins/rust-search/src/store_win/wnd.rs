@@ -32,7 +32,7 @@ pub unsafe fn open(main: HWND) {
     GetMonitorInfoW(MonitorFromPoint(pt, MONITOR_DEFAULTTOPRIMARY), &mut mi);
     let wa = mi.rcWork;
     let (w, h) = (((SW as f32 * scale) as i32).min(wa.right - wa.left), ((SH as f32 * scale) as i32).min(wa.bottom - wa.top));
-    let title = wide(t!("Магазин модов WinRust", "WinRust mod store", ar: "متجر إضافات WinRust", ja: "WinRust MOD ストア", pt: "Loja de mods da WinRust", zh: "WinRust 模组商店", es: "Tienda de mods de WinRust", de: "WinRust Mod-Store", fr: "Boutique de mods WinRust", tr: "WinRust mod mağazası", tw: "WinRust 模組商店", uk: "Магазин модів WinRust", it: "Mod store di WinRust"));
+    let title = wide(t!("Магазин модов WinRust", "WinRust mod store", ar: "متجر إضافات WinRust", ja: "WinRust MOD ストア", pt: "Loja de mods da WinRust", zh: "WinRust 模组商店", es: "Tienda de mods de WinRust", de: "WinRust Mod-Store", fr: "Boutique de mods WinRust", tr: "WinRust mod mağazası", tw: "WinRust 模組商店", uk: "Магазин модів WinRust", it: "Store delle mod di WinRust"));
     let hw = CreateWindowExW(WS_EX_APPWINDOW, cls.as_ptr(), title.as_ptr(), WS_POPUP | WS_MINIMIZEBOX | WS_SYSMENU, wa.left + (wa.right - wa.left - w) / 2, wa.top + (wa.bottom - wa.top - h) / 2, w, h, null_mut(), null_mut(), GetModuleHandleW(null()), null());
     if hw.is_null() {
         return;

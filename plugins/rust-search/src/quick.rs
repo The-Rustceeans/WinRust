@@ -39,7 +39,7 @@ fn answers_for_language(q: &str, mods: &[Mod], procs: impl FnOnce() -> Vec<(u32,
         return v;
     }
     if ["app", "apps", "приложение", "приложения", "магазин приложений"].contains(&ql.as_str()) {
-        v.push(row(t!("Магазин приложений", "App store", ar: "متجر التطبيقات", ja: "アプリストア", pt: "Loja de apps", zh: "应用商店", cs: "Obchod s aplikacemi", es: "Tienda de apps", de: "App-Store", fr: "Boutique d’applications", tr: "Uygulama mağazası", tw: "應用程式商店", ko: "앱 스토어", uk: "Магазин застосунків", it: "App store"), t!("Одобренные проекты WinRust", "Approved WinRust projects", ar: "مشاريع WinRust المعتمدة", ja: "承認済み WinRust プロジェクト", pt: "Projetos WinRust aprovados", zh: "已批准的 WinRust 项目", cs: "Schválené projekty WinRust", es: "Proyectos aprobados de WinRust", de: "Freigegebene WinRust-Projekte", fr: "Projets WinRust approuvés", tr: "Onaylanmış WinRust projeleri", tw: "已核准的 WinRust 專案", ko: "승인된 WinRust 프로젝트", uk: "Схвалені проєкти WinRust", it: "Progetti WinRust approvati"), "\u{E719}", "apps"));
+        v.push(row(t!("Магазин приложений", "App store", ar: "متجر التطبيقات", ja: "アプリストア", pt: "Loja de apps", zh: "应用商店", cs: "Obchod s aplikacemi", es: "Tienda de apps", de: "App-Store", fr: "Boutique d’applications", tr: "Uygulama mağazası", tw: "應用程式商店", ko: "앱 스토어", uk: "Магазин застосунків", it: "Store delle app"), t!("Одобренные проекты WinRust", "Approved WinRust projects", ar: "مشاريع WinRust المعتمدة", ja: "承認済み WinRust プロジェクト", pt: "Projetos WinRust aprovados", zh: "已批准的 WinRust 项目", cs: "Schválené projekty WinRust", es: "Proyectos aprobados de WinRust", de: "Freigegebene WinRust-Projekte", fr: "Projets WinRust approuvés", tr: "Onaylanmış WinRust projeleri", tw: "已核准的 WinRust 專案", ko: "승인된 WinRust 프로젝트", uk: "Схвалені проєкти WinRust", it: "Progetti WinRust approvati"), "\u{E719}", "apps"));
         return v;
     }
     if let Some(x) = calc(q) {
@@ -115,7 +115,7 @@ pub fn store_act(act: &str) -> Option<(bool, bool, &str)> {
 
 /// "mods" in the search card: the store opens in its own window; the folder and the how-to are one Enter away too.
 fn store_rows(v: &mut Vec<String>) {
-    v.push(row(t!("Открыть магазин модов", "Open the mod store", ar: "فتح متجر الإضافات", ja: "MOD ストアを開く", pt: "Abrir a loja de mods", zh: "打开模组商店", es: "Abrir la tienda de mods", de: "Mod-Store öffnen", fr: "Ouvrir la boutique de mods", tr: "Mod mağazasını aç", tw: "開啟模組商店", uk: "Відкрити магазин модів", it: "Apri il mod store"), t!("Фишки от сообщества, проверенные модератором", "Features from the community, checked by a moderator", ar: "ميزات من المجتمع، فحصها مشرف", ja: "コミュニティ製の機能、モデレーター確認済み", pt: "Recursos da comunidade, verificados por um moderador", zh: "社区制作的功能，经审核员审核", es: "Funciones de la comunidad, revisadas por un moderador", de: "Funktionen aus der Community, von einem Moderator geprüft", fr: "Fonctionnalités proposées par la communauté et vérifiées par un modérateur", tr: "Topluluk özellikleri, moderatör kontrolünden geçmiş", tw: "社群製作的功能，經審核員審查", uk: "Фішки від спільноти, перевірені модератором", it: "Funzionalità della community, verificate da un moderatore"), "\u{E719}", "store"));
+    v.push(row(t!("Открыть магазин модов", "Open the mod store", ar: "فتح متجر الإضافات", ja: "MOD ストアを開く", pt: "Abrir a loja de mods", zh: "打开模组商店", es: "Abrir la tienda de mods", de: "Mod-Store öffnen", fr: "Ouvrir la boutique de mods", tr: "Mod mağazasını aç", tw: "開啟模組商店", uk: "Відкрити магазин модів", it: "Apri lo store delle mod"), t!("Фишки от сообщества, проверенные модератором", "Features from the community, checked by a moderator", ar: "ميزات من المجتمع، فحصها مشرف", ja: "コミュニティ製の機能、モデレーター確認済み", pt: "Recursos da comunidade, verificados por um moderador", zh: "社区制作的功能，经审核员审核", es: "Funciones de la comunidad, revisadas por un moderador", de: "Funktionen aus der Community, von einem Moderator geprüft", fr: "Fonctionnalités proposées par la communauté et vérifiées par un modérateur", tr: "Topluluk özellikleri, moderatör kontrolünden geçmiş", tw: "社群製作的功能，經審核員審查", uk: "Фішки від спільноти, перевірені модератором", it: "Funzionalità della community, verificate da un moderatore"), "\u{E719}", "store"));
     v.push(row(t!("Папка модов", "Mods folder", ar: "مجلد الإضافات", ja: "MOD フォルダー", pt: "Pasta de mods", zh: "模组文件夹", es: "Carpeta de mods", de: "Mods-Ordner", fr: "Dossier des mods", tr: "Mod klasörü", tw: "模組資料夾", uk: "Тека модів", it: "Cartella delle mod"), r"%APPDATA%\WinRust\mods", "\u{E838}", "mods"));
     v.push(row(t!("Сделать свой мод", "Make your own mod", ar: "إنشاء إضافتك الخاصة", ja: "自分の MOD を作る", pt: "Criar seu próprio mod", zh: "制作自己的模组", es: "Crea tu propio mod", de: "Eigenen Mod erstellen", fr: "Créez votre propre mod", tr: "Kendi modunu yap", tw: "製作自己的模組", uk: "Створити власний мод", it: "Crea la tua mod"), t!("Формат и как добавить его в магазин", "The format and how to add it to the store", ar: "التنسيق وكيفية إضافته إلى المتجر", ja: "形式とストアへの追加方法", pt: "O formato e como adicioná-lo à loja", zh: "格式以及如何加入商店", es: "El formato y cómo añadirlo a la tienda", de: "Das Format und wie man ihn zum Store hinzufügt", fr: "Le format et la procédure pour l’ajouter à la boutique", tr: "Biçim ve mağazaya ekleme rehberi", tw: "格式與如何新增至商店", uk: "Формат і як додати його до крамниці", it: "Il formato e come aggiungerla allo store"), "\u{E70F}", &format!("run:{}", mods::HOWTO)));
 }
@@ -289,6 +289,18 @@ mod tests {
     fn a_mod_cannot_forge_the_action() {
         let r = row("Calc\u{1}x\u{1}y\u{1}run:evil", "s\u{1}", "g", "copy:a\nb\u{1}");
         assert_eq!(split(&r), Some(("Calcxyrun:evil", "s", "g", "copy:a\nb")));
+    }
+
+    #[test]
+    fn italian_tool_queries_keep_their_windows_commands() {
+        for (query, label, command) in [
+            ("calcolatrice", "Calcolatrice", "run:calc"),
+            ("lingua", "Lingua e area geografica", "run:ms-settings:regionlanguage"),
+        ] {
+            let rows = answers_for_language(query, &[], Vec::new, winrust_common::Lang::It);
+            assert!(rows.iter().filter_map(|row| split(row))
+                .any(|(title, _, _, action)| title == label && action == command), "{query}: {rows:?}");
+        }
     }
 
     #[test]

@@ -253,7 +253,7 @@ Isto REMOVE os aplicativos acima DEFINITIVAMENTE, não há como desfazer. Digite
 这将永久删除上面的应用，无法撤销。输入 YES 继续: ", es: "
 Esto QUITARÁ las aplicaciones anteriores PARA SIEMPRE; no se puede deshacer. Escribe YES para continuar: ", tw: "
 這將永久移除上述應用程式，且無法復原。請輸入 YES 以繼續: ", uk: "
-Це НАЗАВЖДИ ВИДАЛИТЬ зазначені вище програми, скасувати дію неможливо. Введіть YES, щоб продовжити: ", it: "\nQuesto RIMUOVE PER SEMPRE le app qui sopra, non si può annullare. Digita YES per continuare: "));
+Це НАЗАВЖДИ ВИДАЛИТЬ зазначені вище програми, скасувати дію неможливо. Введіть YES, щоб продовжити: ", it: "\nLe app elencate sopra verranno RIMOSSE DEFINITIVAMENTE. L'operazione non può essere annullata. Digita YES per continuare: "));
         let _ = std::io::stdout().flush();
         let mut line = String::new();
         let _ = std::io::stdin().read_line(&mut line);

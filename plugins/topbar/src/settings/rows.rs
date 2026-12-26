@@ -40,9 +40,9 @@ pub(super) fn start_power_rows() -> Vec<Row> {
         tr: "Başlat menüsü güç düğmeleri",
         tw: "開始功能表電源按鈕",
         ko: "시작 메뉴 전원 단추",
-        uk: "Кнопки живлення в меню Пуск"
-    ,
-        it: "Pulsanti di alimentazione del menu Start"))];
+        uk: "Кнопки живлення в меню Пуск",
+        it: "Pulsanti di alimentazione del menu Start"
+    ))];
     for &id in crate::fly::base_power_order() {
         let (_, label) = crate::fly::power_face(id);
         v.push(toggle(label, crate::start_power_shown(mask, id), move || {

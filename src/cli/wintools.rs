@@ -78,9 +78,9 @@ pub(crate) fn format_wintools_error(err: &WtArgError) -> String {
             tr: "bilinmeyen wintools uygulaması: {bad} (kullanılabilir: {VALID_WT_LIST})",
             tw: "未知的 wintools 應用程式：{bad}（可用：{VALID_WT_LIST}）",
             ko: "알 수 없는 wintools 앱: {bad} (사용 가능: {VALID_WT_LIST})",
-            uk: "невідома програма wintools: {bad} (доступні: {VALID_WT_LIST})"
-        ,
-            it: "app wintools sconosciuta: {bad} (disponibili: {VALID_WT_LIST})"),
+            uk: "невідома програма wintools: {bad} (доступні: {VALID_WT_LIST})",
+            it: "app wintools sconosciuta: {bad} (disponibili: {VALID_WT_LIST})"
+        ),
     }
 }
 

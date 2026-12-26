@@ -143,8 +143,8 @@ pub(crate) fn run_winrust_apply(version: String) {
                 fr: "Activez la mise à jour automatique pour mettre à jour depuis cette ancienne version de WinRust.",
                 tr: "Bu eski WinRust sürümünden güncellemek için Otomatik güncellemeyi etkinleştirin.",
                 tw: "請啟用自動更新以從此舊版 WinRust 完成更新。",
-                ko: "이전 WinRust 버전에서 업데이트하려면 자동 업데이트를 켜세요.", uk: "Увімкніть автооновлення, щоб оновитися з цієї старішої версії WinRust."
-            , it: "Abilita l'aggiornamento automatico per applicare questo aggiornamento dalla versione precedente di WinRust installata.").into()
+                ko: "이전 WinRust 버전에서 업데이트하려면 자동 업데이트를 켜세요.", uk: "Увімкніть автооновлення, щоб оновитися з цієї старішої версії WinRust.", it: "Abilita l'aggiornamento automatico per applicare questo aggiornamento dalla versione precedente di WinRust installata."
+            ).into()
         } else {
             t!("Ошибка обновления. Попробуйте снова позже.", "Update failed. Please try again later.", ar: "فشل التحديث. حاول مرة أخرى لاحقًا.", ja: "更新に失敗しました。しばらくしてから再試行してください。", pt: "Falha na atualização. Tente novamente mais tarde.", zh: "更新失败，请稍后重试。", es: "Error al actualizar. Inténtalo más tarde.", de: "Update fehlgeschlagen. Bitte später erneut versuchen.", fr: "Échec de la mise à jour. Réessayez plus tard.", tr: "Güncelleme başarısız. Lütfen daha sonra tekrar deneyin.", tw: "更新失敗，請稍後再試。", ko: "업데이트에 실패했습니다. 잠시 후 다시 시도하세요.", uk: "Помилка оновлення. Спробуйте пізніше.", it: "Aggiornamento non riuscito. Riprova più tardi.").into()
         };

@@ -373,7 +373,7 @@ mod tests {
         assert_eq!(window_title_for(ZhTw, None, false), "未命名 — 記事本");
         assert_eq!(window_title_for(Ko, None, false), "제목 없음 — 메모장");
         assert_eq!(window_title_for(Cs, None, false), "Bez názvu — Poznámkový blok");
-        for l in [Ru, Ja, Pt, Zh, Cs, Es, De, Fr, Tr, ZhTw, Ko, Uk] {
+        for l in winrust_common::Lang::ALL.into_iter().filter(|&l| l != En) {
             assert_ne!(untitled_for(l), "Untitled", "missing untitled translation for {l:?}");
             assert_ne!(app_title_for(l), "Notepad", "missing notepad title translation for {l:?}");
         }

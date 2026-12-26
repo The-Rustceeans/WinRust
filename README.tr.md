@@ -63,7 +63,7 @@
 
 ## Neden WinRust?
 
-**185 kat** daha hızlı arama · Kabuk için **46 MB** bellek · **13** stil · **14** dil
+**185 kat** daha hızlı arama · Kabuk için **46 MB** bellek · **13** stil · **15** dil
 
 - **Hızlı.** Klasör penceresi 420 ms yerine 60 ms’de açılır. C: sürücüsünün tamamında arama 45 ms sürer. [Ölçümlere bakın](#performans-ölçümleri).
 - **Hafif.** Kabuğun tamamı 46 MB bellek kullanır. Testte explorer.exe 366 MB kullandı.

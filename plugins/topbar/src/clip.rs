@@ -189,7 +189,7 @@ pub(in crate::clip) fn sel_item_meta(act: SelAction) -> (&'static str, &'static 
         SelAction::Group(ToolGroup::Shapes) => sel_item_meta(SelAction::Tool(Tool::Rect)),
         SelAction::Group(ToolGroup::Privacy) => sel_item_meta(SelAction::Tool(Tool::Blur)),
         SelAction::Tool(Tool::Pen) => ("\u{E76D}", t!("Перо", "Pen", ar: "قلم", tw: "畫筆", zh: "画笔", es: "Lápiz", uk: "Перо", ja: "ペン", pt: "Caneta", cs: "Pero", de: "Stift", fr: "Stylo", tr: "Kalem", ko: "펜", it: "Penna")),
-        SelAction::Tool(Tool::Rect) => ("\u{E739}", t!("Рамка", "Box", ar: "مربع", tw: "方框", zh: "矩形框", es: "Rectángulo", uk: "Рамка", ja: "四角形", pt: "Retângulo", cs: "Obdélník", de: "Rechteck", fr: "Rectangle", tr: "Dikdörtgen", ko: "사각형", it: "Riquadro")),
+        SelAction::Tool(Tool::Rect) => ("\u{E739}", t!("Рамка", "Box", ar: "مربع", tw: "方框", zh: "矩形框", es: "Rectángulo", uk: "Рамка", ja: "四角形", pt: "Retângulo", cs: "Obdélník", de: "Rechteck", fr: "Rectangle", tr: "Dikdörtgen", ko: "사각형", it: "Rettangolo")),
         SelAction::Tool(Tool::Ellipse) => ("\u{EA3A}", t!("Овал", "Ellipse", ar: "بيضاوي", zh: "椭圆", tw: "橢圓", ja: "楕円", pt: "Elipse", cs: "Elipsa", es: "Elipse", de: "Ellipse", fr: "Ellipse", tr: "Elips", ko: "타원", uk: "Овал", it: "Ellisse")),
         SelAction::Tool(Tool::Arrow) => ("\u{E72A}", t!("Стрелка", "Arrow", ar: "سهم", tw: "箭頭", zh: "箭头", es: "Flecha", uk: "Стрілка", ja: "矢印", pt: "Seta", cs: "Šipka", de: "Pfeil", fr: "Flèche", tr: "Ok", ko: "화살표", it: "Freccia")),
         SelAction::Tool(Tool::Text) => ("\u{E8D2}", t!("Текст", "Text", ar: "النص", ja: "テキスト", pt: "Texto", zh: "文字", cs: "Text", es: "Texto", de: "Text", fr: "Texte", tr: "Metin", tw: "文字", ko: "텍스트", uk: "Текст", it: "Testo")),

@@ -247,7 +247,7 @@ mod tests {
         assert_eq!(super::title_for(ZhTw), "小算盤");
         assert_eq!(super::title_for(Ko), "계산기");
         assert_eq!(super::title_for(Cs), "Kalkulačka");
-        for l in [Ru, Ja, Pt, Zh, Cs, Es, De, Fr, Tr, ZhTw, Ko, Uk] {
+        for l in winrust_common::Lang::ALL.into_iter().filter(|&l| l != En) {
             assert_ne!(super::title_for(l), "Calculator", "missing calculator title for {l:?}");
         }
     }

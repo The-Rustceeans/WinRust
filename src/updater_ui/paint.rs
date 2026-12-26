@@ -31,8 +31,8 @@ pub(super) fn restart_banner(count: usize) -> String {
             fr: "1 application en cours doit redémarrer pour appliquer la mise à jour. Sélectionnez-la ci-dessous ou cliquez sur Tout redémarrer.",
             tr: "Güncellemeyi uygulamak için çalışan 1 uygulamanın yeniden başlatılması gerekiyor. Aşağıdan seçin veya Tümünü yeniden başlat’a tıklayın.",
             tw: "有 1 個正在執行的應用程式需要重新啟動才能套用更新。請在下方勾選，或按一下「全部重新啟動」。",
-            ko: "업데이트를 적용하려면 실행 중인 앱 1개를 다시 시작해야 합니다. 아래에서 선택하거나 ‘모두 다시 시작’을 클릭하세요.", uk: "1 запущену програму потрібно перезапустити, щоб застосувати оновлення. Виберіть її нижче або натисніть «Перезапустити всі»."
-        , it: "1 app in esecuzione deve essere riavviata per applicare l'aggiornamento. Selezionala qui sotto o fai clic su Riavvia tutto.").into()
+            ko: "업데이트를 적용하려면 실행 중인 앱 1개를 다시 시작해야 합니다. 아래에서 선택하거나 ‘모두 다시 시작’을 클릭하세요.", uk: "1 запущену програму потрібно перезапустити, щоб застосувати оновлення. Виберіть її нижче або натисніть «Перезапустити всі».", it: "1 app in esecuzione deve essere riavviata per applicare l'aggiornamento. Selezionala qui sotto o fai clic su Riavvia tutto."
+        ).into()
     } else {
         tf!(
             "Нужно перезапустить приложений: {count}, чтобы применить обновление. Выберите ниже или нажмите «Перезапустить все».",
@@ -45,8 +45,8 @@ pub(super) fn restart_banner(count: usize) -> String {
             fr: "{count} applications en cours doivent redémarrer pour appliquer la mise à jour. Sélectionnez-les ci-dessous ou cliquez sur Tout redémarrer.",
             tr: "Güncellemeyi uygulamak için çalışan {count} uygulamanın yeniden başlatılması gerekiyor. Aşağıdan seçin veya Tümünü yeniden başlat’a tıklayın.",
             tw: "有 {count} 個正在執行的應用程式需要重新啟動才能套用更新。請在下方勾選，或按一下「全部重新啟動」。",
-            ko: "업데이트를 적용하려면 실행 중인 앱 {count}개를 다시 시작해야 합니다. 아래에서 선택하거나 ‘모두 다시 시작’을 클릭하세요.", uk: "Потрібно перезапустити програм: {count}, щоб застосувати оновлення. Виберіть нижче або натисніть «Перезапустити всі»."
-        , it: "{count} app in esecuzione devono essere riavviate per applicare l'aggiornamento. Seleziona qui sotto quali riavviare o fai clic su Riavvia tutto.")
+            ko: "업데이트를 적용하려면 실행 중인 앱 {count}개를 다시 시작해야 합니다. 아래에서 선택하거나 ‘모두 다시 시작’을 클릭하세요.", uk: "Потрібно перезапустити програм: {count}, щоб застосувати оновлення. Виберіть нижче або натисніть «Перезапустити всі».", it: "{count} app in esecuzione devono essere riavviate per applicare l'aggiornamento. Seleziona qui sotto quali riavviare o fai clic su Riavvia tutto."
+        )
     }
 }
 

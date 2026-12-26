@@ -11,7 +11,6 @@ impl Drop for TempDir {
 fn language_switch_activates_italian() {
     let nanos = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_nanos();
     let root = TempDir(env::temp_dir().join(format!("winrust-it-{}-{nanos}", std::process::id())));
-    let _ = fs::remove_dir_all(&root.0);
     fs::create_dir_all(root.0.join("WinRust")).unwrap();
     let status = Command::new(env::current_exe().unwrap())
         .args(["--ignored", "--exact", "isolated_switch"])
@@ -43,6 +42,8 @@ fn isolated_switch() {
             assert_eq!(tables::extra("Media file", "Media file"), "File multimediale");
             assert_eq!(tables::extra("WinRust Notepad", "WinRust Notepad"), "WinRust Blocco note");
             assert_eq!(tables::extra("File search", "File search"), "Ricerca di file");
+            assert_eq!(tables::extra("Terminal (Admin)", "Terminal (Admin)"), "Terminale (amministratore)");
+            assert_eq!(tables::extra("Unknown label", "Fallback"), "Fallback");
             assert_eq!(tables::start_name("WinRust Notepad"), "WinRust Blocco note");
             assert_eq!(tables::start_name("My Notepad"), "My Notepad");
         }

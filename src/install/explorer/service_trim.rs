@@ -157,8 +157,8 @@ pub(super) fn restore_service_trim() -> Result<(), String> {
     if !restored && rx_dir().join("rust-explorer.exe").is_file() {
         WARN.lock().unwrap().push(t!(
             "исходные настройки служб не сохранены; текущие значения оставлены как есть",
-            "no service settings were backed up; the current values were left in place", ar: "لم تُنسخ إعدادات أي خدمة احتياطيًا؛ وبقيت القيم الحالية كما هي", ja: "サービス設定のバックアップがありません。現在の値はそのままにしました", pt: "nenhuma configuração de serviço foi salva em backup; os valores atuais foram mantidos", zh: "未备份服务设置；已保留当前值", es: "no se guardó copia de la configuración de los servicios; se dejaron los valores actuales", de: "Es wurden keine Dienst-Einstellungen gesichert; die aktuellen Werte bleiben unverändert", fr: "aucun paramètre de service n’a été sauvegardé ; les valeurs actuelles ont été conservées", tr: "hiçbir hizmet ayarı yedeklenmedi; mevcut değerler olduğu gibi bırakıldı", tw: "未備份任何服務設定；已保留目前的值", uk: "початкові налаштування служб не збережено; поточні значення залишено як є"
-        , it: "nessuna impostazione dei servizi è stata salvata; i valori attuali sono stati lasciati come sono").into());
+            "no service settings were backed up; the current values were left in place", ar: "لم تُنسخ إعدادات أي خدمة احتياطيًا؛ وبقيت القيم الحالية كما هي", ja: "サービス設定のバックアップがありません。現在の値はそのままにしました", pt: "nenhuma configuração de serviço foi salva em backup; os valores atuais foram mantidos", zh: "未备份服务设置；已保留当前值", es: "no se guardó copia de la configuración de los servicios; se dejaron los valores actuales", de: "Es wurden keine Dienst-Einstellungen gesichert; die aktuellen Werte bleiben unverändert", fr: "aucun paramètre de service n’a été sauvegardé ; les valeurs actuelles ont été conservées", tr: "hiçbir hizmet ayarı yedeklenmedi; mevcut değerler olduğu gibi bırakıldı", tw: "未備份任何服務設定；已保留目前的值", uk: "початкові налаштування служб не збережено; поточні значення залишено як є", it: "nessuna impostazione dei servizi è stata salvata; i valori attuali sono stati lasciati come sono"
+        ).into());
     }
     Ok(())
 }

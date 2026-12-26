@@ -136,9 +136,9 @@ pub(crate) fn wt_hover_desc(default_desc: &str) -> String {
         tr: "Seçili ({n} / 8): {list}. Listeyi değiştirmek için karttaki düğmeye veya dişliye tıklayın.",
         tw: "已選取（{n} / 8）：{list}。點選卡片上的按鈕或齒輪即可變更應用程式。",
         ko: "선택됨 ({n} / 8): {list}. 카드의 버튼이나 톱니바퀴를 클릭해 앱을 변경할 수 있습니다.",
-        uk: "Вибрано ({n} із 8): {list}. Натисніть кнопку або шестерню на картці, щоб змінити список."
-    ,
-        it: "Selezionate ({n} di 8): {list}. Fai clic sulla pillola o sull'ingranaggio della scheda per cambiare le app.")
+        uk: "Вибрано ({n} із 8): {list}. Натисніть кнопку або шестерню на картці, щоб змінити список.",
+        it: "Selezionate ({n} di 8): {list}. Fai clic sulla pillola o sull'ingranaggio della scheda per cambiare le app."
+    )
 }
 
 pub(crate) unsafe fn paint_wt_pill(ui: &Ui, on: bool, hot: bool) {
@@ -183,9 +183,9 @@ pub(crate) unsafe fn paint_wt_panel(ui: &Ui, w: f32, i: usize, hover: Option<usi
         tr: "Seçili: {count} / 8. İşaretli olmayan uygulamalar atlanır veya kaldırılır.",
         tw: "已選取：{count} / 8。未勾選的應用程式將略過或移除。",
         ko: "선택됨: {count} / 8. 선택 해제된 앱은 건너뛰거나 제거됩니다.",
-        uk: "Вибрано: {count} із 8. Непозначені програми буде пропущено або видалено."
-    ,
-        it: "Selezionate: {count} di 8. Le app non spuntate vengono saltate o rimosse.");
+        uk: "Вибрано: {count} із 8. Непозначені програми буде пропущено або видалено.",
+        it: "Selezionate: {count} di 8. Le app non spuntate vengono saltate o rimosse."
+    );
     ui.text(&sub, [d[0] + 24.0, d[1] + 50.0, d[2] - 24.0, d[1] + 72.0], 12.0, 400, DIM, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
 
     let start_only = t!(
@@ -201,9 +201,9 @@ pub(crate) unsafe fn paint_wt_panel(ui: &Ui, w: f32, i: usize, hover: Option<usi
         tr: "Yalnızca Başlat menüsü kısayolu",
         tw: "僅開始功能表捷徑",
         ko: "시작 메뉴 바로 가기만 추가",
-        uk: "Лише ярлик у меню Пуск"
-    ,
-        it: "Solo collegamento nel menu Start");
+        uk: "Лише ярлик у меню Пуск",
+        it: "Solo collegamento nel menu Start"
+    );
 
     for (idx, tool) in WtTool::ALL.into_iter().enumerate() {
         let cell = wt_tool_box(w, idx);

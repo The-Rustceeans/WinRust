@@ -112,8 +112,8 @@ pub(super) fn default_group_name() -> &'static str {
         fr: "Nouveau groupe",
         tr: "Yeni grup",
         tw: "新群組",
-        ko: "새 그룹", uk: "Нова група"
-    , it: "Nuovo gruppo")
+        ko: "새 그룹", uk: "Нова група", it: "Nuovo gruppo"
+    )
 }
 
 #[derive(Clone)]

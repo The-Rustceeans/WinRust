@@ -56,9 +56,9 @@ pub(crate) fn label() -> &'static str {
         tr: "Simge etiketi gölgeleri",
         tw: "圖示標籤陰影",
         ko: "아이콘 레이블 그림자",
-        uk: "Тіні підписів значків"
-    ,
-        it: "Ombreggiatura delle etichette delle icone")
+        uk: "Тіні підписів значків",
+        it: "Ombreggiatura delle etichette delle icone"
+    )
 }
 
 /// Applies `LVS_EX_TRANSPARENTSHADOWTEXT` according to the cached setting and invalidates `list`.
