@@ -64,6 +64,12 @@ pub(crate) enum Take {
     Switch,
     /// show the desktop
     Desktop,
+    /// multitasking view (window grid) when Explorer is absent
+    TaskView,
+}
+
+pub(crate) fn has_take(take: [Take; 4]) -> bool {
+    take.iter().any(|&t| t != Take::None)
 }
 
 /// What each direction does under the user's setting. None: a set the bar leaves alone entirely (nothing, audio, unknown).
@@ -100,6 +106,19 @@ pub(crate) fn plan(user: Raw) -> Plan {
         windows[i + 1] = Some(if take[i] == Take::None { act[i] } else { NOTHING });
     }
     Plan { take, windows: Some(Raw(windows)) }
+}
+
+/// What the bar takes when Explorer is absent (`Replace Explorer` / `rs-shell`): nobody in Windows handles Precision
+/// Touchpad swipes then, so the bar also takes Task View (multitasking view) and needs no registry rewrite.
+pub(crate) fn plan_without_explorer(user: Raw) -> Plan {
+    let Some(act) = actions(user) else { return Plan::default() };
+    let take: [Take; 4] = std::array::from_fn(|i| match act[i] {
+        SWITCH_APPS if i == Dir::Left as usize || i == Dir::Right as usize => Take::Switch,
+        SHOW_DESKTOP => Take::Desktop,
+        TASK_VIEW => Take::TaskView,
+        _ => Take::None,
+    });
+    Plan { take, windows: None }
 }
 
 /// The backup file: the user's values, and whether Windows is known to hold exactly the bar's (`settled`). It is not settled
@@ -168,7 +187,30 @@ mod tests {
 
     const D: Take = Take::Desktop;
     const S: Take = Take::Switch;
+    const T: Take = Take::TaskView;
     const N: Take = Take::None;
+
+    #[test]
+    fn without_explorer_takes_task_view_too_and_leaves_the_registry_alone() {
+        let p = plan_without_explorer(Raw::default());
+        assert_eq!(p.take, [S, T, S, D]);
+        assert_eq!(p.windows, None);
+        assert!(has_take(p.take));
+        assert_eq!(plan_without_explorer(Raw([Some(1), None, None, None, None])), p);
+        // Switch desktops preset: left/right stay None, up/down take TaskView and Desktop
+        assert_eq!(plan_without_explorer(Raw([Some(2), None, None, None, None])), Plan { take: [N, T, N, D], windows: None });
+        // Nothing / audio / unknown sets take nothing
+        for set in [0, 3, 7] {
+            let off = plan_without_explorer(Raw([Some(set), Some(3), Some(2), Some(1), Some(3)]));
+            assert_eq!(off, Plan::default());
+            assert!(!has_take(off.take));
+        }
+        // Custom set: Switch (left/right only), TaskView, Desktop anywhere, no registry write
+        assert_eq!(
+            plan_without_explorer(Raw([Some(0xFFFF), Some(2), Some(1), Some(3), Some(4)])),
+            Plan { take: [T, N, D, N], windows: None },
+        );
+    }
 
     #[test]
     fn default_setting_hands_switch_and_desktop_to_the_bar_and_keeps_task_view_windows() {

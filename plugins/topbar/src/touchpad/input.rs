@@ -201,8 +201,17 @@ unsafe fn act(a: Act) {
     let bar = BAR.load(Relaxed) as HWND;
     match a {
         Act::ShowDesktop => {
-            if !shell_surface_in_front() {
-                crate::shared::spawn(i18n::desktop::toggle);
+            if SWITCHING.load(Relaxed) {
+                SWITCHING.store(false, Relaxed);
+                SWIPING.set(false);
+                PostMessageW(bar, ALT_UP, 1, 0);
+            } else if !shell_surface_in_front() {
+                crate::shared::spawn(i18n::desktop::toggle_shortcut);
+            }
+        }
+        Act::TaskView => {
+            if !SWITCHING.load(Relaxed) || !SWIPING.get() {
+                PostMessageW(bar, WIN_TAB, 0, 0);
             }
         }
         // the same messages the keyboard hook posts for Alt+Tab, its arrows and the Alt release

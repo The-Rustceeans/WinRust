@@ -238,6 +238,9 @@ pub(crate) unsafe fn click_group(wins: &[HWND]) -> bool {
     }
 }
 
+/// Extra-info tag on our own `SendInput` events so `kb_hook` never treats them as external touchpad gestures.
+pub(crate) const SYNTH_TAG: usize = 0x5752_5359;
+
 pub(crate) fn key_input(vk: u16, flags: u32, tag: usize) -> INPUT {
     let mut i: INPUT = unsafe { zeroed() };
     i.r#type = INPUT_KEYBOARD;
@@ -250,7 +253,8 @@ pub(crate) fn key_input(vk: u16, flags: u32, tag: usize) -> INPUT {
 /// Sends an unassigned key tap (`0xE8`) so Windows does not open its own Start menu on `Win` release.
 /// Returns `false` when `SendInput` is blocked (e.g. UIPI or kernel anti-cheat while a game is foreground).
 pub(crate) unsafe fn tap_e8(tag: usize) -> bool {
-    let v = [key_input(0xE8, 0, tag), key_input(0xE8, KEYEVENTF_KEYUP, tag)];
+    let extra = if tag == 0 { SYNTH_TAG } else { tag };
+    let v = [key_input(0xE8, 0, extra), key_input(0xE8, KEYEVENTF_KEYUP, extra)];
     SendInput(v.len() as u32, v.as_ptr(), size_of::<INPUT>() as i32) == v.len() as u32
 }
 
@@ -258,7 +262,7 @@ pub(crate) unsafe fn tap_e8(tag: usize) -> bool {
 /// SendInput call, so no real key lands in between. false = Windows took nothing or only a part.
 pub(crate) unsafe fn masked_release(vk: u16, extended: bool) -> bool {
     let up = KEYEVENTF_KEYUP | if extended { KEYEVENTF_EXTENDEDKEY } else { 0 };
-    let v = [key_input(0xE8, 0, 0), key_input(0xE8, KEYEVENTF_KEYUP, 0), key_input(vk, up, 0)];
+    let v = [key_input(0xE8, 0, SYNTH_TAG), key_input(0xE8, KEYEVENTF_KEYUP, SYNTH_TAG), key_input(vk, up, SYNTH_TAG)];
     SendInput(v.len() as u32, v.as_ptr(), size_of::<INPUT>() as i32) == v.len() as u32
 }
 

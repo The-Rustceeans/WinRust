@@ -10,6 +10,8 @@ use crate::swipes::{Dir, Take};
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Act {
     ShowDesktop,
+    /// open or close the multitasking view (window grid) when Explorer is absent
+    TaskView,
     /// open the app switcher on the next window (`back`: the one before), like Alt+Tab / Alt+Shift+Tab
     Switch { back: bool },
     /// the fingers moved on by another step: select the next card (`back`: the one before)
@@ -94,6 +96,7 @@ impl Tracker {
                 self.state = State::Done;
                 match take[dir as usize] {
                     Take::Desktop => return Some(Act::ShowDesktop),
+                    Take::TaskView => return Some(Act::TaskView),
                     Take::Switch => {
                         self.state = State::Switching(x);
                         return Some(Act::Switch { back: dir == Dir::Left });
@@ -241,5 +244,16 @@ mod tests {
         assert_eq!(t.frame(&three(65.0, 30.0), DEFAULT), Some(Act::Switch { back: false }));
         assert_eq!(t.frame(&[(10.0, 30.0), (30.0, 30.0), (50.0, 30.0), (70.0, 30.0)], DEFAULT), Some(Act::Cancel));
         assert_eq!(t.frame(&[], DEFAULT), None);
+    }
+
+    #[test]
+    fn three_finger_swipe_up_opens_task_view_when_taken() {
+        let no_explorer = [Take::Switch, Take::TaskView, Take::Switch, Take::Desktop];
+        let mut t = Tracker::default();
+        assert_eq!(swipe(&mut t, (0.0, -25.0), no_explorer), vec![Act::TaskView]);
+        assert_eq!(swipe(&mut t, (0.0, 25.0), no_explorer), vec![Act::ShowDesktop]);
+        assert_eq!(swipe(&mut t, (20.0, 0.0), no_explorer), vec![Act::Switch { back: false }, Act::Commit]);
+        assert!(swipe(&mut t, (0.0, -5.0), no_explorer).is_empty());
+        assert!(!t.busy());
     }
 }

@@ -100,11 +100,15 @@ pub(crate) fn refresh_status() {
         if SHELL.replace(shell) != shell {
             SHELL_EXPLORER.store(winrust_common::settings::explorer_shell(), Relaxed);
         }
-        if EXPLORER_UP.swap(up, Relaxed) && !up {
+        let prev_up = EXPLORER_UP.swap(up, Relaxed);
+        if prev_up && !up {
             place(BAR.load(Relaxed) as HWND); // Explorer (started for Settings) is gone and took the reserved strip with it
             // icons that apps put into Explorer's (hidden) tray went with it: ask every app to register again, now with us.
             // The empty-tray check below misses this when some icons already reached the bar.
             announce();
+        }
+        if prev_up != up {
+            touchpad::sync_explorer(BAR.load(Relaxed) as HWND);
         }
         if n % 4 == 1 {
             let pop = !up && opt(Opt::NoToasts) == 0; // Explorer shows the pop-ups itself when it is there (#223)

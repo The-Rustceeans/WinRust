@@ -24,6 +24,8 @@ thread_local! {
     static WRITTEN: Cell<Option<Raw>> = const { Cell::new(None) };
     /// The bar has given the swipes back (or is doing it): nothing is taken any more, until the next `start`.
     static STOPPED: Cell<bool> = const { Cell::new(false) };
+    /// Whether `apply` last ran with Explorer's shell present (`Some(true)`) or absent (`Some(false)`).
+    static EXPLORER_MODE: Cell<Option<bool>> = const { Cell::new(None) };
 }
 
 fn backup_file() -> PathBuf {
@@ -121,16 +123,24 @@ unsafe fn put_back(user: Raw) {
 
 /// Takes the swipes the user's setting gives the bar, and listens to the pad only while it has something to do.
 unsafe fn apply(bar: HWND, user: Raw) {
-    let plan = swipes::plan(user);
-    WRITTEN.set(plan.windows); // before Explorer is told: its notice can come in while take_over still waits for it
-    let ours = plan.windows.filter(|&w| take_over(user, w));
-    WRITTEN.set(ours);
-    if ours.is_none() {
-        put_back(user); // nothing to take, or no way back: Windows keeps the swipes
-    }
-    let take = if ours.is_some() { plan.take } else { [Take::None; 4] };
+    let explorer_present = !find_other("Shell_TrayWnd").is_null() || settings_cache().is_some();
+    EXPLORER_MODE.set(Some(explorer_present));
+    let take = if explorer_present {
+        let plan = swipes::plan(user);
+        WRITTEN.set(plan.windows); // before Explorer is told: its notice can come in while take_over still waits for it
+        let ours = plan.windows.filter(|&w| take_over(user, w));
+        WRITTEN.set(ours);
+        if ours.is_none() {
+            put_back(user); // nothing to take, or no way back: Windows keeps the swipes
+        }
+        if ours.is_some() { plan.take } else { [Take::None; 4] }
+    } else {
+        WRITTEN.set(None);
+        put_back(user); // no Explorer running to race us: keep the user's registry clean and handle swipes directly
+        swipes::plan_without_explorer(user).take
+    };
     TAKE.set(take);
-    let rid = if ours.is_some() {
+    let rid = if swipes::has_take(take) {
         RAWINPUTDEVICE { usUsagePage: DIGITIZER, usUsage: TOUCH_PAD, dwFlags: RIDEV_INPUTSINK | RIDEV_DEVNOTIFY, hwndTarget: bar }
     } else {
         RAWINPUTDEVICE { usUsagePage: DIGITIZER, usUsage: TOUCH_PAD, dwFlags: RIDEV_REMOVE, hwndTarget: null_mut() }
@@ -141,8 +151,20 @@ unsafe fn apply(bar: HWND, user: Raw) {
 /// At start. A backup left by a run that did not stop cleanly says what the user's setting is (swipes::recover).
 pub(crate) unsafe fn start(bar: HWND) {
     STOPPED.set(false);
+    EXPLORER_MODE.set(None);
     ChangeWindowMessageFilterEx(bar, WM_SETTINGCHANGE, MSGFLT_ALLOW, null_mut()); // the cache's notice comes from the unelevated shell
     apply(bar, swipes::recover(saved_backup(), read_windows()));
+}
+
+/// Explorer appeared or went away while the bar runs: switch between the Explorer-confirmed takeover and direct handling.
+pub(crate) unsafe fn sync_explorer(bar: HWND) {
+    if STOPPED.get() || bar.is_null() || BAR.load(Relaxed) != bar as isize {
+        return;
+    }
+    let explorer_present = !find_other("Shell_TrayWnd").is_null() || settings_cache().is_some();
+    if EXPLORER_MODE.get() != Some(explorer_present) {
+        apply(bar, swipes::recover(saved_backup(), read_windows()));
+    }
 }
 
 /// When the bar stops, and `topbar --restore` after it was killed: Windows gets the user's setting back (swipes::recover).
@@ -150,6 +172,7 @@ pub(crate) unsafe fn start(bar: HWND) {
 /// in), or later: STOPPED comes first, or the bar would take that for the user's choice, and take the swipes again on its way out.
 pub(crate) unsafe fn give_back() {
     STOPPED.set(true);
+    EXPLORER_MODE.set(None);
     TAKE.set([Take::None; 4]);
     WRITTEN.set(None);
     if let Some(b) = saved_backup() {

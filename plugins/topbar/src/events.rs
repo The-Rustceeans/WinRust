@@ -177,10 +177,7 @@ pub(super) unsafe fn view_sig() -> u64 {
 /// Presses the keys in order, releases them in reverse (e.g. Win+A).
 pub(super) unsafe fn keys(vks: &[u16]) {
     let send = |vk: u16, up: bool| {
-        let mut i: INPUT = zeroed();
-        i.r#type = INPUT_KEYBOARD;
-        i.Anonymous.ki.wVk = vk;
-        i.Anonymous.ki.dwFlags = if up { KEYEVENTF_KEYUP } else { 0 };
+        let i = key_input(vk, if up { KEYEVENTF_KEYUP } else { 0 }, SYNTH_TAG);
         SendInput(1, &i, size_of::<INPUT>() as i32);
     };
     vks.iter().for_each(|&v| send(v, false));

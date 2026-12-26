@@ -96,6 +96,166 @@ fn injected_gesture_step_suppresses_repeats_and_handles_out_of_order_releases() 
 }
 
 #[test]
+fn injected_three_finger_alt_tab_swipe_steps_and_commits_on_alt_up() {
+    use super::{PROBE_TAG, SYNTH_TAG, VK_DOWN, VK_LEFT, VK_RIGHT, VK_TAB, VK_UP};
+    use super::injected::{InjectedSwitchAction, InjectedSwitchState, is_own_synth};
+    use super::sc::{MOD_ALT, MOD_SHIFT};
+
+    assert!(is_own_synth(PROBE_TAG));
+    assert!(is_own_synth(SYNTH_TAG));
+    assert!(!is_own_synth(0));
+
+    let mut st = InjectedSwitchState::default();
+    let switching = std::cell::Cell::new(false);
+    let mut run = |vk: u32, down: bool, mods: u32| {
+        let act = st.step(vk, down, mods, switching.get(), false, false);
+        match act {
+            InjectedSwitchAction::Step { .. } => switching.set(true),
+            InjectedSwitchAction::CommitAlt | InjectedSwitchAction::CommitEnter | InjectedSwitchAction::Cancel => switching.set(false),
+            _ => {}
+        }
+        act
+    };
+
+    // Unrelated injected keys pass through while not switching
+    assert_eq!(run(VK_LEFT as u32, true, 0), InjectedSwitchAction::Pass);
+    assert_eq!(run(VK_LEFT as u32, false, 0), InjectedSwitchAction::Pass);
+    assert_eq!(run(VK_LMENU as u32, true, 0), InjectedSwitchAction::Pass);
+    assert_eq!(run(VK_LMENU as u32, false, 0), InjectedSwitchAction::Pass);
+
+    // 3-finger swipe right: Alt down -> Tab -> continuous arrow/Tab scrubbing -> Alt up commits
+    assert_eq!(run(VK_LMENU as u32, true, 0), InjectedSwitchAction::Pass);
+    assert_eq!(run(VK_TAB as u32, true, MOD_ALT), InjectedSwitchAction::Step { back: false });
+    assert_eq!(run(VK_TAB as u32, false, MOD_ALT), InjectedSwitchAction::Swallow);
+    assert_eq!(run(VK_RIGHT as u32, true, MOD_ALT), InjectedSwitchAction::Step { back: false });
+    assert_eq!(run(VK_RIGHT as u32, false, MOD_ALT), InjectedSwitchAction::Swallow);
+    assert_eq!(run(VK_LEFT as u32, true, MOD_ALT), InjectedSwitchAction::Step { back: true });
+    assert_eq!(run(VK_LEFT as u32, false, MOD_ALT), InjectedSwitchAction::Swallow);
+    assert_eq!(run(VK_DOWN as u32, true, MOD_ALT), InjectedSwitchAction::Step { back: false });
+    assert_eq!(run(VK_DOWN as u32, false, MOD_ALT), InjectedSwitchAction::Swallow);
+    assert_eq!(run(VK_UP as u32, true, MOD_ALT), InjectedSwitchAction::Step { back: true });
+    assert_eq!(run(VK_UP as u32, false, MOD_ALT), InjectedSwitchAction::Swallow);
+    assert_eq!(run(VK_TAB as u32, true, MOD_ALT | MOD_SHIFT), InjectedSwitchAction::Step { back: true });
+    assert_eq!(run(VK_TAB as u32, false, MOD_ALT | MOD_SHIFT), InjectedSwitchAction::Swallow);
+    // Repeated Alt-down while switching does not drop commit state
+    assert_eq!(run(VK_LMENU as u32, true, MOD_ALT), InjectedSwitchAction::Pass);
+    assert_eq!(run(VK_LMENU as u32, false, 0), InjectedSwitchAction::CommitAlt);
+    assert!(!switching.get());
+
+    // 3-finger swipe left: Alt+Shift+Tab -> Alt up commits immediately
+    assert_eq!(run(VK_LMENU as u32, true, 0), InjectedSwitchAction::Pass);
+    assert_eq!(run(VK_TAB as u32, true, MOD_ALT | MOD_SHIFT), InjectedSwitchAction::Step { back: true });
+    assert_eq!(run(VK_TAB as u32, false, MOD_ALT | MOD_SHIFT), InjectedSwitchAction::Swallow);
+    assert_eq!(run(VK_LMENU as u32, false, 0), InjectedSwitchAction::CommitAlt);
+    assert!(!switching.get());
+    assert_eq!(st, InjectedSwitchState::default());
+}
+
+#[test]
+fn injected_ctrl_alt_tab_stays_open_across_alt_release_and_commits_on_enter() {
+    use super::{VK_LCONTROL, VK_LEFT, VK_RETURN, VK_RIGHT, VK_TAB};
+    use super::injected::{InjectedSwitchAction, InjectedSwitchState};
+    use super::sc::{MOD_ALT, MOD_CONTROL, MOD_SHIFT};
+
+    let mut st = InjectedSwitchState::default();
+    let switching = std::cell::Cell::new(false);
+    let mut run = |vk: u32, down: bool, mods: u32| {
+        let act = st.step(vk, down, mods, switching.get(), false, false);
+        match act {
+            InjectedSwitchAction::Step { .. } => switching.set(true),
+            InjectedSwitchAction::CommitAlt | InjectedSwitchAction::CommitEnter | InjectedSwitchAction::Cancel => switching.set(false),
+            _ => {}
+        }
+        act
+    };
+
+    assert_eq!(run(VK_LCONTROL as u32, true, 0), InjectedSwitchAction::Pass);
+    assert_eq!(run(VK_LMENU as u32, true, MOD_CONTROL), InjectedSwitchAction::Pass);
+    assert_eq!(run(VK_TAB as u32, true, MOD_CONTROL | MOD_ALT), InjectedSwitchAction::Step { back: false });
+    assert_eq!(run(VK_TAB as u32, false, MOD_CONTROL | MOD_ALT), InjectedSwitchAction::Swallow);
+    // Sticky Ctrl+Alt+Tab: Alt release masks Alt without closing the switcher
+    assert_eq!(run(VK_LMENU as u32, false, MOD_CONTROL), InjectedSwitchAction::MaskAltRelease);
+    assert!(switching.get());
+    assert_eq!(run(VK_LCONTROL as u32, false, 0), InjectedSwitchAction::Pass);
+    // Subsequent arrows/Tab step while fingers move, Enter commits
+    assert_eq!(run(VK_RIGHT as u32, true, 0), InjectedSwitchAction::Step { back: false });
+    assert_eq!(run(VK_RIGHT as u32, false, 0), InjectedSwitchAction::Swallow);
+    assert_eq!(run(VK_LEFT as u32, true, 0), InjectedSwitchAction::Step { back: true });
+    assert_eq!(run(VK_LEFT as u32, false, 0), InjectedSwitchAction::Swallow);
+    assert_eq!(run(VK_TAB as u32, true, MOD_SHIFT), InjectedSwitchAction::Step { back: true });
+    assert_eq!(run(VK_TAB as u32, false, MOD_SHIFT), InjectedSwitchAction::Swallow);
+    assert_eq!(run(VK_RETURN as u32, true, 0), InjectedSwitchAction::CommitEnter);
+    assert!(!switching.get());
+    assert_eq!(run(VK_RETURN as u32, false, 0), InjectedSwitchAction::Swallow);
+    assert_eq!(st, InjectedSwitchState::default());
+}
+
+#[test]
+fn injected_switch_cancel_external_close_and_aborted_alt_leave_no_stuck_state() {
+    use super::{VK_ESCAPE, VK_TAB};
+    use super::injected::{InjectedSwitchAction, InjectedSwitchState};
+    use super::sc::MOD_ALT;
+
+    // Cancelled mid-swipe with Esc: cancels switcher, swallows Esc up, masks trailing Alt up without committing
+    let mut st = InjectedSwitchState::default();
+    assert_eq!(st.step(VK_LMENU as u32, true, 0, false, false, false), InjectedSwitchAction::Pass);
+    assert_eq!(st.step(VK_TAB as u32, true, MOD_ALT, false, false, false), InjectedSwitchAction::Step { back: false });
+    assert_eq!(st.step(VK_TAB as u32, false, MOD_ALT, true, false, false), InjectedSwitchAction::Swallow);
+    assert_eq!(st.step(VK_ESCAPE as u32, true, MOD_ALT, true, false, false), InjectedSwitchAction::Cancel);
+    assert_eq!(st.step(VK_ESCAPE as u32, false, MOD_ALT, false, false, false), InjectedSwitchAction::Swallow);
+    assert_eq!(st.step(VK_LMENU as u32, false, 0, false, false, false), InjectedSwitchAction::MaskAltRelease);
+    assert_eq!(st, InjectedSwitchState::default());
+
+    // Closed externally (e.g. card clicked so switching == false): trailing Alt up only masks Alt
+    assert_eq!(st.step(VK_LMENU as u32, true, 0, false, false, false), InjectedSwitchAction::Pass);
+    assert_eq!(st.step(VK_TAB as u32, true, MOD_ALT, false, false, false), InjectedSwitchAction::Step { back: false });
+    assert_eq!(st.step(VK_TAB as u32, false, MOD_ALT, false, false, false), InjectedSwitchAction::Swallow);
+    assert_eq!(st.step(VK_LMENU as u32, false, 0, false, false, false), InjectedSwitchAction::MaskAltRelease);
+    assert_eq!(st, InjectedSwitchState::default());
+
+    // Lost Alt-up followed by a new Alt-down resets stale state cleanly
+    assert_eq!(st.step(VK_TAB as u32, true, MOD_ALT, false, false, false), InjectedSwitchAction::Step { back: false });
+    assert_eq!(st.step(VK_LMENU as u32, true, 0, false, false, false), InjectedSwitchAction::Pass);
+    assert_eq!(st, InjectedSwitchState::default());
+    assert_eq!(st.step(VK_LMENU as u32, false, 0, false, false, false), InjectedSwitchAction::Pass);
+}
+
+#[test]
+fn injected_switch_ignores_remote_fg_own_synth_and_four_finger_desktop_swipes() {
+    use super::{VK_ESCAPE, VK_LEFT, VK_RETURN, VK_RIGHT, VK_TAB};
+    use super::injected::{InjectedSwitchAction, InjectedSwitchState};
+    use super::sc::{MOD_ALT, MOD_CONTROL, MOD_WIN};
+
+    let mut st = InjectedSwitchState::default();
+
+    // Remote desktop foreground passes every injected key straight through untouched
+    for (vk, down, mods, switching) in [
+        (VK_LMENU as u32, true, 0, false),
+        (VK_TAB as u32, true, MOD_ALT, false),
+        (VK_TAB as u32, true, MOD_CONTROL | MOD_ALT, false),
+        (VK_RIGHT as u32, true, MOD_ALT, true),
+        (VK_RETURN as u32, true, 0, true),
+        (VK_ESCAPE as u32, true, 0, true),
+        (VK_LMENU as u32, false, 0, true),
+    ] {
+        assert_eq!(st.step(vk, down, mods, switching, true, false), InjectedSwitchAction::Pass);
+    }
+
+    // Own synthesized events (masked_release / keys / probe) never re-enter or mutate gesture state
+    assert_eq!(st.step(VK_TAB as u32, true, MOD_ALT, false, false, false), InjectedSwitchAction::Step { back: false });
+    let before = st;
+    assert_eq!(st.step(VK_LMENU as u32, false, 0, true, false, true), InjectedSwitchAction::Pass);
+    assert_eq!(st.step(VK_TAB as u32, true, MOD_ALT, true, false, true), InjectedSwitchAction::Pass);
+    assert_eq!(st, before);
+
+    // 4-finger virtual desktop swipes (Win+Ctrl+Left/Right) stay untouched even if switching is true
+    for vk in [VK_LEFT as u32, VK_RIGHT as u32] {
+        assert_eq!(st.step(vk, true, MOD_WIN | MOD_CONTROL, false, false, false), InjectedSwitchAction::Pass);
+        assert_eq!(st.step(vk, true, MOD_WIN | MOD_CONTROL, true, false, false), InjectedSwitchAction::Pass);
+    }
+}
+
+#[test]
 fn send_synth_is_nonblocking_and_respects_blocked_and_unavailable_states() {
     use super::synth::{SynthKey, send_synth};
     let (tx, rx) = std::sync::mpsc::sync_channel(2);

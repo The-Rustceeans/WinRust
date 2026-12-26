@@ -76,6 +76,7 @@ pub(super) unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, l
             appbar_new(hwnd);
             hide_taskbar();
             place(hwnd);
+            touchpad::sync_explorer(hwnd);
         }
         return 0;
     }
