@@ -214,10 +214,10 @@ pub(super) fn entries() -> Vec<Entry> {
     BTNS.with_borrow(|b| b.iter().map(|b| Entry { mon: b.mon, pin: b.pin, running: !b.wins.is_empty() }).collect())
 }
 
-/// The BTNS indices this bar shows, Start first (unless hidden).
+/// The BTNS indices this bar shows, Start first (unless hidden), and Search's slots (`SEARCH_SLOT`) next to Start.
 pub(super) unsafe fn shown(w: HWND) -> Vec<usize> {
     let own = if crate::opt(crate::Opt::OwnMonitor) != 0 { Some(crate::mon_id(MonitorFromWindow(w, MONITOR_DEFAULTTONEAREST))) } else { None };
-    pick(&entries(), own, crate::opt(crate::Opt::SecondNoStart) != 0, crate::opt(crate::Opt::SecondNoPins) != 0)
+    search::placed(pick(&entries(), own, crate::opt(crate::Opt::SecondNoStart) != 0, crate::opt(crate::Opt::SecondNoPins) != 0))
 }
 
 /// `row`'s `n` buttons as (x, width) each: none for an empty row.
@@ -266,11 +266,12 @@ pub(super) unsafe fn slots(width: i32, list: &[usize], side: i32) -> Vec<(i32, i
 /// `width` wide, pure.
 pub(super) fn classify(side: &Side, width: i32, x: i32, slots: &[(i32, i32)], list: &[usize]) -> i32 {
     side.hit(width, x).unwrap_or_else(|| {
+        if search::span(list, slots).is_some_and(|(at, len)| x >= at && x < at + len) { return SEARCH; }
         slots.iter().zip(list).find(|&(&(sx, sw), _)| x >= sx && x < sx + sw).map_or(NONE, |(_, &i)| i as i32)
     })
 }
 
-/// CLOCK, CHEV, TAPP + the icon's place on this bar, a button index (0 = Start) or NONE.
+/// CLOCK, CHEV, TAPP + the icon's place on this bar, SEARCH, a button index (0 = Start) or NONE.
 /// `pos` is client x on horizontal bars and client y on vertical bars.
 pub(super) unsafe fn hit(w: HWND, pos: i32) -> i32 {
     if crate::mac_dock() {

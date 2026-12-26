@@ -222,6 +222,7 @@ fn small() -> i32 {
 pub(crate) fn search() -> (i32, i32, bool) {
     let x = pad() + start_w();
     match i18n::style::glass_cfg().search {
+        _ if second::hides().search => (x, 0, false),
         1 => (x + sc(8), sc(190), true),
         2 => (x, small(), false),
         _ => (x, 0, false),

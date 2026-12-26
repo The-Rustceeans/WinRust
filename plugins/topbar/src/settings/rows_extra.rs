@@ -63,6 +63,10 @@ pub(super) unsafe fn windows_rows() -> Vec<Row> {
                 flip(Opt::SecondNoStart);
                 second::invalidate();
             }),
+            toggle(t!("Кнопка поиска на других мониторах", "Search button on other monitors", ar: "زر البحث على الشاشات الأخرى", ja: "他のモニターの検索ボタン", pt: "Botão Pesquisar nos outros monitores", zh: "其他显示器上的搜索按钮", cs: "Tlačítko Hledat na ostatních monitorech", es: "Botón Buscar en los demás monitores", de: "Suchschaltfläche auf den anderen Monitoren", fr: "Bouton Rechercher sur les autres écrans", tr: "Diğer ekranlarda Ara düğmesi", tw: "其他顯示器上的搜尋按鈕", ko: "다른 모니터의 검색 단추", uk: "Кнопка пошуку на інших моніторах"), crate::opt(Opt::SecondNoSearch) == 0, || {
+                flip(Opt::SecondNoSearch);
+                second::invalidate();
+            }),
             toggle(t!("Незапущенные закреплённые приложения на других мониторах", "Unopened pinned apps on other monitors", ar: "التطبيقات المثبّتة غير المفتوحة على الشاشات الأخرى", ja: "他のモニターの開いていないピン留めアプリ", pt: "Apps fixados não abertos nos outros monitores", zh: "其他显示器上未打开的固定应用", cs: "Neotevřené připnuté aplikace na ostatních monitorech", es: "Aplicaciones ancladas sin abrir en los demás monitores", de: "Nicht geöffnete angeheftete Apps auf den anderen Monitoren", fr: "Applications épinglées non ouvertes sur les autres écrans", tr: "Diğer ekranlarda açık olmayan sabitlenmiş uygulamalar", tw: "其他顯示器上未開啟的釘選應用程式", ko: "다른 모니터의 실행되지 않은 고정 앱", uk: "Незапущені закріплені програми на інших моніторах"), crate::opt(Opt::SecondNoPins) == 0, || {
                 flip(Opt::SecondNoPins);
                 second::invalidate();

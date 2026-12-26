@@ -49,6 +49,7 @@ const FLAGS: &[(usize, &str, bool)] = &[
     (31, "topbar-no-drag-snap.txt", true),
     (32, "topbar-own-monitor.txt", false),
     (33, "topbar-second-no-start.txt", true),
+    (99, "topbar-second-no-search.txt", true),
     (34, "topbar-second-no-pins.txt", true),
     (35, "topbar-second-no-tray.txt", true),
     (36, "topbar-second-no-clock.txt", true),

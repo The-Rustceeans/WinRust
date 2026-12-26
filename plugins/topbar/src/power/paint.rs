@@ -1,4 +1,7 @@
 use super::*;
+
+pub(crate) const SEARCH_GLYPH: &str = "\u{E721}";
+
 /// Draws the power buttons; `cell(start, len)` is the button's rectangle along the bar.
 pub(crate) unsafe fn paint_power(dc: HDC, l: &Layout, hot: i32, f_glyph: HFONT, cell: impl Fn(i32, i32) -> RECT) {
     let button_font = if mac_dock() { f_glyph } else { navigation_font(cell(0, sc(32)), f_glyph) };
@@ -37,13 +40,16 @@ pub(crate) fn lead_keys() -> &'static [i32] {
     if mac_dock() {
         return &[]; // shortcut: no Recycle Bin button in the Oxid dock either, it needs a tile of its own there
     }
-    // the wide search field takes four slots (#228)
-    let search = match opt(Opt::NoSearch) {
-        0 if opt(Opt::SearchPill) != 0 && !vert() => 4,
+    lead_row(search_slots(), opt(Opt::NoTaskView) == 0, opt(Opt::RecycleBin) != 0)
+}
+
+/// The slots Search takes in a row of buttons: the wide field takes four (#228); Windows 7 has no wide field.
+pub(crate) fn search_slots() -> usize {
+    match opt(Opt::NoSearch) {
+        0 if opt(Opt::SearchPill) != 0 && !vert() && !win7() => 4,
         0 => 1,
         _ => 0,
-    };
-    lead_row(search, opt(Opt::NoTaskView) == 0, opt(Opt::RecycleBin) != 0)
+    }
 }
 
 fn lead_row(search: usize, taskview: bool, trash: bool) -> &'static [i32] {
@@ -80,11 +86,32 @@ pub(crate) unsafe fn symbol_font(px: i32, fallback: HFONT) -> HFONT {
     font
 }
 
+/// The `glyph` of a one-slot button in `cell`, over its highlight.
+pub(crate) unsafe fn lead_icon(dc: HDC, glyph: &str, cell: RECT, hot: bool, f_glyph: HFONT) {
+    SelectObject(dc, navigation_font(cell, f_glyph));
+    text(dc, glyph, cell, if hot { pal().text } else { mix(pal().dim, pal().text, 0.5) }, DT_CENTER);
+    SelectObject(dc, f_glyph);
+}
+
+/// The wide search field in `rc`, over its highlight: the glass, then what is typed into Start or the field's name (#228).
+pub(crate) unsafe fn search_field(dc: HDC, rc: RECT, f_glyph: HFONT) {
+    let glass = RECT { right: rc.left + sc(36), ..rc };
+    SelectObject(dc, navigation_font(glass, f_glyph));
+    text(dc, SEARCH_GLYPH, glass, pal().dim, DT_CENTER);
+    SelectObject(dc, bar_fonts()[0]);
+    let at = RECT { left: rc.left + sc(38), right: rc.right - sc(8), ..rc };
+    match fly::typed().filter(|q| !q.is_empty()) {
+        Some(q) => text(dc, &pill_text(&q), at, pal().text, DT_LEFT),
+        None => text(dc, t!("Поиск", "Search", ar: "البحث", ja: "検索", pt: "Pesquisar", zh: "搜索", es: "Buscar", de: "Suche", fr: "Recherche", tr: "Ara", tw: "搜尋", ko: "검색", uk: "Пошук"), at, pal().dim, DT_LEFT),
+    }
+    SelectObject(dc, f_glyph);
+}
+
 /// The gear, Search, Task View and Recycle Bin; `cell(start, len)` is a button's rectangle along the bar.
 pub(crate) unsafe fn paint_lead(dc: HDC, l: &Layout, hot: i32, f_glyph: HFONT, cell: impl Fn(i32, i32) -> RECT) {
     let all = [
         (GEAR, gear_on_bar().then_some(l.gear_x), sc(GEAR_X.1), "\u{E713}"),
-        (SEARCH, l.lead_pos(SEARCH), l.bw, "\u{E721}"),
+        (SEARCH, l.lead_pos(SEARCH), l.bw, SEARCH_GLYPH),
         (TASKVIEW, l.lead_pos(TASKVIEW), l.bw, "\u{E7C4}"),
         (TRASH, l.lead_pos(TRASH), l.bw, "\u{E74D}"),
     ];
@@ -102,23 +129,14 @@ pub(crate) unsafe fn paint_lead(dc: HDC, l: &Layout, hot: i32, f_glyph: HFONT, c
     for (k, at, len, glyph) in all {
         let Some(at) = at else { continue };
         let slots = lead_keys().iter().filter(|&&x| x == k).count() as i32;
-        let icon_cell = cell(at, if slots > 1 { sc(36) } else { len });
-        SelectObject(dc, navigation_font(icon_cell, f_glyph));
         if slots > 1 {
             let rc = cell(at, slots * (l.bw + l.gap) - l.gap);
             glow(dc, k, hot == k, rc, mix(pal().bg, pal().hover, 0.7), pal().hover, sc(16));
-            text(dc, glyph, icon_cell, pal().dim, DT_CENTER);
-            SelectObject(dc, bar_fonts()[0]);
-            let at = RECT { left: rc.left + sc(38), right: rc.right - sc(8), ..rc };
-            match fly::typed().filter(|q| !q.is_empty()) {
-                Some(q) => text(dc, &pill_text(&q), at, pal().text, DT_LEFT),
-                None => text(dc, t!("Поиск", "Search", ar: "البحث", ja: "検索", pt: "Pesquisar", zh: "搜索", es: "Buscar", de: "Suche", fr: "Recherche", tr: "Ara", tw: "搜尋", ko: "검색", uk: "Пошук"), at, pal().dim, DT_LEFT),
-            }
-            SelectObject(dc, f_glyph);
+            search_field(dc, rc, f_glyph);
             continue;
         }
-        glow(dc, k, hot == k, icon_cell, pal().bg, pal().hover, sc(8));
-        text(dc, glyph, icon_cell, if hot == k { pal().text } else { mix(pal().dim, pal().text, 0.5) }, DT_CENTER);
-        SelectObject(dc, f_glyph);
+        let rc = cell(at, len);
+        glow(dc, k, hot == k, rc, pal().bg, pal().hover, sc(8));
+        lead_icon(dc, glyph, rc, hot == k, f_glyph);
     }
 }

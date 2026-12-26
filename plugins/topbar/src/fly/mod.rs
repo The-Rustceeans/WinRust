@@ -44,7 +44,7 @@ use actions::launch; // ours, not the bar's of the same name
 use hover::*;
 use layout::*;
 use open::*;
-pub(crate) use open::preview_start_settings;
+pub(crate) use open::{move_over_second_pill, preview_start_settings};
 use panel::*;
 use pos::*;
 use pos::ORDER; // ours, not the bar's of the same name

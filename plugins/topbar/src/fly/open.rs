@@ -252,3 +252,18 @@ fn show_panel(k: Kind, catalog: Option<std::thread::JoinHandle<()>>, activate: b
 
 // ---------- actions ----------
 
+/// `move_over_pill` for another monitor's `bar`: the just opened Start over its search field, whose left edge is at screen
+/// `x` (in that monitor's real pixels).
+pub(crate) fn move_over_second_pill(bar: HWND, x: i32, top: bool) {
+    if !is_open(Kind::Start) { return; }
+    unsafe {
+        at_bar(bar, |b| {
+            place_at_bar(Kind::Start, bar, b, top);
+            let (w, h) = (sc(size(Kind::Start).0), sc(size(Kind::Start).1));
+            // the bar is as wide as its monitor
+            let (x, y) = (x.min(b.right - w - sc(8)).max(b.left + sc(8)), FIN.get().1);
+            FIN.set((x, y));
+            settle(Kind::Start, x, y, w, h);
+        });
+    }
+}

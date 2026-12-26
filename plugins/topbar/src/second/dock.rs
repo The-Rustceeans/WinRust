@@ -16,6 +16,7 @@ pub(super) const EDGE_TIMER: usize = 44;
 #[derive(Clone, Copy, Default, Debug, PartialEq)]
 pub(crate) struct Hides {
     pub(crate) start: bool,
+    pub(crate) search: bool,
     pub(crate) tray: bool,
     pub(crate) clock: bool,
     pub(crate) widgets: bool,
@@ -67,6 +68,7 @@ unsafe fn with_cells<R>(mon: isize, f: impl FnOnce(&[usize]) -> R) -> R {
     let list = cells(&entries(), own, crate::opt(crate::Opt::SecondNoPins) != 0);
     let hides = Hides {
         start: crate::opt(crate::Opt::SecondNoStart) != 0,
+        search: crate::opt(crate::Opt::SecondNoSearch) != 0,
         tray: crate::opt(crate::Opt::SecondNoTray) != 0,
         clock: crate::opt(crate::Opt::SecondNoClock) != 0,
         widgets: crate::opt(crate::Opt::SecondNoWidgets) != 0,

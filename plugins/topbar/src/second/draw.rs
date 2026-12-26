@@ -66,7 +66,7 @@ pub(super) unsafe fn paint(hwnd: HWND) {
 }
 
 unsafe fn paint_horiz(hwnd: HWND, dc: HDC, cr: RECT, fonts: [HFONT; 4]) {
-    let [_, f_small, _, f_bold] = fonts;
+    let [_, f_small, f_glyph, f_bold] = fonts;
 
     let (top, bot) = (bar_btn_inset(), cr.bottom - bar_btn_inset());
     let mid = (top + bot) / 2;
@@ -125,6 +125,9 @@ unsafe fn paint_horiz(hwnd: HWND, dc: HDC, cr: RECT, fonts: [HFONT; 4]) {
             }
         }
     });
+    if let Some((left, len)) = search::span(&list, &slots) {
+        search::paint(dc, RECT { left, top, right: left + len, bottom: bot }, hot == SEARCH, f_glyph);
+    }
 
     if side.tray {
         let cell = |k: usize| {

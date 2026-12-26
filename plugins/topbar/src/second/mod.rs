@@ -223,6 +223,7 @@ mod clock_width;
 mod draw;
 mod layout;
 mod monitors;
+mod search;
 mod vertical;
 mod wnd;
 #[cfg(test)]

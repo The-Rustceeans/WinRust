@@ -144,7 +144,7 @@ pub(crate) fn preview_pos(
 
 /// Paints a Left/Right secondary bar: stacked buttons, tray chevron/icons, and 2-line (or 3-line with week) clock.
 pub(super) unsafe fn paint_vert(hwnd: HWND, dc: HDC, cr: RECT, fonts: [HFONT; 4]) {
-    let [f_txt, f_small, _, f_bold] = fonts;
+    let [f_txt, f_small, f_glyph, f_bold] = fonts;
     let (lft, rgt) = (sc(6), cr.right - sc(6));
     let cx = (lft + rgt) / 2;
     let left = i18n::style::side() == i18n::style::Side::Left;
@@ -207,6 +207,9 @@ pub(super) unsafe fn paint_vert(hwnd: HWND, dc: HDC, cr: RECT, fonts: [HFONT; 4]
             }
         }
     });
+    if let Some((top, len)) = search::span(&list, &slots) {
+        search::paint(dc, RECT { left: lft, top, right: rgt, bottom: top + len }, hot == SEARCH, f_glyph);
+    }
 
     if side.width() > 0 {
         let sep_y = cr.bottom - side.width() - sc(3);

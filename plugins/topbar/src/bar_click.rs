@@ -11,7 +11,7 @@ pub(crate) unsafe fn click(h: i32, left: bool, mid: bool) {
     match h {
         // the wide pill is a search field itself: typing goes into it, the results open over it (#228)
         SEARCH if left && lead_keys().iter().filter(|&&k| k == SEARCH).count() > 1 => {
-            fly::toggle(fly::Kind::Start);
+            fly::toggle_click(fly::Kind::Start);
             let bar = BAR.load(Relaxed) as HWND;
             let (mut r, mut c): (RECT, RECT) = (zeroed(), zeroed());
             GetWindowRect(bar, &mut r);
@@ -29,10 +29,10 @@ pub(crate) unsafe fn click(h: i32, left: bool, mid: bool) {
                 if !open_launcher() {
                     // killed: restart it; faked Alt+Space opens the window menu (#291)
                     let _ = i18n::launch::program(&exe.to_string_lossy());
-                    fly::toggle(fly::Kind::Start);
+                    fly::toggle_click(fly::Kind::Start);
                 }
             } else {
-                fly::toggle(fly::Kind::Start);
+                fly::toggle_click(fly::Kind::Start);
             }
         }
         // virtual desktops (#83). Task View lives in explorer's shell: without it Win+Tab does nothing (#120), so the button
