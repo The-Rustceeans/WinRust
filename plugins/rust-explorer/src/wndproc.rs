@@ -81,6 +81,7 @@ pub(crate) unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARA
                     reload_wall(); // monitors came, went or changed resolution: each one gets its picture again
                     let (vx, vy, vw, vh) = virt();
                     SetWindowPos(h, HWND_BOTTOM, vx, vy, vw, vh, SWP_NOACTIVATE); // WM_SIZE lays out
+                    desk::invalidate_wallpaper_host();
                     desk_alpha::invalidate_wallpaper(ST.with_borrow(|st| st.list));
                     InvalidateRect(h, ptr::null(), 1);
                 } else if wp == SPI_SETDESKWALLPAPER as usize {
@@ -117,7 +118,7 @@ pub(crate) unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARA
                 let (cw, ch) = ((lp & 0xFFFF) as i32, ((lp >> 16) & 0xFFFF) as i32);
                 if desk() {
                     place_desk_list(list);
-                    desk::size_workerw(cw, ch);
+                    desk::size_workerw(h, cw, ch);
                     desk::check_live(h, list);
                 } else {
                     static WAS_MINIMIZED: AtomicBool = AtomicBool::new(false);
@@ -175,12 +176,8 @@ pub(crate) unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARA
             // WM_DEVICECHANGE: a drive came or went (device tree changed, arrival, removal): debounce so bus resets don't stall (#186)
             0x0219 if !desk() && matches!(wp, 0x0007 | 0x8000 | 0x8004) => { SetTimer(h, 9, 400, None); 1 }
             WM_ERASEBKGND if desk() && desk::erase(wp as _, h) => 1,
-            WM_WINDOWPOSCHANGING if desk() => { // the desktop never rises above other windows
-                let wp = &mut *(lp as *mut WINDOWPOS);
-                wp.hwndInsertAfter = HWND_BOTTOM;
-                wp.flags |= SWP_NOACTIVATE;
-                0
-            }
+            WM_WINDOWPOSCHANGING if desk() => { desk::on_windowposchanging(h, lp as *mut WINDOWPOS); 0 }
+            WM_WINDOWPOSCHANGED if desk() => { desk::on_windowposchanged(h, lp as *const WINDOWPOS); DefWindowProcW(h, m, wp, lp) }
             WM_DRAWITEM | WM_MEASUREITEM if menu::message(h, m, lp) => 1,
             WM_INITMENUPOPUP => {
                 let result = sh::menu_msg(m, wp, lp);
@@ -403,7 +400,7 @@ pub(crate) unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARA
             // offers to shut down; DefWindowProcW would destroy the desktop, wallpaper and icons included (#189)
             WM_CLOSE if desk() => { power::ask(); 0 }
             WM_CLOSE if defer_move_close() || defer_job_close(h) => 0,
-            WM_DESTROY => { fences::trace("chrome WM_DESTROY (main window destroyed -> quit)"); wm::NETWORK_NAV.bump(); wm::LISTING.bump(); cancel_dir_sizes(); if !desk() && GetWindowLongW(h, GWL_STYLE) as u32 & WS_OVERLAPPEDWINDOW != 0 { save_place(h); } clipcue::leave(h); shellwin::revoke(); PostQuitMessage(0); 0 }
+            WM_DESTROY => { fences::trace("chrome WM_DESTROY (main window destroyed -> quit)"); wm::NETWORK_NAV.bump(); wm::LISTING.bump(); cancel_dir_sizes(); if desk() { desk::destroy_hosts(); } else if GetWindowLongW(h, GWL_STYLE) as u32 & WS_OVERLAPPEDWINDOW != 0 { save_place(h); } clipcue::leave(h); shellwin::revoke(); PostQuitMessage(0); 0 }
             _ => DefWindowProcW(h, m, wp, lp),
         }
     }

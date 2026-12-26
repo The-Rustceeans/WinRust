@@ -8,6 +8,13 @@ use windows_sys::{
     Win32::{Foundation::{HWND, LPARAM}, Graphics::{Dwm::DwmGetWindowAttribute, Gdi::{GetMonitorInfoW, MONITORINFO, MONITOR_DEFAULTTONULL, MonitorFromWindow}}, UI::WindowsAndMessaging::*},
 };
 
+mod host;
+pub use host::{
+    DESKTOP_PROP, DesktopTopology, RAISED_DESKTOP_BUILD, desktop_topology, desktop_topology_for_build,
+    find_wallpaper_host, find_winrust_desktop, is_live_wallpaper_exe, is_shell_app_runtime_exe, is_window_above,
+    is_winrust_desktop_exe, is_winrust_desktop_title, notify_wallpaper_apps_shell_ready, sink_shell_app_runtime_below,
+};
+
 /// Each toggle remembers only its own windows. A press takes the list out while it works.
 static HIDDEN: Mutex<Toggle> = Mutex::new(Toggle::EMPTY);
 static PRIMARY: Mutex<Toggle> = Mutex::new(Toggle::EMPTY);
@@ -283,19 +290,8 @@ fn eligible(h: HWND) -> bool {
         let mut cloaked = 0u32; // DWMWA_CLOAKED: UWP ghosts that are "visible" but not on screen
         DwmGetWindowAttribute(h, 14, &mut cloaked as *mut _ as _, 4);
         let ex = GetWindowLongW(h, GWL_EXSTYLE) as u32;
-        IsWindowVisible(h) != 0 && window_list::app_style(ex) && cloaked == 0 && window_list::owner_allows(!GetWindow(h, GW_OWNER).is_null(), ex) && window_list::listed(GetWindowTextLengthW(h) > 0, ex, GetWindowLongW(h, GWL_STYLE) as u32) && !is_desktop(h)
+        IsWindowVisible(h) != 0 && window_list::app_style(ex) && cloaked == 0 && window_list::owner_allows(!GetWindow(h, GW_OWNER).is_null(), ex) && window_list::listed(GetWindowTextLengthW(h) > 0, ex, GetWindowLongW(h, GWL_STYLE) as u32) && !host::is_desktop(h)
     }
-}
-
-/// The desktop itself (Explorer's, or the rust-explorer one, which also registers as "Progman") must never be minimized.
-fn is_desktop(h: HWND) -> bool {
-    let mut cls = [0u16; 32];
-    let n = unsafe { GetClassNameW(h, cls.as_mut_ptr(), cls.len() as i32) } as usize;
-    is_desktop_class(&String::from_utf16_lossy(&cls[..n]))
-}
-
-fn is_desktop_class(c: &str) -> bool {
-    matches!(c, "Progman" | "WorkerW")
 }
 
 #[cfg(test)]
@@ -304,8 +300,8 @@ mod tests {
 
     #[test]
     fn desktop_classes() {
-        assert!(super::is_desktop_class("Progman"));
-        assert!(!super::is_desktop_class("Notepad"));
+        assert!(super::host::is_desktop_class("Progman"));
+        assert!(!super::host::is_desktop_class("Notepad"));
     }
 
     #[test]

@@ -2,7 +2,7 @@
 
 use super::{RUN, RUN_NAME, SCREEN, Video, is_video, own, own_dir, screen_text};
 use crate::*;
-use std::path::{Path, PathBuf};
+use std::{path::{Path, PathBuf}, sync::atomic::{AtomicU64, Ordering}};
 use winrust_common::live_wallpaper::{Live, displays};
 
 /// Wallpaper Engine's Steam app id.
@@ -84,33 +84,54 @@ pub(super) fn same(item: &str, selected: &str) -> bool {
     }
 }
 
+static SELECTED_GEN: AtomicU64 = AtomicU64::new(0);
+
+fn bump_selected_cache() {
+    SELECTED_GEN.fetch_add(1, Ordering::Relaxed);
+}
+
+fn parse_monitor_entries(raw: impl IntoIterator<Item = (usize, Option<String>)>) -> Vec<(usize, String)> {
+    raw.into_iter().filter_map(|(i, file)| file.map(|f| (i, f))).collect()
+}
+
+fn shown_for_screen(monitors: &[(usize, String)], screen: usize) -> Vec<String> {
+    match screen {
+        0 => monitors.iter().filter(|(_, f)| !f.is_empty()).map(|(_, f)| f.clone()).collect(),
+        n => monitors.iter().find(|(idx, _)| *idx == n - 1).filter(|(_, f)| !f.is_empty()).map(|(_, f)| vec![f.clone()]).unwrap_or_default(),
+    }
+}
+
+fn matching_monitors(monitors: &[(usize, String)], target: &str) -> Vec<usize> {
+    monitors.iter().filter(|(_, shown)| !shown.is_empty() && same(target, shown)).map(|(i, _)| *i).collect()
+}
+
 /// What Wallpaper Engine shows on each of its monitors (Monitor0, Monitor1, …), from its config.json for this Windows user.
-fn engine_selected(exe: &Path) -> Vec<String> {
-    thread_local! { static SEEN: std::cell::RefCell<(Option<std::time::Instant>, Vec<String>)> = const { std::cell::RefCell::new((None, Vec::new())) } }
-    // drawn for every row of the list: looked at again at most twice a second
-    if let Some(v) = SEEN.with_borrow(|(at, v)| at.filter(|a| a.elapsed().as_millis() < 500).map(|_| v.clone())) {
+fn engine_selected(exe: &Path) -> Vec<(usize, String)> {
+    thread_local! { static SEEN: std::cell::RefCell<(u64, Option<std::time::Instant>, Vec<(usize, String)>)> = const { std::cell::RefCell::new((0, None, Vec::new())) } }
+    let cur = SELECTED_GEN.load(Ordering::Relaxed);
+    // drawn for every row of the list: looked at again at most twice a second unless invalidated
+    if let Some(v) = SEEN.with_borrow(|(seen_gen, at, v)| (*seen_gen == cur).then_some(()).and(at.filter(|a| a.elapsed().as_millis() < 500)).map(|_| v.clone())) {
         return v;
     }
-    let v: Vec<String> = (|| {
+    let v: Vec<(usize, String)> = (|| {
         use windows::core::HSTRING;
         let cfg = json(&exe.parent()?.join("config.json"))?;
         let user = std::env::var("USERNAME").unwrap_or_default();
         let mine = cfg.GetNamedObject(&HSTRING::from(user)).ok()?;
         let picked = mine.GetNamedObject(&"general".into()).ok()?.GetNamedObject(&"wallpaperconfig".into()).ok()?.GetNamedObject(&"selectedwallpapers".into()).ok()?;
-        Some((0..16).map_while(|i| picked.GetNamedObject(&HSTRING::from(format!("Monitor{i}"))).ok()).map(|m| m.GetNamedString(&"file".into()).map(|s| s.to_string()).unwrap_or_default()).collect())
+        Some(parse_monitor_entries((0..16).map(|i| {
+            let file = picked.GetNamedObject(&HSTRING::from(format!("Monitor{i}"))).ok().map(|m| m.GetNamedString(&"file".into()).map(|s| s.to_string()).unwrap_or_default());
+            (i, file)
+        })))
     })()
     .unwrap_or_default();
-    SEEN.set((Some(std::time::Instant::now()), v.clone()));
+    SEEN.set((cur, Some(std::time::Instant::now()), v.clone()));
     v
 }
 
 /// The wallpapers Wallpaper Engine shows on the `screen`th display (all of them for 0).
 pub(super) fn engine_shown(exe: &Path, screen: usize) -> Vec<String> {
-    let all = engine_selected(exe);
-    match screen {
-        0 => all,
-        n => all.into_iter().nth(n - 1).into_iter().collect(),
-    }
+    shown_for_screen(&engine_selected(exe), screen)
 }
 
 /// The still picture of a wallpaper Wallpaper Engine plays: its project's preview, a video of the user's own itself.
@@ -123,10 +144,29 @@ pub(super) fn engine_preview(file: &str) -> Option<PathBuf> {
     project(dir).and_then(|p| p.preview).or_else(|| ["preview.jpg", "preview.gif", "preview.png"].iter().map(|n| dir.join(n)).find(|p| p.is_file()))
 }
 
+fn engine_running() -> bool {
+    ["wallpaper64.exe", "wallpaper32.exe"].iter().any(|n| !winrust_common::proc::pids(n).is_empty())
+}
+
+fn run_engine_control(exe: &Path, args: &[&str]) {
+    use std::{os::windows::process::CommandExt, process::Stdio};
+    const NO_WINDOW: u32 = 0x0800_0000;
+    if winrust_common::proc::elevated() {
+        winrust_common::launch::executable_args(exe, args);
+        std::thread::sleep(std::time::Duration::from_millis(250));
+        return;
+    }
+    let mut cmd = std::process::Command::new(exe);
+    cmd.args(args).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).creation_flags(NO_WINDOW);
+    if let Some(dir) = exe.parent().filter(|p| !p.as_os_str().is_empty()) {
+        cmd.current_dir(dir);
+    }
+    let _ = cmd.status();
+}
+
 /// Has Wallpaper Engine play `video` on the chosen display, or take its wallpaper away (None). Our own player steps
 /// aside; a Wallpaper Engine that is not running is started first. On a thread: starting it takes seconds.
 pub(super) fn engine_play(exe: &Path, video: Option<&str>) {
-    use std::os::windows::process::CommandExt;
     let mut live = Live::load();
     if live.active() {
         live.set_video(None, "");
@@ -139,55 +179,47 @@ pub(super) fn engine_play(exe: &Path, video: Option<&str>) {
     };
     let (exe, video) = (exe.to_path_buf(), video.map(str::to_string));
     std::thread::spawn(move || {
-        const NO_WINDOW: u32 = 0x0800_0000;
-        let running = || ["wallpaper64.exe", "wallpaper32.exe"].iter().any(|n| !winrust_common::proc::pids(n).is_empty());
-        if !running() {
+        if !engine_running() {
             if video.is_none() {
                 return; // nothing shows: nothing to take away
             }
-            let _ = std::process::Command::new(&exe).creation_flags(NO_WINDOW).spawn();
+            winrust_common::launch::executable_args(&exe, &["-silent"]);
             let started = (0..40).any(|_| {
                 std::thread::sleep(std::time::Duration::from_millis(500));
-                running()
+                engine_running()
             });
             if !started {
                 return;
             }
             std::thread::sleep(std::time::Duration::from_secs(3)); // it answers commands once its window is up
         }
+        bump_selected_cache();
         for m in monitors {
             let m = m.to_string();
             let args: Vec<&str> = match &video {
                 Some(v) => vec!["-control", "openWallpaper", "-file", v, "-monitor", &m],
                 None => vec!["-control", "closeWallpaper", "-monitor", &m],
             };
-            let _ = std::process::Command::new(&exe).args(args).creation_flags(NO_WINDOW).status();
+            run_engine_control(&exe, &args);
         }
+        bump_selected_cache();
     });
 }
 
 /// Stops Wallpaper Engine on any monitor currently displaying `target` (never launches it).
 /// Returns whether any monitor matched.
 pub(crate) fn engine_stop_if(exe: &Path, target: &Path) -> bool {
-    use std::os::windows::process::CommandExt;
     let target_s = target.to_string_lossy();
-    let monitors: Vec<usize> = engine_selected(exe)
-        .into_iter()
-        .enumerate()
-        .filter(|(_, shown)| same(&target_s, shown))
-        .map(|(i, _)| i)
-        .collect();
+    let monitors = matching_monitors(&engine_selected(exe), &target_s);
     if monitors.is_empty() {
         return false;
     }
-    const NO_WINDOW: u32 = 0x0800_0000;
-    if ["wallpaper64.exe", "wallpaper32.exe"].iter().any(|n| !winrust_common::proc::pids(n).is_empty()) {
+    if engine_running() {
         for m in monitors {
-            let _ = std::process::Command::new(exe)
-                .args(["-control", "closeWallpaper", "-monitor", &m.to_string()])
-                .creation_flags(NO_WINDOW)
-                .status();
+            let m = m.to_string();
+            run_engine_control(exe, &["-control", "closeWallpaper", "-monitor", &m]);
         }
+        bump_selected_cache();
     }
     true
 }
@@ -215,4 +247,60 @@ pub(super) fn engine_rows(mut rows: Vec<Row>, exe: &Path) -> Vec<Row> {
     rows.push(Row::Header("Wallpaper Engine".into()));
     super::grid(&mut rows, workshop(exe));
     rows
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{matching_monitors, parse_monitor_entries, shown_for_screen};
+
+    #[test]
+    fn parse_monitor_entries_keeps_indices_across_gaps() {
+        let entries = parse_monitor_entries([
+            (0, Some("D:/Steam/431960/100/scene.pkg".into())),
+            (1, None),
+            (2, Some("C:/Users/me/Videos/WinRust Wallpapers/Rain.mp4".into())),
+            (3, None),
+            (4, Some(String::new())),
+        ]);
+        assert_eq!(entries, vec![
+            (0, "D:/Steam/431960/100/scene.pkg".into()),
+            (2, "C:/Users/me/Videos/WinRust Wallpapers/Rain.mp4".into()),
+            (4, String::new()),
+        ]);
+
+        let leading_gap = parse_monitor_entries([(0, None), (1, Some("C:/a.mp4".into()))]);
+        assert_eq!(leading_gap, vec![(1, "C:/a.mp4".into())]);
+    }
+
+    #[test]
+    fn shown_for_screen_uses_actual_monitor_indices() {
+        let monitors = vec![
+            (0, "D:/Steam/431960/100/scene.pkg".into()),
+            (2, "C:/Users/me/Videos/WinRust Wallpapers/Rain.mp4".into()),
+            (3, String::new()),
+        ];
+        assert_eq!(shown_for_screen(&monitors, 0), vec![
+            "D:/Steam/431960/100/scene.pkg".to_string(),
+            "C:/Users/me/Videos/WinRust Wallpapers/Rain.mp4".to_string(),
+        ]);
+        assert_eq!(shown_for_screen(&monitors, 1), vec!["D:/Steam/431960/100/scene.pkg".to_string()]);
+        assert!(shown_for_screen(&monitors, 2).is_empty(), "missing Monitor1 must not shift Monitor2");
+        assert_eq!(shown_for_screen(&monitors, 3), vec!["C:/Users/me/Videos/WinRust Wallpapers/Rain.mp4".to_string()]);
+        assert!(shown_for_screen(&monitors, 4).is_empty(), "empty Monitor3 entry counts as none");
+    }
+
+    #[test]
+    fn matching_monitors_returns_real_indices_for_projects_and_videos() {
+        let monitors = vec![
+            (0, "D:/Steam/431960/100/scene.pkg".into()),
+            (2, "D:/Steam/431960/200/index.html".into()),
+            (4, "C:/Users/me/Videos/WinRust Wallpapers/Rain.mp4".into()),
+            (5, String::new()),
+        ];
+        assert_eq!(matching_monitors(&monitors, r"D:\Steam\431960\200\project.json"), vec![2]);
+        assert_eq!(matching_monitors(&monitors, r"D:\Steam\431960\100\project.json"), vec![0]);
+        assert_eq!(matching_monitors(&monitors, r"C:\Users\me\Videos\WinRust Wallpapers\Rain.mp4"), vec![4]);
+        assert!(matching_monitors(&monitors, r"C:\Users\me\Videos\WinRust Wallpapers\Other.mp4").is_empty());
+        assert!(matching_monitors(&monitors, "").is_empty());
+    }
 }

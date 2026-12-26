@@ -28,15 +28,6 @@ thread_local! {
     static DRAG_FROM: Cell<Option<(i32, i32)>> = const { Cell::new(None) }; // our own icon drag: where it started (list coords)
     static DROP_AT: Cell<Option<(i32, i32)>> = const { Cell::new(None) }; // ...and where it was dropped (screen coords)
     static PREVIEW: RefCell<Option<DragPreview>> = const { RefCell::new(None) };
-    static WORKERW: Cell<isize> = const { Cell::new(0) };
-}
-
-/// The live-wallpaper window follows the desktop's size (monitors added, removed or resized).
-pub unsafe fn size_workerw(cw: i32, ch: i32) {
-    let ww = WORKERW.get() as HWND;
-    if !ww.is_null() && IsWindow(ww) != 0 {
-        MoveWindow(ww, 0, 0, cw, ch, 1);
-    }
 }
 
 pub fn pos_file() -> PathBuf {
@@ -283,7 +274,11 @@ mod wallpaper_we;
 pub use drag::{drag_end, drag_icon, drag_preview_begin, drag_start, dragging, dropped_here, forget_if_cancelled};
 pub(super) use drag::{drag_update_preview_at, hide_preview_ghost};
 pub(crate) use place::expect_new_at;
-pub use wallpaper::{check_live, check_work_area, context_key, context_menu, defview_proc, erase, list_offset, place_list, spawn_workerw, work_area_changed, workerw_proc};
+pub use wallpaper::{
+    check_live, check_work_area, context_key, context_menu, defview_proc, desktop_ex_style, destroy_hosts, erase,
+    init_hosts, invalidate_wallpaper_host, is_desktop_hwnd, list_offset, on_windowposchanged, on_windowposchanging,
+    place_list, size_workerw, spawn_workerw, work_area_changed, workerw_proc,
+};
 #[cfg(test)]
 use wallpaper::wallpaper_region;
 
