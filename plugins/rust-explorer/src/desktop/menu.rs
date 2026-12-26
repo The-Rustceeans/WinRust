@@ -1,6 +1,6 @@
 //! Desktop background right-click menu.
 use crate::*;
-use super::{bin_hidden, desktop_label_size, desktop_scale, icons_hidden, set_desktop_label_size, set_desktop_scale, set_icons_hidden, toggle_bin_hidden, desktop_menu_theme, DESKTOP_SIZES, LABEL_SIZES};
+use super::{desktop_label_size, desktop_scale, icons_hidden, set_desktop_label_size, set_desktop_scale, set_icons_hidden, desktop_menu_theme, DESKTOP_SIZES, LABEL_SIZES};
 
 /// "Show the full Windows menu on right-click" replaces WinRust's background menu with Windows'
 /// on the desktop (#2584) and on right-clicked real folders (#2882); the 3-lines toolbar button
@@ -159,7 +159,12 @@ pub(crate) unsafe fn bg_menu(h: HWND, at: Option<POINT>) {
         menu::item(view, 11, "\u{E80A}", t!("Выровнять значки", "Arrange icons", ar: "ترتيب الرموز", ja: "アイコンの整列", pt: "Alinhar ícones", zh: "排列图标", es: "Organizar íconos", de: "Symbole anordnen", fr: "Organiser les icônes", tr: "Simgeleri düzenle", tw: "排列圖示", uk: "Упорядкувати значки"), false);
         let lbl = if icons_hidden() { t!("Показать значки рабочего стола", "Show desktop icons", ar: "إظهار رموز سطح المكتب", ja: "デスクトップ アイコンを表示", pt: "Mostrar ícones da área de trabalho", zh: "显示桌面图标", es: "Mostrar íconos del escritorio", de: "Desktopsymbole anzeigen", fr: "Afficher les icônes du bureau", tr: "Masaüstü simgelerini göster", tw: "顯示桌面圖示", uk: "Показувати значки робочого стола") } else { t!("Скрыть значки рабочего стола", "Hide desktop icons", ar: "إخفاء رموز سطح المكتب", ja: "デスクトップ アイコンを非表示", pt: "Ocultar ícones da área de trabalho", zh: "隐藏桌面图标", es: "Ocultar íconos del escritorio", de: "Desktopsymbole ausblenden", fr: "Masquer les icônes du bureau", tr: "Masaüstü simgelerini gizle", tw: "隱藏桌面圖示", uk: "Приховати значки робочого стола") };
         menu::item(view, 7, "\u{E7B3}", lbl, false);
-        menu::item(view, 45, "\u{E74D}", t!("Показать корзину", "Show Recycle Bin", ar: "إظهار سلة المحذوفات", ja: "ごみ箱を表示", pt: "Mostrar Lixeira", zh: "显示回收站", es: "Mostrar Papelera de reciclaje", de: "Papierkorb anzeigen", fr: "Afficher la Corbeille", tr: "Geri Dönüşüm Kutusu'nu göster", tw: "顯示資源回收筒", ko: "휴지통 표시", uk: "Показати Кошик"), !bin_hidden());
+        super::bin_icon::sync_desktop(h);
+        if super::bin_icon::forced_hidden() {
+            menu::item_off(view, 45, "\u{E74D}", super::bin_icon::label());
+        } else {
+            menu::item(view, 45, "\u{E74D}", super::bin_icon::label(), super::bin_icon::shown());
+        }
         menu::item(view, 63, "\u{E74D}", ask_delete::label(), ask_delete::on());
         menu::item(view, viewmode::ICONS_ONLY, "\u{E8A5}", icons_only::label(), icons_only::on());
         menu::item(view, 44, "\u{E790}", t!("Стиль WinRust для меню значков", "Use WinRust theme for icon menus", ar: "استخدام سمة WinRust لقوائم الرموز",
@@ -200,7 +205,8 @@ pub(crate) unsafe fn bg_menu(h: HWND, at: Option<POINT>) {
             }
             return;
         }
-        45 => toggle_bin_hidden(), // the reload below adds or removes the Recycle Bin row (#1073)
+        4 if desk() => { super::bin_icon::reload(); }
+        45 => { super::bin_icon::toggle(h); return; } // syncs HKCU HideDesktopIcons and reloads desktop (#3287)
         56 => { fences::create(h, Some(at)); return; } // a new fence next to the pointer
         _ if (viewmode::FIRST..=viewmode::CHECKS).contains(&(id as usize)) => return viewmode::pick(h, id as usize),
         _ if (ownstyle::FIRST..=ownstyle::LAST).contains(&(id as usize)) => return ownstyle::pick(h, id as usize),

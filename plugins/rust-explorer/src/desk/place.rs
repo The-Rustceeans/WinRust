@@ -128,4 +128,32 @@ mod tests {
         assert_eq!(plan.placements, vec![(0, (1, 1))]);
         assert_eq!(plan.new_entries, vec![("New.txt".to_string(), (100, 90))]);
     }
+
+    #[test]
+    fn hiding_recycle_bin_keeps_its_saved_position_for_later_restore() {
+        let g = Grid::new(100, 90, &[(0, 0, 500, 360)]);
+        let old = HashMap::from([
+            (BIN.to_string(), (200, 90)),
+            ("Work".to_string(), (0, 0)),
+            ("notes.txt".to_string(), (0, 90)),
+        ]);
+        // Recycle Bin hidden: remaining items keep their saved cells and nothing rewrites desktop-icons.txt.
+        let hidden_names = vec!["Work".to_string(), "notes.txt".to_string()];
+        let mut taken = HashSet::new();
+        let mut later = Vec::new();
+        for (i, name) in hidden_names.iter().enumerate() {
+            match old.get(name).and_then(|&p| loose_cell(&g, p)).filter(|c| !taken.contains(c)) {
+                Some(c) => { taken.insert(c); }
+                None => later.push(i),
+            }
+        }
+        let plan = plan_later(&g, &hidden_names, &old, &later, &mut taken, None);
+        assert!(later.is_empty());
+        assert!(!plan.only_new);
+        assert!(plan.new_entries.is_empty());
+        assert_eq!(old.get(BIN), Some(&(200, 90)));
+
+        // Recycle Bin re-enabled: returns straight to its preserved saved cell (2, 1).
+        assert_eq!(old.get(BIN).and_then(|&p| loose_cell(&g, p)), Some((2, 1)));
+    }
 }
