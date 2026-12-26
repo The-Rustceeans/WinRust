@@ -103,7 +103,7 @@ fn save(dir: &Path, base: &str, ext: &str, bytes: &[u8]) -> io::Result<String> {
 
 pub(super) fn paste_data(h: HWND, dir: &Path) {
     if !dir.is_absolute() || !dir.is_dir() {
-        warn(h, t!("Для вставки выберите обычную папку", "Choose a file system folder to paste here", ar: "اختر مجلد نظام ملفات للصقه هنا", tw: "請選擇檔案系統中的資料夾以貼上內容", fr: "Choisissez un dossier du système de fichiers pour coller ici", de: "Wählen Sie zum Einfügen einen Ordner des Dateisystems", tr: "Buraya yapıştırmak için dosya sistemindeki bir klasörü seçin"));
+        warn(h, t!("Для вставки выберите обычную папку", "Choose a file system folder to paste here", es: "Elige una carpeta del sistema de archivos para pegar aquí", ar: "اختر مجلد نظام ملفات للصقه هنا", tw: "請選擇檔案系統中的資料夾以貼上內容", fr: "Choisissez un dossier du système de fichiers pour coller ici", de: "Wählen Sie zum Einfügen einen Ordner des Dateisystems", tr: "Buraya yapıştırmak için dosya sistemindeki bir klasörü seçin"));
         return;
     }
     let data = unsafe {
@@ -113,7 +113,7 @@ pub(super) fn paste_data(h: HWND, dir: &Path) {
         data
     };
     let Some((ext, bytes)) = data else { warn(h, &io::Error::from_raw_os_error(13).to_string()); return };
-    let base = t!("Буфер обмена", "Clipboard", ar: "الحافظة", tw: "剪貼簿", fr: "Presse-papiers", de: "Zwischenablage", tr: "Pano");
+    let base = t!("Буфер обмена", "Clipboard", es: "Portapapeles", ar: "الحافظة", tw: "剪貼簿", fr: "Presse-papiers", de: "Zwischenablage", tr: "Pano");
     match save(dir, base, &ext, &bytes) {
         Ok(name) => {
             record_created(&dir.join(&name), false);

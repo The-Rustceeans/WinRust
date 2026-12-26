@@ -10,7 +10,7 @@ pub(super) fn get(name: &str, default: u32) -> u32 {
 pub(super) fn put(name: &str, value: u32) {
     if !i18n::reg::set_dword(KEY, name, value) {
         unsafe {
-            MessageBoxW(WIN.get(), wide(t!("Не удалось сохранить параметр", "Could not save setting", ar: "تعذّر حفظ الإعداد", tw: "無法儲存設定", fr: "Impossible d’enregistrer le réglage", de: "Einstellung konnte nicht gespeichert werden", tr: "Ayar kaydedilemedi")).as_ptr(),
+            MessageBoxW(WIN.get(), wide(t!("Не удалось сохранить параметр", "Could not save setting", es: "No se pudo guardar el ajuste", ar: "تعذّر حفظ الإعداد", tw: "無法儲存設定", fr: "Impossible d’enregistrer le réglage", de: "Einstellung konnte nicht gespeichert werden", tr: "Ayar kaydedilemedi")).as_ptr(),
                 wide(title()).as_ptr(), MB_ICONERROR);
         }
     }

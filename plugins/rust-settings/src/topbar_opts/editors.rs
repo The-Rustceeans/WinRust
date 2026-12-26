@@ -151,7 +151,7 @@ pub(crate) fn run_action(hwnd: HWND, id: u8) -> Option<String> {
             st::reset_all();
             if !super::enhancements::reset() {
                 reload_topbar(0);
-                return Some(t!("Не удалось сбросить часть модификаций", "Some enhancements could not be reset", ar: "تعذّرت إعادة تعيين بعض التحسينات", tw: "部分增強功能無法重設", fr: "Certaines améliorations n’ont pas pu être réinitialisées", de: "Einige Erweiterungen konnten nicht zurückgesetzt werden", tr: "Bazı iyileştirmeler sıfırlanamadı").into());
+                return Some(t!("Не удалось сбросить часть модификаций", "Some enhancements could not be reset", es: "No se pudieron restablecer algunas mejoras", ar: "تعذّرت إعادة تعيين بعض التحسينات", tw: "部分增強功能無法重設", fr: "Certaines améliorations n’ont pas pu être réinitialisées", de: "Einige Erweiterungen konnten nicht zurückgesetzt werden", tr: "Bazı iyileştirmeler sıfırlanamadı").into());
             }
             reload_topbar(0);
             Some(t!("Настройки панели сброшены", "Topbar settings reset to defaults", ar: "أُعيد تعيين إعدادات Topbar إلى الافتراضيات", zh: "任务栏设置已恢复默认", tw: "工作列設定已恢復預設", es: "Configuración restablecida", ja: "設定を既定値に戻しました", pt: "Configurações restauradas", uk: "Налаштування панелі скинуто", fr: "Réglages de Topbar réinitialisés", de: "Topbar-Einstellungen zurückgesetzt", tr: "Topbar ayarları varsayılana döndürüldü").into())
