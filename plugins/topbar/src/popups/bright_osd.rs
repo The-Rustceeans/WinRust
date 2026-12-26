@@ -52,6 +52,12 @@ impl BrightWatch {
         true
     }
 
+    pub(super) fn note_level(&mut self, level: i32) {
+        if self.last.is_some() {
+            self.last = Some(level.clamp(0, 100));
+        }
+    }
+
     pub(super) fn cancel_poll(&mut self) {
         self.in_flight = false;
     }
@@ -123,6 +129,11 @@ pub(crate) fn poll_brightness_osd() {
     if !send_poll() {
         WATCH.with_borrow_mut(BrightWatch::cancel_poll);
     }
+}
+
+/// Updates the watcher's baseline after topbar itself changes brightness so the poll does not re-pop the OSD.
+pub(crate) fn note_brightness_level(level: i32) {
+    WATCH.with_borrow_mut(|w| w.note_level(level));
 }
 
 /// Consumes a completed background brightness query on the bar's UI thread.
@@ -258,5 +269,16 @@ mod tests {
         assert!(!w.begin_poll(2100, false));
         assert!(w.begin_poll(2100, true));
         assert_eq!(w.finish_poll(2100, Some((20, true)), true, false), None);
+    }
+
+    #[test]
+    fn note_level_prevents_duplicate_osd_after_self_adjustment() {
+        let mut w = BrightWatch::new();
+        assert!(w.begin_poll(1000, true));
+        assert_eq!(w.finish_poll(1000, Some((50, true)), true, false), None);
+
+        w.note_level(55);
+        assert!(w.begin_poll(1000 + POLL_MS, true));
+        assert_eq!(w.finish_poll(1500, Some((55, true)), true, false), None);
     }
 }

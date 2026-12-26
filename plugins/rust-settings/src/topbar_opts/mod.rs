@@ -71,6 +71,7 @@ const FLAGS: &[(usize, &str, bool)] = &[
     (85, "topbar-no-volume-keys.txt", true),
     (79, "topbar-no-device-battery.txt", true),
     (86, "topbar-wheel-volume-icon.txt", false),
+    (99, "topbar-wheel-brightness.txt", false),
     (87, "topbar-no-power-confirm.txt", true),
     (88, "topbar-classic-flyouts.txt", false),
     (80, "topbar-cal-clock.txt", false),
@@ -501,5 +502,31 @@ mod tests {
         assert_eq!(read_opt_in(&dir, "topbar-no-bar-hibernate.txt"), None);
         assert!(!dir.join("topbar-no-bar-hibernate.txt").exists());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn wheel_brightness_flag_is_unique_defaults_off_persists_and_resets() {
+        let mut seen = std::collections::HashSet::new();
+        for &(id, _, _) in FLAGS {
+            assert!(seen.insert(id), "duplicate flag id {id}");
+        }
+        assert!(FLAGS.contains(&(99, "topbar-wheel-brightness.txt", false)));
+        assert!(!(START_POWER_FLAG_BASE..=96).contains(&99));
+        assert_ne!(99, tiler::FLAG);
+        assert!(editors::extra_flag_state(99).is_none());
+        let dir = std::env::temp_dir().join(format!("wr_wheel_bright_opt_test_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        assert_eq!(read_opt_in(&dir, "topbar-wheel-brightness.txt"), None);
+        write_opt_in(&dir, "topbar-wheel-brightness.txt", 1);
+        assert_eq!(read_opt_in(&dir, "topbar-wheel-brightness.txt"), Some(1));
+        write_opt_in(&dir, "topbar-wheel-brightness.txt", 0);
+        assert_eq!(read_opt_in(&dir, "topbar-wheel-brightness.txt"), None);
+        assert!(!dir.join("topbar-wheel-brightness.txt").exists());
+        let _ = std::fs::remove_dir_all(&dir);
+        let windows = sections::rows_for(cards::TopbarView::Windows);
+        assert!(windows.iter().any(|r| matches!(r, Row::Hint(inner, _) if matches!(inner.as_ref(), Row::Switch(_, _, Op::BarFlag(99))))));
+        // Reset action 6 iterates FLAGS to remove every flag file.
+        assert!(include_str!("editors.rs").contains("for &(_, f, _) in FLAGS"));
     }
 }

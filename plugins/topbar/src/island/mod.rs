@@ -26,7 +26,7 @@ mod tick;
 mod wnd;
 
 use draw::*;
-pub(crate) use feed::{keys, note, remind, update};
+pub(crate) use feed::{brightness, keys, note, remind, update};
 use feed::{covered, poll_media, vol_glyph};
 use gfx::*;
 use layout::*;

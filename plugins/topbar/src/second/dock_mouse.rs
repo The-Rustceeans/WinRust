@@ -83,19 +83,33 @@ pub(crate) unsafe fn fly_pos((bar, anchor): (HWND, i32), fw: i32, fh: i32) -> Op
     Some(super::vertical::menu_pos(anchor, Some(m), br, fw, fh, sc(8), current_edge()))
 }
 
-/// The wheel, as on the main dock: the app's window over its button, when chosen, else the sound's volume.
-pub(super) unsafe fn wheel(hwnd: HWND, wp: WPARAM) {
+/// The wheel, as on the main dock: the app's window over its button, when chosen, else split brightness/volume or volume.
+pub(super) unsafe fn wheel(hwnd: HWND, wp: WPARAM, lp: LPARAM) {
     let h = if HOT.get().0 == hwnd { HOT.get().1 } else { NONE };
     if h == TASKVIEW {
         return; // the main dock steps through the desktops there; not a place to change the volume by accident
     }
     let wins = if h > 0 && crate::opt(crate::Opt::WheelWindow) != 0 { wins_here(hwnd, h) } else { Vec::new() };
-    let steps = crate::bar_input::wheel_notches(if wins.is_empty() { NONE } else { h }, wp);
+    let (wx, wy) = ((lp & 0xffff) as i16 as i32, ((lp >> 16) & 0xffff) as i16 as i32);
+    let mut r: RECT = zeroed();
+    GetWindowRect(hwnd, &mut r);
+    let target = crate::bar_wheel::wheel_target(wx, wy, r, false, h != VOL_I && crate::opt(crate::Opt::WheelBright) != 0);
+    let key = if !wins.is_empty() {
+        h
+    } else if target == crate::bar_wheel::WheelTarget::Brightness {
+        crate::bar_wheel::WHEEL_BRIGHT_KEY
+    } else {
+        NONE
+    };
+    let steps = crate::bar_input::wheel_notches(key, wp);
     if steps == 0 {
         return; // part of a notch, from a touchpad
     }
     if !wins.is_empty() {
         return crate::wheel_window(&wins, steps);
+    }
+    if target == crate::bar_wheel::WheelTarget::Brightness {
+        return crate::bar_wheel::add_brightness(hwnd, steps);
     }
     if !crate::bar_input::wheel_sets_volume(h, crate::opt(crate::Opt::WheelVolIcon) != 0) { return; }
     crate::status::add_volume(2 * steps);
