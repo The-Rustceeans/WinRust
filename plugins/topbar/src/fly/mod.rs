@@ -54,7 +54,7 @@ use wheel::*;
 use wnd::{proc, unfocused_unwatch, unfocused_watch};
 pub(crate) use wnd::on_external_foreground;
 pub use panel::{close, close_now, init, preview_start, toggle, toggle_click};
-pub(crate) use panel::{move_over_pill, preview_type, toggle_month, typed};
+pub(crate) use panel::{move_over_pill, preview_type, sweep_ghost, toggle_month, typed};
 pub(crate) use pos::{move_menu, move_to_bar};
 pub use state::{MItem, sleep_now};
 pub(crate) use state::{active_hwnd, menu_row_h, menu_width};

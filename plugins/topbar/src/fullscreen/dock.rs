@@ -124,6 +124,15 @@ pub(crate) fn hide_for_fullscreen(fullscreen: bool, revealed: bool) -> bool {
     fullscreen && !revealed
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum FullscreenBarFix { None, Slide, Hide }
+
+/// Reconciles a bar that stayed visible even though `FULLSCREEN` is already true.
+pub(crate) fn fullscreen_bar_fix(fs: bool, bar_p: f32, sliding: bool, visible: bool) -> FullscreenBarFix {
+    if !fs { return FullscreenBarFix::None; }
+    if bar_p > 0.0 { FullscreenBarFix::Slide } else if !sliding && visible { FullscreenBarFix::Hide } else { FullscreenBarFix::None }
+}
+
 #[cfg(test)]
 #[test]
 fn a_pointer_rounded_to_the_far_edge_is_still_on_the_screen() {
@@ -200,8 +209,15 @@ pub(crate) unsafe fn fs_update(hwnd: HWND) {
             place(hwnd);
         }
         bar_anim(hwnd);
-    } else if fs && popups::tip_is_osd() && popups::osd_suppressed() {
-        hide_tip(hwnd);
+    } else if fs {
+        match fullscreen_bar_fix(true, BAR_P.get(), bar_sliding(), IsWindowVisible(hwnd) != 0) {
+            FullscreenBarFix::Slide => bar_anim(hwnd),
+            FullscreenBarFix::Hide => { ShowWindow(hwnd, SW_HIDE); mac::corner_hide(); }
+            FullscreenBarFix::None => {}
+        }
+        if popups::tip_is_osd() && popups::osd_suppressed() {
+            hide_tip(hwnd);
+        }
     }
     // Keep the 250 ms watch on while auto-hide/dock/desktop-hide or a fullscreen window is active,
     // so web fullscreen exit is caught promptly even without ABN_FULLSCREENAPP (#3148).
@@ -272,5 +288,11 @@ fn bar_reveal_overrides_fullscreen_until_cleared() {
     clear_bar_reveal();
     assert!(!bar_revealed());
     assert!(hide_for_fullscreen(true, bar_revealed()));
+    assert_eq!(fullscreen_bar_fix(false, 1.0, false, true), FullscreenBarFix::None);
+    assert_eq!(fullscreen_bar_fix(true, 0.95, true, true), FullscreenBarFix::Slide);
+    assert_eq!(fullscreen_bar_fix(true, 1.0, false, true), FullscreenBarFix::Slide);
+    assert_eq!(fullscreen_bar_fix(true, 0.0, false, true), FullscreenBarFix::Hide);
+    assert_eq!(fullscreen_bar_fix(true, 0.0, true, true), FullscreenBarFix::None);
+    assert_eq!(fullscreen_bar_fix(true, 0.0, false, false), FullscreenBarFix::None);
 }
 

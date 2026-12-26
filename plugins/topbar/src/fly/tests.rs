@@ -845,4 +845,37 @@ mod classic_flyout_tests {
         CAL_MINI.set(prev_mini);
         set_cal_opts(prev[0], prev[1], prev[2]);
     }
+
+    #[test]
+    fn overdue_ghost_is_swept_and_external_destroy_clears_open_state() {
+        assert!(!panel::ghost_overdue(0, 10_000));
+        assert!(!panel::ghost_overdue(1_000, 1_499));
+        assert!(panel::ghost_overdue(1_000, 1_500));
+        assert!(panel::ghost_overdue(1_000, 30_000));
+        unsafe {
+            init(GetModuleHandleW(null()));
+            let cls = wide("topbar_fly");
+            let g = CreateWindowExW(WS_EX_TOOLWINDOW, cls.as_ptr(), null(), WS_POPUP, 0, 0, 1, 1, null_mut(), null_mut(), GetModuleHandleW(null()), null());
+            assert!(!g.is_null() && IsWindow(g) != 0);
+            let now = now_ms();
+            GHOST.set((g, now.saturating_sub(100), (0, 0)));
+            sweep_ghost();
+            assert_ne!(IsWindow(g), 0, "fresh ghost stays alive while fading");
+            GHOST.set((g, now.saturating_sub(600), (0, 0)));
+            sweep_ghost();
+            assert_eq!(IsWindow(g), 0, "overdue ghost is destroyed by sweep");
+            assert!(GHOST.get().0.is_null());
+
+            // External destruction (e.g. Alt+F4 -> WM_CLOSE -> DestroyWindow) clears open Start state.
+            let s = CreateWindowExW(WS_EX_TOOLWINDOW, cls.as_ptr(), null(), WS_POPUP, 0, 0, 1, 1, null_mut(), null_mut(), GetModuleHandleW(null()), null());
+            assert!(!s.is_null());
+            FH.set(s);
+            FLY.set(Some(Kind::Start));
+            START_HW.store(s as isize, Release);
+            DestroyWindow(s);
+            assert!(FH.get().is_null());
+            assert!(!is_open(Kind::Start));
+            assert!(start_hwnd().is_null());
+        }
+    }
 }

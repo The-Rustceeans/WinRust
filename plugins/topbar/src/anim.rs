@@ -60,6 +60,8 @@ impl BarSlide {
         let t = (now.saturating_sub(self.t0) as f32 / dur).clamp(0.0, 1.0);
         self.p0 + (self.target - self.p0) * t
     }
+
+    pub(super) fn overdue(self, now: u64) -> bool { self.progress(now) == self.target }
 }
 
 thread_local! {
@@ -187,9 +189,8 @@ pub(super) fn bar_target() -> f32 {
     if FULLSCREEN.load(Relaxed) || ((i18n::style::autohide() || mac_dock()) && DESK_HIDE.load(Relaxed)) { 0.0 } else { 1.0 }
 }
 
-pub(super) fn bar_sliding() -> bool {
-    BAR_SLIDE.get().is_some()
-}
+pub(super) fn bar_sliding() -> bool { BAR_SLIDE.get().is_some() }
+pub(super) unsafe fn bar_slide_overdue() -> bool { BAR_SLIDE.get().is_some_and(|s| s.overdue(now_ms())) }
 
 pub(super) fn should_start_slide(active: Option<BarSlide>, cur: f32, target: f32) -> bool {
     cur != target && !active.is_some_and(|s| s.target == target)
@@ -228,9 +229,7 @@ pub(super) unsafe fn bar_anim(hwnd: HWND) {
     let target = bar_target();
     let cur = BAR_P.get();
     if !should_start_slide(BAR_SLIDE.get(), cur, target) {
-        if cur == target {
-            finish_bar_slide(hwnd);
-        }
+        if cur == target { finish_bar_slide(hwnd); } else if bar_slide_overdue() { bar_step(hwnd); }
         return;
     }
     let (show_ms, hide_ms) = slide_durations();
@@ -317,6 +316,9 @@ mod tests {
         let dock_out = BarSlide { t0: 2000, p0: 1.0, target: 0.0, show_ms: 200.0, hide_ms: 150.0, last_pos: None };
         assert!((dock_out.progress(2075) - 0.5).abs() < 0.01);
         assert_eq!(dock_out.progress(2150), 0.0);
+        assert!(!dock_out.overdue(2149));
+        assert!(dock_out.overdue(2150));
+        assert!(dock_out.overdue(5000));
     }
 
     #[test]

@@ -76,6 +76,11 @@ unsafe fn poll_style_change(hwnd: HWND) {
     }
 }
 
+/// Defers timer work only during an active in-flight slide; an overdue slide self-heals instead of stalling status/windows.
+pub(crate) fn should_defer_for_slide(sliding: bool, overdue: bool) -> bool {
+    sliding && !overdue
+}
+
 pub(super) unsafe fn on_timer(hwnd: HWND, wp: WPARAM) {
     match wp {
         _ if wp == DIM_TIMER => dim::tick(hwnd),
@@ -212,8 +217,11 @@ pub(super) unsafe fn on_timer(hwnd: HWND, wp: WPARAM) {
             // EnumWindows / WM_GETICON / multi-bar repaints do not hitch the bar animation
             KillTimer(hwnd, 8);
             if bar_sliding() {
-                WIN_DIRTY.set(true);
-                return;
+                if should_defer_for_slide(true, bar_slide_overdue()) {
+                    WIN_DIRTY.set(true);
+                    return;
+                }
+                bar_step(hwnd);
             }
             WIN_DIRTY.set(false);
             hide_taskbar_if_shown();
@@ -225,8 +233,12 @@ pub(super) unsafe fn on_timer(hwnd: HWND, wp: WPARAM) {
             poll_style_change(hwnd); // catches direct style.txt / glass.txt edits without broadcast
             second::follow_hidden(); // a display taken off or put back on the list in rust-settings
             outside_click::sweep(); // expire a swallowed outside-click whose button-up was lost
+            fly::sweep_ghost(); // destroy any closing flyout whose fade timer stalled
             if bar_sliding() {
-                return;
+                if should_defer_for_slide(true, bar_slide_overdue()) {
+                    return;
+                }
+                bar_step(hwnd);
             }
             hide_taskbar_if_shown();
             desk_icons::ensure();
@@ -300,5 +312,13 @@ mod tests {
             style_transition(Some((Style::Normal, false)), (Style::Win11Dark, false)),
             StyleTransition { style_changed: true, stop_liquid_all: false, stop_liquid_gpu: false, release_mac: false }
         );
+    }
+
+    #[test]
+    fn overdue_slide_does_not_defer_status_or_window_ticks() {
+        assert!(!should_defer_for_slide(false, false));
+        assert!(!should_defer_for_slide(false, true));
+        assert!(should_defer_for_slide(true, false));
+        assert!(!should_defer_for_slide(true, true));
     }
 }

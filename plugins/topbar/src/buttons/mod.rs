@@ -21,7 +21,7 @@ mod layout;
 pub(crate) use build::{refresh_buttons, in_seen_order, mon_id, primary_n};
 #[cfg(test)]
 pub(crate) use build::by_monitor;
-pub(crate) use status::{refresh, refresh_windows, refresh_status, prune_eject_icons};
+pub(crate) use status::{on_power_broadcast, refresh, refresh_windows, refresh_status, prune_eject_icons};
 pub(crate) use status::win_meta;
 #[cfg(test)]
 pub(crate) use status::announce_due;

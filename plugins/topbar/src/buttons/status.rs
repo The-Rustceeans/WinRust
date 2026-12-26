@@ -65,6 +65,44 @@ pub(crate) fn should_poll_power_overlay(tick: u32, has_battery: bool, battery_sa
     has_battery && !battery_saver_flag && tick.is_multiple_of(5)
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum PowerAction { None, Battery, Resume }
+
+pub(crate) fn power_broadcast_action(wp: WPARAM) -> PowerAction {
+    match wp {
+        0x000A => PowerAction::Battery, // PBT_APMPOWERSTATUSCHANGE
+        0x0007 | 0x0012 => PowerAction::Resume, // PBT_APMRESUMESUSPEND | PBT_APMRESUMEAUTOMATIC
+        _ => PowerAction::None,
+    }
+}
+
+/// Handles `WM_POWERBROADCAST` on the bar window: refreshes battery immediately and re-syncs fullscreen/work-area on resume.
+pub(crate) unsafe fn on_power_broadcast(hwnd: HWND, wp: WPARAM) -> bool {
+    let act = power_broadcast_action(wp);
+    if act == PowerAction::None { return false; }
+    refresh_battery(true);
+    repaint_if_changed(hwnd, false);
+    if matches!(fly::open_kind(), Some(fly::Kind::Quick)) { fly::invalidate(); }
+    if act == PowerAction::Resume { reset_drift_gate(); fs_update(hwnd); }
+    true
+}
+
+/// Reads current battery percentage, AC status, charging flag, and battery saver state from Windows.
+pub(crate) unsafe fn refresh_battery(poll_overlay: bool) {
+    let mut p: SYSTEM_POWER_STATUS = zeroed();
+    let ok = GetSystemPowerStatus(&mut p) != 0 && p.BatteryFlag & 128 == 0 && p.BatteryLifePercent <= 100;
+    BAT.set(if ok { (p.BatteryLifePercent as i32, p.ACLineStatus == 1) } else { (-1, false) });
+    CHARGING.store(ok && p.BatteryFlag & 8 != 0, Relaxed);
+    let os_saver = ok && p.SystemStatusFlag == 1;
+    if os_saver {
+        SAVER.store(true, Relaxed);
+    } else if !ok {
+        SAVER.store(false, Relaxed);
+    } else if poll_overlay {
+        SAVER.store(winrust_common::power_mode::chosen() == Some(winrust_common::power_mode::Mode::Efficiency), Relaxed);
+    }
+}
+
 /// Everything polled once a second: battery, volume, wifi, explorer, dead tray icons.
 pub(crate) fn refresh_status() {
     let n = TICK.get();
@@ -77,18 +115,7 @@ pub(crate) fn refresh_status() {
         shelf::update(); // the notch's clock and apps
         second::notches();
         shelf::retop();
-        let mut p: SYSTEM_POWER_STATUS = zeroed();
-        let ok = GetSystemPowerStatus(&mut p) != 0 && p.BatteryFlag & 128 == 0 && p.BatteryLifePercent <= 100;
-        BAT.set(if ok { (p.BatteryLifePercent as i32, p.ACLineStatus == 1) } else { (-1, false) });
-        CHARGING.store(ok && p.BatteryFlag & 8 != 0, Relaxed);
-        let os_saver = ok && p.SystemStatusFlag == 1;
-        if os_saver {
-            SAVER.store(true, Relaxed);
-        } else if !ok {
-            SAVER.store(false, Relaxed);
-        } else if should_poll_power_overlay(n, ok, os_saver) {
-            SAVER.store(winrust_common::power_mode::chosen() == Some(winrust_common::power_mode::Mode::Efficiency), Relaxed);
-        }
+        refresh_battery(should_poll_power_overlay(n, true, false));
         let fly_open = fly::any_open();
         if should_poll_volume(n, opt(Opt::NoSound) != 0, fly_open, island::alerting()) {
             poll_volume();
@@ -288,5 +315,14 @@ mod tests {
         assert!(should_poll_power_overlay(0, true, false));
         assert!(!should_poll_power_overlay(1, true, false));
         assert!(should_poll_power_overlay(5, true, false));
+    }
+
+    #[test]
+    fn power_broadcast_refreshes_battery_and_handles_resume() {
+        assert_eq!(power_broadcast_action(0x000A), PowerAction::Battery); // PBT_APMPOWERSTATUSCHANGE
+        assert_eq!(power_broadcast_action(0x0007), PowerAction::Resume); // PBT_APMRESUMESUSPEND
+        assert_eq!(power_broadcast_action(0x0012), PowerAction::Resume); // PBT_APMRESUMEAUTOMATIC
+        assert_eq!(power_broadcast_action(0x0004), PowerAction::None); // PBT_APMSUSPEND
+        assert_eq!(power_broadcast_action(0x8013), PowerAction::None); // PBT_POWERSETTINGCHANGE
     }
 }

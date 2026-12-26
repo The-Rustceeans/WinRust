@@ -12,9 +12,7 @@ pub fn init(hi: HINSTANCE) {
 }
 
 /// Starts the fade-out of the open flyout (it stays as a ghost window until the fade ends).
-pub fn close() {
-    close_with(crate::mac(), winrust_common::motion::enabled());
-}
+pub fn close() { close_with(crate::mac(), winrust_common::motion::enabled()); }
 
 fn detach_active() -> HWND {
     unsafe { unfocused_unwatch() };
@@ -56,8 +54,7 @@ pub(super) fn close_with(glass: bool, motion_enabled: bool) {
         kill_ghost();
         if fade {
             GHOST.set((h, now_ms(), FIN.get()));
-            KillTimer(h, 1);
-            KillTimer(h, 2);
+            KillTimer(h, 1); KillTimer(h, 2); KillTimer(h, 6); KillTimer(h, RECLAIM_TIMER);
             winrust_common::frames::next(h, 3);
         } else {
             crate::liquid::forget(h);
@@ -68,9 +65,7 @@ pub(super) fn close_with(glass: bool, motion_enabled: bool) {
 
 /// Glass (Oxid) flyouts never fade in or out, so closing destroys them immediately instead of
 /// keeping a ghost window alive until a `DwmFlush`-paced timer arrives.
-pub(super) fn should_fade_out(glass: bool, motion_enabled: bool) -> bool {
-    !glass && motion_enabled
-}
+pub(super) fn should_fade_out(glass: bool, motion_enabled: bool) -> bool { !glass && motion_enabled }
 
 /// Detaches the current flyout for seamless replacement without destroying it yet, keeping foreground ownership on this thread.
 pub(super) fn detach_for_replace() -> HWND {
@@ -89,17 +84,21 @@ pub(super) fn detach_for_replace() -> HWND {
 }
 
 /// Closes without the fade (another flyout replaces it, or a fullscreen app needs the screen).
-pub fn close_now() {
-    close();
-    unsafe { kill_ghost() };
+pub fn close_now() { close(); unsafe { kill_ghost() }; }
+
+const GHOST_MAX_AGE_MS: u64 = 500;
+
+pub(super) fn ghost_overdue(started_ms: u64, now: u64) -> bool { started_ms != 0 && now.saturating_sub(started_ms) >= GHOST_MAX_AGE_MS }
+
+/// Destroys a fading-out ghost flyout if its animation outlived `GHOST_MAX_AGE_MS` (e.g. a dropped frame tick).
+pub(crate) unsafe fn sweep_ghost() {
+    let (g, gt0, _) = GHOST.get();
+    if !g.is_null() && ghost_overdue(gt0, now_ms()) { kill_ghost(); }
 }
 
 pub(super) unsafe fn kill_ghost() {
     let (g, _, _) = GHOST.replace((null_mut(), 0, (0, 0)));
-    if !g.is_null() {
-        crate::liquid::forget(g);
-        DestroyWindow(g);
-    }
+    if !g.is_null() { crate::liquid::forget(g); DestroyWindow(g); }
 }
 
 pub(super) fn opening_opacity(now: u64) -> f32 {
