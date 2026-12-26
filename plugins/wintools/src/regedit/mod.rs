@@ -9,6 +9,7 @@ mod address;
 mod context;
 mod multi;
 mod ops;
+mod split;
 mod value;
 
 use ops::{delete, edit_value, export, import, new_key, new_value, rename};
@@ -190,10 +191,10 @@ unsafe extern "system" fn proc(h: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRE
         }
         WM_SIZE => {
             let (cx, cy) = client(h);
-            let (top, left) = (px(26), cx / 3);
+            let (top, left) = (px(26), split::left(cx));
             place(PATH.get() as HWND, 0, 0, cx, top);
             place(tree_h(), 0, top, left, cy - top);
-            place(list_h(), left, top, cx - left, cy - top);
+            place(list_h(), left + split::gap(), top, cx - left - split::gap(), cy - top);
         }
         WM_NOTIFY => {
             let (id, code) = notification(lp);
@@ -217,6 +218,7 @@ unsafe extern "system" fn proc(h: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRE
                 delete(h);
             }
         }
+        _ if split::mouse(h, msg, wp, lp) => return 1,
         WM_CONTEXTMENU if [tree_h(), list_h()].contains(&(wp as HWND)) => context::open(h, wp as HWND, lp),
         // menu and keys only: a control with the same id (the path field, the details box) sends WM_COMMAND too
         WM_COMMAND if lp == 0 => match wp & 0xffff {
