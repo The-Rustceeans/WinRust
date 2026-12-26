@@ -1,10 +1,15 @@
 //! UI, sans, Oxid, and icon font selection and private font loading.
-use super::{Cached, GlassCfg, Style, broadcast, data_dir, glass::GLASS, glass_cfg, glass_text, parse_glass, storage::{read_or_missing, write_file_in}, style};
+use super::{Cached, GlassCfg, Style, broadcast, data_dir, font_probe::{font_family_installed, invalidate_probes}, glass::GLASS, glass_cfg, glass_text, parse_glass, storage::{read_or_missing, write_file_in}, style};
 use std::{io, path::{Path, PathBuf}, sync::atomic::Ordering::Relaxed};
-
 
 fn font_file(name: &str) -> bool {
     std::env::var_os("WINDIR").is_some_and(|w| PathBuf::from(w).join("Fonts").join(name).is_file())
+}
+
+fn valid_custom_ui_font() -> Option<&'static str> {
+    let custom = custom_ui_font()?;
+    let trimmed = custom.trim();
+    (!trimmed.is_empty() && font_family_installed(trimmed)).then(|| intern_face(trimmed))
 }
 
 /// Extracts the target font face from a Windows `FontSubstitutes` value (stripping any `,charset` suffix).
@@ -113,26 +118,25 @@ fn windows_face() -> &'static str {
     face.get_or_insert_with(|| system_font_substitute().or_else(windows_message_face).unwrap_or("Segoe UI"))
 }
 
-/// Keep explicit WinRust and FontSubstitutes overrides. Use the Windows message font otherwise,
-/// retaining the variable face on Windows 11 for the stock Segoe UI setting.
-pub fn sans_face() -> &'static str {
-    if let Some(custom) = custom_ui_font() {
-        return intern_face(&custom);
-    }
+fn sans_face_default() -> &'static str {
     static VARIABLE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     let face = windows_face();
     if face.eq_ignore_ascii_case("Segoe UI") && *VARIABLE.get_or_init(|| font_file("SegUIVar.ttf")) { "Segoe UI Variable Text" } else { face }
 }
 
-/// The macOS style's font: explicit WinRust Settings font when `font == 3` ("Other"), else Inter (the open-source
-/// face closest to Apple's San Francisco) when it is installed, else the Windows sans.
-pub fn mac_face() -> &'static str {
-    if let Some(custom) = custom_ui_font() {
-        return intern_face(&custom);
+/// Keep explicit WinRust and FontSubstitutes overrides. Use the Windows message font otherwise,
+/// retaining the variable face on Windows 11 for the stock Segoe UI setting.
+pub fn sans_face() -> &'static str {
+    if let Some(custom) = valid_custom_ui_font() {
+        return custom;
     }
+    sans_face_default()
+}
+
+fn mac_face_default() -> &'static str {
     match glass_cfg().font {
         1 if font_file("SegUIVar.ttf") => return "Segoe UI Variable Text",
-        1 => return sans_face(),
+        1 => return sans_face_default(),
         2 => return windows_face(),
         _ => {}
     }
@@ -142,8 +146,17 @@ pub fn mac_face() -> &'static str {
     static F: std::sync::OnceLock<&str> = std::sync::OnceLock::new();
     F.get_or_init(|| {
         let user = std::env::var_os("LOCALAPPDATA").map(|p| PathBuf::from(p).join(r"Microsoft\Windows\Fonts\InterVariable.ttf"));
-        if font_file("InterVariable.ttf") || PRIVATE_INTER.load(Relaxed) || user.is_some_and(|p| p.is_file()) { "Inter Variable Text" } else { sans_face() }
+        if font_file("InterVariable.ttf") || PRIVATE_INTER.load(Relaxed) || user.is_some_and(|p| p.is_file()) { "Inter Variable Text" } else { sans_face_default() }
     })
+}
+
+/// The macOS style's font: explicit WinRust Settings font when `font == 3` ("Other"), else Inter (the open-source
+/// face closest to Apple's San Francisco) when it is installed, else the Windows sans.
+pub fn mac_face() -> &'static str {
+    if let Some(custom) = valid_custom_ui_font() {
+        return custom;
+    }
+    mac_face_default()
 }
 
 static PRIVATE_INTER: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -161,68 +174,102 @@ pub fn load_private_fonts() {
     }
 }
 
-/// Font for mono (Terminal) themes. Consolas has no clean Chinese glyphs.
-/// Noto Serif SC is used when installed, so Chinese labels stay antialiased.
-fn mono_ui_face() -> &'static str {
-    if font_file("NotoSerifSC-VF.ttf")
-        || font_file("NotoSerifSC-Regular.otf")
-        || font_file("NotoSerifSC-Regular.ttf")
-    {
-        return intern_face("Noto Serif SC");
+fn is_cjk(lang: crate::Lang) -> bool {
+    matches!(lang, crate::Lang::Zh | crate::Lang::ZhTw | crate::Lang::Ja)
+}
+
+pub(super) fn resolve_ui_face(
+    s: Style,
+    custom: Option<&str>,
+    lang: crate::Lang,
+    installed: impl Fn(&str) -> bool,
+    sans: impl FnOnce() -> &'static str,
+    mac: impl FnOnce() -> &'static str,
+) -> &'static str {
+    if let Some(custom) = custom.map(str::trim).filter(|c| !c.is_empty() && installed(c)) {
+        return intern_face(custom);
     }
-    "Consolas"
+    match s {
+        s if s.mono() => {
+            if is_cjk(lang) && installed("Noto Serif SC") { "Noto Serif SC" } else { "Consolas" }
+        }
+        Style::Win98 => if installed("Tahoma") { "Tahoma" } else { sans() },
+        Style::Mac => mac(),
+        _ => sans(),
+    }
+}
+
+/// The UI font of `s`: an installed custom UI font always wins across every style.
+pub fn ui_face_for(s: Style) -> &'static str {
+    resolve_ui_face(s, custom_ui_font().as_deref(), crate::lang(), font_family_installed, sans_face_default, mac_face_default)
 }
 
 /// The UI font of the current style.
-/// A custom UI font wins in every theme, including Terminal.
 pub fn ui_face() -> &'static str {
-    if let Some(custom) = custom_ui_font() {
-        return intern_face(&custom);
-    }
-    match style() {
-        s if s.mono() => mono_ui_face(),
-        Style::Win98 => "Tahoma",
-        Style::Mac => mac_face(),
-        _ => sans_face(),
-    }
+    ui_face_for(style())
 }
 
-/// Puts DWM's frosted glass behind `hwnd` (`tint` a COLORREF laid over the blur with `alpha` 0..255), or takes it off
-/// (`alpha` None). GDI paints alpha 0, so DWM adds the painted colours onto the blur: black stays clear glass, white
-/// text stays white. Undocumented (user32!SetWindowCompositionAttribute) but stable since Windows 10 1803; does nothing
 /// The icon font: Segoe Fluent Icons (Windows 11, same code points) or Segoe MDL2 Assets.
 pub fn icon_face() -> &'static str {
     static F: std::sync::OnceLock<&str> = std::sync::OnceLock::new();
     F.get_or_init(|| if font_file("SegoeIcons.ttf") { "Segoe Fluent Icons" } else { "Segoe MDL2 Assets" })
 }
 
-
 pub(super) fn invalidate_fonts() {
     CUSTOM_FONT.invalidate();
     *WINDOWS_FACE.lock().unwrap_or_else(|e| e.into_inner()) = None;
+    invalidate_probes();
 }
 
 #[cfg(test)]
 mod tests {
+    use super::super::ALL;
     use super::*;
+    use crate::Lang;
 
     #[test]
-    fn mono_theme_uses_cjk_serif_when_installed() {
-        let expected = if font_file("NotoSerifSC-VF.ttf")
-            || font_file("NotoSerifSC-Regular.otf")
-            || font_file("NotoSerifSC-Regular.ttf")
-        {
-            "Noto Serif SC"
-        } else {
-            "Consolas"
-        };
-        assert_eq!(mono_ui_face(), expected);
-    }
-
-    #[test]
-    fn custom_ui_font_wins_over_every_style() {
+    fn custom_ui_font_wins_in_every_style_including_terminal() {
+        for s in ALL {
+            assert_eq!(
+                resolve_ui_face(s, Some("JetBrains Mono"), Lang::En, |_| true, || "Segoe UI", || "Inter"),
+                "JetBrains Mono",
+                "custom font must win in {s:?}"
+            );
+            assert_eq!(
+                resolve_ui_face(s, Some("  Microsoft YaHei UI  "), Lang::Zh, |_| true, || "Segoe UI", || "Inter"),
+                "Microsoft YaHei UI",
+                "trimmed custom font must win in {s:?}"
+            );
+        }
         // intern_face is idempotent, and ui_face must never return an empty face.
         assert!(!ui_face().is_empty());
         assert_eq!(intern_face("Noto Serif SC"), "Noto Serif SC");
+    }
+
+    #[test]
+    fn empty_or_uninstalled_custom_font_falls_back_to_style_default() {
+        let only_tahoma = |f: &str| f == "Tahoma";
+        for bad in [None, Some(""), Some("   "), Some("Missing Font")] {
+            assert_eq!(resolve_ui_face(Style::Terminal, bad, Lang::En, only_tahoma, || "Segoe UI", || "Inter"), "Consolas");
+            assert_eq!(resolve_ui_face(Style::Win98, bad, Lang::En, only_tahoma, || "Segoe UI", || "Inter"), "Tahoma");
+            assert_eq!(resolve_ui_face(Style::Mac, bad, Lang::En, only_tahoma, || "Segoe UI", || "Inter"), "Inter");
+            assert_eq!(resolve_ui_face(Style::Normal, bad, Lang::En, only_tahoma, || "Segoe UI", || "Inter"), "Segoe UI");
+        }
+        // Win98 falls back to sans if Tahoma is unavailable.
+        assert_eq!(resolve_ui_face(Style::Win98, None, Lang::En, |_| false, || "Segoe UI", || "Inter"), "Segoe UI");
+    }
+
+    #[test]
+    fn terminal_default_prefers_noto_serif_sc_only_for_cjk_locales() {
+        let has_noto = |f: &str| f == "Noto Serif SC";
+        let no_noto = |_: &str| false;
+        for cjk in [Lang::Zh, Lang::ZhTw, Lang::Ja] {
+            assert_eq!(resolve_ui_face(Style::Terminal, None, cjk, has_noto, || "Segoe UI", || "Inter"), "Noto Serif SC");
+            assert_eq!(resolve_ui_face(Style::Terminal, None, cjk, no_noto, || "Segoe UI", || "Inter"), "Consolas");
+        }
+        // Non-CJK locales preserve the monospace Terminal aesthetic even if Noto Serif SC happens to be installed.
+        for latin in [Lang::En, Lang::Ru, Lang::De, Lang::Fr, Lang::Es] {
+            assert_eq!(resolve_ui_face(Style::Terminal, None, latin, has_noto, || "Segoe UI", || "Inter"), "Consolas");
+        }
     }
 }

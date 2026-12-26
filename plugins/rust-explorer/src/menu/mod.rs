@@ -9,7 +9,7 @@ pub(crate) mod assets;
 mod chrome; // custom frame padding and rounded-region trim
 
 mod draw;
-pub use draw::message;
+pub use draw::{invalidate, message};
 #[repr(C)]
 struct Entry {
     msaa_sig: u32, // MSAAMENUINFO: signature, length, text
@@ -36,6 +36,14 @@ thread_local! {
 }
 
 fn sc(v: i32) -> i32 { (v as f32 * POPUP_SCALE.get().unwrap_or_else(crate::ui::scale)).round() as i32 }
+
+pub(super) fn popup_dpi() -> u32 {
+    (POPUP_SCALE.get().unwrap_or_else(crate::ui::scale) * 96.0).round().max(96.0) as u32
+}
+
+pub(super) fn metrics() -> winrust_common::style::MenuMetrics {
+    winrust_common::style::menu_metrics(popup_dpi())
+}
 
 // TrackPopupMenu pumps unrelated window messages too: change only the popup's metrics.
 fn with_popup_scale<T>(scale: Option<f32>, track: impl FnOnce() -> T) -> T {
@@ -297,12 +305,16 @@ mod tests {
             };
             let owner = measure();
             let secondary = with_popup_scale(Some(1.0), || {
-                assert_eq!(crate::ui::sc(38), 76);
+                assert_eq!(crate::ui::sc(winrust_common::style::MENU_ROW_H), 76);
                 measure()
             });
             assert_eq!((owner.1, secondary.1), (76, 38));
             assert_eq!(measure(), owner);
-            assert!(owner.0 - 152 > secondary.0 - 76); // measured label, excluding row padding
+            let pad_1x = winrust_common::style::menu_metrics(96);
+            let pad_2x = winrust_common::style::menu_metrics(192);
+            let overhead_1x = (pad_1x.text_offset + pad_1x.content_margin + pad_1x.icon_px) as u32;
+            let overhead_2x = (pad_2x.text_offset + pad_2x.content_margin + pad_2x.icon_px) as u32;
+            assert!(owner.0 - overhead_2x > secondary.0 - overhead_1x); // measured label, excluding row padding
             DestroyMenu(menu);
             ITEMS.with_borrow_mut(Vec::clear);
         }

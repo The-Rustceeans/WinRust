@@ -133,8 +133,8 @@ pub(super) unsafe fn paint(hw: HWND, k: Kind) {
     if glass {
         crate::liquid::base(hw, bits, cr.right, cr.bottom, glass_radius(k), crate::liquid::Mat::Panel, false);
     } else {
-        fill(dc, cr, if style().light() { mix(pal().bg, pal().dim, 0.3) } else { mix(pal().bg, pal().text, 0.12) }, sc(16));
-        fill(dc, inset(cr, 1), pal().bg, sc(16));
+        let d = rr(winrust_common::style::MENU_CORNER_D);
+        fill(dc, cr, if style().light() { mix(pal().bg, pal().dim, 0.3) } else { mix(pal().bg, pal().text, 0.12) }, d); fill(dc, inset(cr, 1), pal().bg, d);
     }
     if !glass {
         winrust_common::style::backdrop(dc, inset(cr, 1), sc(100) as f32 / 100.0); // the style's pattern; glass has its own surface

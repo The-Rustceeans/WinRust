@@ -62,11 +62,16 @@ unsafe fn pad_menu(m: HMENU) {
 /// Called before a menu is shown: reserves the pixels `trim` removes. Works for our own and themed Shell menus.
 pub(super) unsafe fn prepare(m: HMENU) { pad_menu(m); }
 
-/// Called after a popup has its final window size: trims the native light frame and rounds its corners.
+/// Corner diameter for the popup trim: 0 in square styles (Terminal, Win98, Corners::Square), else 16 DIP.
+pub(super) fn corner_diameter(dpi: u32, square: bool) -> i32 {
+    winrust_common::style::menu_metrics_for(dpi, square).corner_diameter
+}
+
+/// Called after a popup has its final window size: trims the native light frame and rounds its corners when styled rounded.
 pub(super) unsafe fn trim(hwnd: HWND, w: i32, h: i32) {
     let inset = frame_inset();
-    let d = if winrust_common::style::style().square() { 0 } else { sc(16) };
-    let rgn = if d == 0 {
+    let d = corner_diameter(super::popup_dpi(), winrust_common::style::style().square());
+    let rgn = if d <= 0 {
         CreateRectRgn(inset, inset, w - inset, h - inset)
     } else {
         CreateRoundRectRgn(inset, inset, w - inset, h - inset, d, d)
@@ -77,6 +82,16 @@ pub(super) unsafe fn trim(hwnd: HWND, w: i32, h: i32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn corner_diameter_follows_square_style_rule() {
+        assert_eq!(corner_diameter(96, true), 0);
+        assert_eq!(corner_diameter(144, true), 0);
+        assert_eq!(corner_diameter(192, true), 0);
+        assert_eq!(corner_diameter(96, false), 16);
+        assert_eq!(corner_diameter(144, false), 24);
+        assert_eq!(corner_diameter(192, false), 32);
+    }
 
     #[test]
     fn clipped_pixel_padding_wraps_each_menu_and_submenu_once() {

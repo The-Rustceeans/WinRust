@@ -72,14 +72,15 @@ pub(in crate::fly::draw) unsafe fn paint_menu(dc: HDC, k: Kind, w: i32, f_txt: H
                 }
                 // the row stays lit while the pointer is on its ×
                 let lit = hot(*a) || hot(Act::MenuClose(i));
-                glow(dc, rc.top * 4096 + rc.left + 1_000_000, lit, *rc, pal().bg, if it.danger { mix(pal().bg, BAD, 0.22) } else { pal().hover }, sc(8));
+                let mm = winrust_common::style::menu_metrics((display_scale() * 96.0).round() as u32);
+                glow(dc, rc.top * 4096 + rc.left + 1_000_000, lit, *rc, pal().bg, if it.danger { mix(pal().bg, BAD, 0.22) } else { pal().hover }, mm.hover_radius);
                 // plain text rows: a window's own icon is the only picture; the current choice gets an accent dot
-                let mut lx = rc.left + sc(14);
+                let mut lx = rc.left + mm.inner_pad;
                 if !it.icon.is_null() {
-                    DrawIconEx(dc, lx, (rc.top + rc.bottom) / 2 - sc(8), it.icon, sc(16), sc(16), 0, null_mut(), DI_NORMAL);
-                    lx += sc(26);
+                    DrawIconEx(dc, lx, (rc.top + rc.bottom - mm.icon_px) / 2, it.icon, mm.icon_px, mm.icon_px, 0, null_mut(), DI_NORMAL);
+                    lx += mm.icon_slot;
                 }
-                let mut rx = rc.right - sc(14);
+                let mut rx = rc.right - mm.inner_pad;
                 if let Some(&(xr, xa)) = rs.iter().find(|(_, b)| *b == Act::MenuClose(i)) {
                     if lit {
                         g(xa, xr, pal().hover, mix(pal().hover, BAD, 0.3), sc(6));

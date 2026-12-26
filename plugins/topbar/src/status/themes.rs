@@ -90,7 +90,7 @@ fn plugged_mask(theme: u32, pct: i32) -> Option<[u8; AREA]> {
     Some(alpha)
 }
 
-pub(super) unsafe fn network(dc: HDC, cx: i32, cy: i32, side: i32, ink: u32) -> bool {
+pub(crate) unsafe fn network(dc: HDC, cx: i32, cy: i32, side: i32, ink: u32) -> bool {
     let id = match net() {
         Link::Wifi(q) => (arcs_lit(q) - 1) as usize,
         Link::Offline => 3,

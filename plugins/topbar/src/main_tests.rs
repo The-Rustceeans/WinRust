@@ -471,9 +471,9 @@ mod bar_tests {
         use crate::*;
         set_opt(Opt::NoLang, 0); // these tests are about the label being there
         let saved = LANG_LABEL.replace("ENG".to_string());
-        assert_eq!(lang_slot(), SYS_LANG);
+        assert_eq!(lang_slot(), tray_grid::SYS_LANG_FULL);
         LANG_LABEL.set("中".to_string());
-        if !vert() { assert_eq!(lang_slot(), 28); }
+        if !vert() { assert_eq!(lang_slot(), tray_grid::metrics().slot); }
         LANG_LABEL.set(saved);
     }
 
@@ -487,13 +487,15 @@ mod bar_tests {
         }
         set_opt(Opt::NoLang, 0);
         set_opt(Opt::NoNet, 0);
+        set_opt(Opt::NoSound, 0);
+        let g = tray_grid::metrics();
         BAT.set((-1, false)); // a desktop: no battery in the group
-        assert_eq!(sys_w(), SYS_LANG + SYS_WIFI + SYS_VOL + SYS_END);
+        assert_eq!(sys_w(), sc(g.lang + g.wifi + g.vol + g.end));
         BAT.set((80, false));
-        assert_eq!(sys_w(), SYS_LANG + SYS_WIFI + SYS_VOL + SYS_BAT + SYS_END);
+        assert_eq!(sys_w(), sc(g.lang + g.wifi + g.vol + g.bat + g.end));
         BAT.set((-1, false));
         set_opt(Opt::NoNet, 1);
-        assert_eq!(sys_w(), SYS_LANG + SYS_VOL + SYS_END);
+        assert_eq!(sys_w(), sc(g.lang + g.vol + g.end));
         set_opt(Opt::NoNet, 0);
     }
 

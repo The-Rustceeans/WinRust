@@ -10,6 +10,7 @@ mod backdrop;
 mod bar;
 mod cache;
 mod corners;
+mod font_probe;
 mod fonts;
 mod glass;
 mod menus;
@@ -31,9 +32,10 @@ pub use bar::{
     try_set_icon_size, try_set_side, try_set_start_left,
 };
 pub use corners::{CORNERS, Corners, corners, try_set_corners};
+pub use font_probe::icon_face_for;
 pub use fonts::{
-    custom_ui_font, icon_face, load_private_fonts, mac_face, sans_face, set_custom_ui_font,
-    system_font_substitute, ui_face,
+    custom_ui_font, icon_face, load_private_fonts, mac_face, sans_face,
+    set_custom_ui_font, system_font_substitute, ui_face, ui_face_for,
 };
 pub use glass::{
     DOCK_HEIGHTS, DOCK_ICONS, GLASS_DEFAULT, GlassCfg, START_LINKS, START_LINKS_DEFAULT,
@@ -41,7 +43,11 @@ pub use glass::{
     nearest_size, parse_glass, save_glass, set_dock_apps, set_dock_seen, start_links, welcome_due,
     welcome_due_of, welcome_file, welcome_seen,
 };
-pub use menus::{high_contrast, menus, set_menu_theme, uxtheme_mode};
+pub use menus::{
+    MENU_CORNER_D, MENU_GLYPH_PX, MENU_HOVER_R, MENU_ICON_PX, MENU_ICON_SLOT, MENU_INNER_PAD,
+    MENU_OUTER_MARGIN, MENU_RIGHT_SLOT, MENU_ROW_H, MENU_SEP_H, MENU_SEP_INSET, MenuMetrics,
+    high_contrast, menu_metrics, menu_metrics_for, menus, set_menu_theme, uxtheme_mode,
+};
 pub use own::{OwnStyle, set_own_style, tools_style, try_set_tools_style};
 pub use palette::{
     BAD, COLOR_NAMES, GOOD, MAC_LIGHT, PALS, Pal, WARN, card, custom_colors, mix, on_accent, pal,

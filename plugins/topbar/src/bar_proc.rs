@@ -30,6 +30,9 @@ pub(super) unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, l
     }
     if (msg == WM_THEMECHANGED || (msg == WM_SETTINGCHANGE && wp == 0)) && i18n::style::refresh_windows_look() {
         // A saved look can change the bar's shape and opacity too, not just its RGB palette.
+        winrust_common::dwrite::invalidate_formats();
+        icon_contrast::clear_cache();
+        tray_grid::invalidate();
         if BAR.load(Relaxed) != 0 { relook(true); }
         i18n::style::broadcast();
         fly::invalidate();

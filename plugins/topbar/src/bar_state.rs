@@ -39,16 +39,6 @@ pub(crate) const CPU_METER: i32 = -18;
 pub(crate) const KEYB: i32 = -17; // touch keyboard button, in the same pill (#195)
 pub(crate) const DEV_I: i32 = -31; // the connected devices' batteries, at the end of the system pill
 pub(crate) const BELL: i32 = -30; // the macOS style's notification bell, left of the clock (clear of WinRust's own ids, which grow downwards)
-// The right group: the language label, then one pill with the wifi, the volume and (on a laptop) the battery with its
-// percentage. layout() adds these up and paint() draws them at the same offsets, so the group is as wide as it draws.
-pub(crate) const SYS_LANG: i32 = 42; // the language label's slot
-pub(crate) const SYS_WIFI: i32 = 32; // the wifi icon's slot
-pub(crate) const SYS_VOL: i32 = 22; // the volume glyph
-pub(crate) const SYS_BAT_W: i32 = 22; // the battery itself
-pub(crate) const SYS_BAT_PCT: i32 = 40; // the percentage next to it
-pub(crate) const SYS_BAT: i32 = SYS_BAT_W + 8 + SYS_BAT_PCT; // 70: the battery and the percentage
-pub(crate) const SYS_DEV: i32 = 58; // one connected device: its glyph and percentage
-pub(crate) const SYS_END: i32 = 2; // air after the last icon, inside the pill
 pub(crate) const CLOCK_PAD: i32 = 6; // air on each side of the clock block
 pub(crate) const CLOCK_MIN: i32 = 72; // a short date ("1/1/2026") must not make the block hug its edges
 pub(crate) const SYS_GRP: i32 = -11; // hover key of the one pill around wifi + volume + battery (they open the same panel)
