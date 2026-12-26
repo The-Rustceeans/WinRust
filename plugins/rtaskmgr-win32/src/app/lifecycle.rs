@@ -263,7 +263,9 @@ impl App {
         if let Some(s) = self.data.borrow_mut().etw.take() {
             crate::net::stop(s);
         }
-        self.tray.set_visibility(false);
+        if let Ok(mut meter) = self.tray_meter.try_borrow_mut() {
+            meter.close(&self.tray);
+        }
         nwg::stop_thread_dispatch();
     }
 }

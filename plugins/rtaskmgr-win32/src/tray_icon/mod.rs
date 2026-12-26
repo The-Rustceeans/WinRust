@@ -1,17 +1,17 @@
 //! Живой индикатор загрузки ЦП в иконке области уведомлений (трея), как в системном Диспетчере задач (#2650).
+//! Все вызовы `Shell_NotifyIconW` идут в отдельном фоновом потоке с объединением обновлений, чтобы зависший
+//! `explorer.exe` / `Shell_TrayWnd` не блокировал UI-поток диспетчера задач (#3201).
 use native_windows_gui as nwg;
-use std::{mem, ptr};
+use std::{mem, ptr, time::Duration};
 use winapi::{
-    shared::windef::{HICON, HWND},
+    shared::windef::HICON,
     um::{
-        shellapi::{NIF_ICON, NIF_MESSAGE, NIF_SHOWTIP, NIF_TIP, NIM_ADD, NIM_MODIFY, NOTIFYICONDATAW, NOTIFYICONDATAW_u, NOTIFYICON_VERSION_4, Shell_NotifyIconW},
         wingdi::{BI_RGB, BITMAPINFO, BITMAPINFOHEADER, CreateBitmap, CreateDIBSection, DIB_RGB_COLORS, DeleteObject},
-        winuser::{CreateIconIndirect, DestroyIcon, GetSystemMetrics, ICONINFO, RegisterWindowMessageW, SM_CXSMICON, SM_CYSMICON, WM_USER},
+        winuser::{CreateIconIndirect, GetSystemMetrics, ICONINFO, RegisterWindowMessageW, SM_CXSMICON, SM_CYSMICON},
     },
 };
 
-/// Совпадает с `native_windows_gui::win32::window_helper::NWG_TRAY`.
-const NWG_TRAY_CALLBACK: u32 = WM_USER + 102;
+mod worker;
 
 // Цвета в формате BGRA (все пиксели полностью непрозрачны: A = 255).
 const BORDER: [u8; 4] = [0x78, 0x70, 0x68, 0xFF]; // #687078 — нейтральная рамка, заметна на светлой и тёмной панели
@@ -25,7 +25,7 @@ fn clamp_percent(percent: f32) -> f32 {
     if percent.is_finite() { percent.clamp(0.0, 100.0) } else { 0.0 }
 }
 
-fn rounded_percent(percent: f32) -> u8 {
+pub(super) fn rounded_percent(percent: f32) -> u8 {
     clamp_percent(percent).round() as u8
 }
 
@@ -99,10 +99,13 @@ pub(crate) fn tray_tooltip(cpu_pct: f32) -> String {
     )
 }
 
-fn fill_tip(buf: &mut [u16; 128], tip: &str) {
+pub(super) fn fill_wide(buf: &mut [u16], text: &str) {
     buf.fill(0);
+    if buf.is_empty() {
+        return;
+    }
     let mut i = 0;
-    for ch in tip.chars() {
+    for ch in text.chars() {
         let mut tmp = [0u16; 2];
         let enc = ch.encode_utf16(&mut tmp);
         if i + enc.len() >= buf.len() {
@@ -119,7 +122,7 @@ pub(crate) fn taskbar_created_message() -> u32 {
     unsafe { RegisterWindowMessageW(name.as_ptr()) }
 }
 
-fn tray_icon_size() -> usize {
+pub(super) fn tray_icon_size() -> usize {
     let (cx, cy) = unsafe { (GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON)) };
     let side = cx.max(cy);
     if side <= 0 { 16 } else { (side as usize).clamp(16, 64) }
@@ -171,111 +174,56 @@ unsafe fn create_hicon_from_bgra(size: usize, bgra: &[u8]) -> Option<HICON> {
     (!icon.is_null()).then_some(icon)
 }
 
-fn base_nid(hwnd: HWND) -> NOTIFYICONDATAW {
-    let mut nid: NOTIFYICONDATAW = unsafe { mem::zeroed() };
-    nid.cbSize = mem::size_of::<NOTIFYICONDATAW>() as u32;
-    nid.hWnd = hwnd;
-    nid.uID = 0;
-    nid
-}
-
-fn notify_modify(hwnd: HWND, icon: Option<HICON>, tip: Option<&str>) -> bool {
-    let mut nid = base_nid(hwnd);
-    if let Some(h) = icon {
-        nid.uFlags |= NIF_ICON;
-        nid.hIcon = h;
-    }
-    if let Some(t) = tip {
-        nid.uFlags |= NIF_TIP | NIF_SHOWTIP;
-        fill_tip(&mut nid.szTip, t);
-    }
-    nid.uFlags != 0 && unsafe { Shell_NotifyIconW(NIM_MODIFY, &mut nid) != 0 }
-}
-
-fn notify_add(hwnd: HWND, icon: HICON, tip: &str) -> bool {
-    let mut u: NOTIFYICONDATAW_u = unsafe { mem::zeroed() };
-    unsafe { *u.uVersion_mut() = NOTIFYICON_VERSION_4 };
-    let mut nid = base_nid(hwnd);
-    nid.uFlags = NIF_ICON | NIF_TIP | NIF_SHOWTIP | NIF_MESSAGE;
-    nid.uCallbackMessage = NWG_TRAY_CALLBACK;
-    nid.hIcon = icon;
-    nid.u = u;
-    fill_tip(&mut nid.szTip, tip);
-    unsafe { Shell_NotifyIconW(NIM_ADD, &mut nid) != 0 }
-}
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-struct MeterState {
-    size: usize,
-    filled_rows: usize,
-    rounded_pct: u8,
-    lang: winrust_common::Lang,
-}
-
-/// Управляет динамическим `HICON` индикатора ЦП в трее без утечек USER/GDI-дескрипторов.
+/// Управляет динамическим `HICON` индикатора ЦП в трее из фонового потока, не блокируя UI-поток на `Shell_NotifyIconW`.
 pub struct TrayCpuMeter {
-    icon: Option<HICON>,
-    last: Option<MeterState>,
+    worker: Option<worker::TrayWorker>,
 }
 
 impl TrayCpuMeter {
     pub fn new() -> Self {
-        Self { icon: None, last: None }
+        Self { worker: None }
     }
 
-    /// Обновляет иконку и подсказку в трее, если изменилась высота шкалы, процент или язык.
-    pub fn update(&mut self, tray: &nwg::TrayNotification, fallback_icon: HICON, cpu_pct: f32) {
-        self.sync(tray, fallback_icon, cpu_pct, false);
+    fn ensure_worker(&mut self) -> &worker::TrayWorker {
+        self.worker.get_or_insert_with(worker::TrayWorker::spawn)
     }
 
-    /// Повторно регистрирует значок после перезапуска панели задач (`TaskbarCreated`).
-    pub fn restore(&mut self, tray: &nwg::TrayNotification, fallback_icon: HICON, cpu_pct: f32) {
-        self.last = None;
-        self.sync(tray, fallback_icon, cpu_pct, true);
-    }
-
-    fn sync(&mut self, tray: &nwg::TrayNotification, fallback_icon: HICON, cpu_pct: f32, force_add: bool) {
+    /// Ставит обновление иконки и подсказки в трее в очередь фонового потока (не блокирует UI).
+    pub fn update(&mut self, tray: &nwg::TrayNotification, cpu_pct: f32) {
         let Some(hwnd) = tray.handle.tray() else { return };
-        let size = tray_icon_size();
-        let state = MeterState {
-            size,
-            filled_rows: cpu_meter_rows(cpu_pct, size.saturating_sub(2)),
-            rounded_pct: rounded_percent(cpu_pct),
-            lang: lang!(),
-        };
-        if !force_add && self.last == Some(state) && self.icon.is_some() {
-            return;
-        }
-        let icon_changed = force_add || self.icon.is_none() || self.last.is_none_or(|l| l.size != state.size || l.filled_rows != state.filled_rows);
-        let tip_changed = force_add || self.last.is_none_or(|l| l.rounded_pct != state.rounded_pct || l.lang != state.lang);
-        let tip = tray_tooltip(cpu_pct);
-        let new_icon = if icon_changed { create_cpu_meter_icon(size, cpu_pct) } else { None };
-        let active_icon = new_icon.or(self.icon).unwrap_or(fallback_icon);
+        let lang = lang!();
+        self.ensure_worker().enqueue_meter(worker::MeterJob { hwnd: hwnd as usize, cpu_pct, lang, force_add: false });
+    }
 
-        let ok = if force_add {
-            !active_icon.is_null() && notify_add(hwnd, active_icon, &tip)
-        } else {
-            notify_modify(hwnd, new_icon, tip_changed.then_some(tip.as_str()))
-                || (!active_icon.is_null() && notify_add(hwnd, active_icon, &tip))
-        };
+    /// Повторно регистрирует значок после перезапуска панели задач (`TaskbarCreated`) в фоновом потоке.
+    pub fn restore(&mut self, tray: &nwg::TrayNotification, cpu_pct: f32) {
+        let Some(hwnd) = tray.handle.tray() else { return };
+        let lang = lang!();
+        self.ensure_worker().enqueue_meter(worker::MeterJob { hwnd: hwnd as usize, cpu_pct, lang, force_add: true });
+    }
 
-        if ok {
-            if let Some(fresh) = new_icon {
-                if let Some(old) = self.icon.replace(fresh) {
-                    unsafe { DestroyIcon(old) };
-                }
-            }
-            self.last = Some(state);
-        } else if let Some(fresh) = new_icon {
-            unsafe { DestroyIcon(fresh) };
+    /// Показывает уведомление в трее (`NIF_INFO`) через фоновый поток, не блокируя UI.
+    pub fn notify(&mut self, tray: &nwg::TrayNotification, title: &str, body: &str) {
+        let Some(hwnd) = tray.handle.tray() else { return };
+        self.ensure_worker().enqueue_notice(worker::NoticeJob { hwnd: hwnd as usize, title: title.into(), body: body.into() });
+    }
+
+    /// Останавливает фоновые обновления и убирает значок из трея с ограниченным ожиданием при выходе.
+    pub fn close(&mut self, tray: &nwg::TrayNotification) {
+        let hwnd = tray.handle.tray().map(|h| h as usize);
+        if let Some(w) = self.worker.take() {
+            w.close(hwnd, Duration::from_millis(50));
+        } else if let Some(h) = hwnd {
+            let w = worker::TrayWorker::spawn();
+            w.close(Some(h), Duration::from_millis(50));
         }
     }
 }
 
 impl Drop for TrayCpuMeter {
     fn drop(&mut self) {
-        if let Some(icon) = self.icon.take() {
-            unsafe { DestroyIcon(icon) };
+        if let Some(w) = self.worker.take() {
+            w.close(None, Duration::ZERO);
         }
     }
 }
@@ -304,7 +252,7 @@ mod tests {
         assert_eq!(cpu_meter_rows(-5.0, 14), 0);
         assert_eq!(cpu_meter_rows(f32::NEG_INFINITY, 14), 0);
         assert_eq!(cpu_meter_rows(150.0, 14), 14);
-        assert_eq!(cpu_meter_rows(f32::INFINITY, 14), 0); // non-finite clamped safely to 0
+        assert_eq!(cpu_meter_rows(f32::INFINITY, 14), 0);
         assert_eq!(cpu_meter_rows(50.0, 0), 0);
         assert_eq!(cpu_meter_rows(1.0, 12), 1);
         assert_eq!(cpu_meter_rows(50.0, 12), 6);
@@ -361,7 +309,7 @@ mod tests {
     fn fill_tip_truncates_with_null_terminator() {
         let mut buf = [1u16; 128];
         let long = "😀".repeat(100); // surrogate pairs must not be split
-        fill_tip(&mut buf, &long);
+        fill_wide(&mut buf, &long);
         assert_eq!(buf[127], 0);
         let len = buf.iter().position(|&c| c == 0).unwrap();
         assert!(len <= 127);
@@ -372,7 +320,7 @@ mod tests {
     fn create_icon_and_drop_smoke_test() {
         use winapi::um::{
             wingdi::{CreateCompatibleDC, DeleteDC, SelectObject},
-            winuser::{DrawIconEx, GetIconInfo},
+            winuser::{DestroyIcon, DrawIconEx, GetIconInfo},
         };
         const DI_NORMAL: u32 = 0x0003;
 
@@ -406,12 +354,10 @@ mod tests {
             SelectObject(dc, old);
             DeleteObject(bmp as _);
             DeleteDC(dc);
+            DestroyIcon(icon);
         }
 
-        // Проверяем освобождение через Drop у TrayCpuMeter.
-        let meter = TrayCpuMeter { icon: Some(icon), last: None };
-        drop(meter);
         let icon32 = create_cpu_meter_icon(32, 100.0).expect("valid 32x32 HICON");
-        drop(TrayCpuMeter { icon: Some(icon32), last: None });
+        unsafe { DestroyIcon(icon32) };
     }
 }

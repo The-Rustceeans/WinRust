@@ -226,6 +226,22 @@ pub fn append_history(line: &str) {
     }
 }
 
+/// Writes a history line on a single background worker so the UI thread never blocks on `%APPDATA%` I/O.
+pub fn append_history_async(line: String) {
+    use std::sync::{OnceLock, mpsc};
+    static TX: OnceLock<mpsc::Sender<String>> = OnceLock::new();
+    let tx = TX.get_or_init(|| {
+        let (tx, rx) = mpsc::channel::<String>();
+        let _ = std::thread::Builder::new().name("rtaskmgr-history".into()).spawn(move || {
+            for entry in rx {
+                append_history(&entry);
+            }
+        });
+        tx
+    });
+    let _ = tx.send(line);
+}
+
 /// Оставляет в файле последние `max` строк (≈ 7 суток при max = 10080).
 pub fn trim_history(max: usize) {
     trim(&hist_path(), max);

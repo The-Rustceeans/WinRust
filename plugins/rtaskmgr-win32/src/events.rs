@@ -165,7 +165,8 @@ pub(crate) fn run_loop(app: Rc<App>, show: bool) {
             }
             WM_CTLCOLOREDIT => unsafe {
                 // поле поиска: цвета как у плашки в шапке
-                let th = a.ui.borrow().th;
+                let Ok(ui) = a.ui.try_borrow() else { return None };
+                let th = ui.th;
                 winapi::um::wingdi::SetTextColor(w as _, th.text.c());
                 winapi::um::wingdi::SetBkColor(w as _, th.panel.c());
                 Some(a.edit_brush.get())

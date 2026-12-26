@@ -136,6 +136,7 @@ impl Data {
             },
             |n| (n.rx, n.tx),
         );
+        drop(src);
         if !first {
             let s = &mut self.series;
             push(&mut s.cpu, self.cpu_total);
@@ -245,7 +246,7 @@ impl Data {
             (a.n, a.cpu, a.mem, a.disk, a.net) = (a.n + step, a.cpu + self.cpu_total * w, a.mem + self.mem_pct * w, a.disk + io * w, a.net + ((rx + tx) / 1024.0) as f32 * w);
             if a.n >= 60 {
                 let n = a.n as f32;
-                store::append_history(&format!("{};{:.0};{:.0};{:.0};{:.0};{}", timestamp(), a.cpu / n, a.mem / n, a.disk / n, a.net / n, top));
+                store::append_history_async(format!("{};{:.0};{:.0};{:.0};{:.0};{}", timestamp(), a.cpu / n, a.mem / n, a.disk / n, a.net / n, top));
                 self.acc = HistAcc::default();
             }
         }

@@ -236,13 +236,13 @@ impl App {
     pub fn update_tray_meter(&self) {
         let Ok(cpu) = self.data.try_borrow().map(|d| d.cpu_total) else { return };
         let Ok(mut meter) = self.tray_meter.try_borrow_mut() else { return };
-        meter.update(&self.tray, self.tray_icon.handle as _, cpu);
+        meter.update(&self.tray, cpu);
     }
 
     pub fn restore_tray_icon(&self) {
         let Ok(cpu) = self.data.try_borrow().map(|d| d.cpu_total) else { return };
         let Ok(mut meter) = self.tray_meter.try_borrow_mut() else { return };
-        meter.restore(&self.tray, self.tray_icon.handle as _, cpu);
+        meter.restore(&self.tray, cpu);
     }
 
     fn ticked(&self, mut notes: Vec<String>) {
@@ -252,7 +252,9 @@ impl App {
         if !notes.is_empty() {
             let msg = notes.join("; ");
             self.toast(&msg);
-            self.tray.show(&msg, Some(t!("Диспетчер задач", "Task Manager", ar: "إدارة المهام", ja: "タスク マネージャー", pt: "Gerenciador de Tarefas", zh: "任务管理器", es: "Administrador de tareas", de: "Task-Manager", fr: "Gestionnaire des tâches", tr: "Görev Yöneticisi", tw: "工作管理員", uk: "Диспетчер завдань")), None, None);
+            if let Ok(mut meter) = self.tray_meter.try_borrow_mut() {
+                meter.notify(&self.tray, t!("Диспетчер задач", "Task Manager", ar: "إدارة المهام", ja: "タスク マネージャー", pt: "Gerenciador de Tarefas", zh: "任务管理器", es: "Administrador de tareas", de: "Task-Manager", fr: "Gestionnaire des tâches", tr: "Görev Yöneticisi", tw: "工作管理員", uk: "Диспетчер завдань"), &msg);
+            }
         }
         if self.hidden() {
             return; // the table, the page lists and the repaint wait until the window is shown
