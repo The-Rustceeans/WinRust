@@ -397,6 +397,7 @@ pub(crate) unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARA
                 desk::check_work_area(list);
                 desk::check_live(h, list);
                 follow_bin(list); fences::refresh_look();
+                follow_sysicons(h); // the desktop icon checkboxes of Personalization -> Themes drive our rows
                 0
             }
             // Alt+F4 on the desktop or its icon list (Windows passes it up to us) ends up here. Like Explorer's desktop it

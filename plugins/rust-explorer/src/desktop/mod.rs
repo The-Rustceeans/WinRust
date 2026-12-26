@@ -111,9 +111,8 @@ pub(super) fn bin_hidden() -> bool {
     }
 }
 pub(super) fn toggle_bin_hidden() {
-    let m = bin_hidden_marker();
-    flip_marker(&m);
-    BIN_HIDDEN_CACHE.store(if m.exists() { 2 } else { 1 }, Relaxed);
+    crate::desk_sys::flip_bin(); // also follows Windows' desktop icon dialog (#1073)
+    BIN_HIDDEN_CACHE.store(if bin_hidden_marker().exists() { 2 } else { 1 }, Relaxed);
 }
 
 /// The desktop sizes, smallest first: the "Desktop size" menu and Ctrl+wheel step through them.

@@ -26,9 +26,10 @@ pub(crate) struct ThumbResult { pub era: u32, pub px: i32, pub path: PathBuf, pu
 
 struct Job { era: u32, px: i32, path: PathBuf, main: isize }
 
-/// Files and folders share the background Shell cache. Keep shortcut overlays.
+/// Files and folders share the background Shell cache. Keep shortcut overlays; the namespace rows and home folder
+/// stay system icons rather than folder previews.
 pub(crate) fn thumb_path(dir: &Path, raw_name: &str, is_dir: bool, hdr: bool) -> Option<PathBuf> {
-    if crate::icons_only::on() || hdr || raw_name == crate::BIN { return None; }
+    if crate::icons_only::on() || hdr || crate::is_special_row(raw_name) { return None; }
     let ext = Path::new(raw_name).extension().and_then(|e| e.to_str()).map(|e| e.to_ascii_lowercase()).unwrap_or_default();
     if !is_dir && matches!(ext.as_str(), "lnk" | "url") { return None; }
     Some(dir.join(raw_name)) // a public-desktop row is already an absolute path: join replaces the desktop dir

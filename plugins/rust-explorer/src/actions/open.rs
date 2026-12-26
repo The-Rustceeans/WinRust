@@ -91,7 +91,7 @@ pub(crate) fn try_fallback_after_ex(ok: bool, error: u32) -> bool {
 pub(crate) unsafe fn shell_execute_path(hw: HWND, path: &Path, params: Option<&str>, run_as_admin: bool) {
     // like Explorer: the program starts in the file's folder (games look for files next to it)
     let file = w(&path.to_string_lossy());
-    let dir = path.parent().map(|d| w(&d.to_string_lossy()));
+    let dir = crate::desk_sys::launch_dir(path);
     let dir_ptr = dir.as_ref().map_or(ptr::null(), |d| d.as_ptr());
     let params_w = params.filter(|s| !s.is_empty()).map(w);
     let params_ptr = params_w.as_ref().map_or(ptr::null(), |p| p.as_ptr());

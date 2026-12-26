@@ -48,7 +48,7 @@ mod desk_thumbs; // desktop file thumbnails loaded in the background (#1109)
 mod desk_metrics; // icon / cell / label numbers for the desktop size presets (pure, tested without Windows)
 mod places;
 mod slideshow; // Windows' desktop slideshow, moved on while Explorer is not there to do it (#1934)
-mod desktop; mod fences; // desktop fences: resizable panels with sheets, folder mirrors, icon and list views
+mod desktop; mod desk_sys; mod fences; // desktop system rows + desktop fences
 mod newfile; // "New" submenu: registry ShellNew file types with their icons, plus "New file type…"
 mod layouts; // desktop icon history, manual checkpoints and undo restore
 mod listing;
@@ -72,7 +72,7 @@ mod folder_dates; mod folders; // each folder's sort order, view and how often i
 mod wm; mod runtime_guard; // custom: crash breadcrumbs and a message pump that survives GetMessageW errors
 use wm::{WM_DESKCHANGED, WM_DESTHUMB, WM_DIRSIZE, WM_GO, WM_JOB, WM_LABEL_FULL, WM_LOOK, WM_NAV, WM_NET, WM_PICTURE, WM_RENAMED, WM_RETRY, WM_SEARCH, WM_SELECT, WM_TAB, WM_TAB_DRAG, WM_TAB_DRAG_LEAVE, WM_TAB_MOVE, WM_THUMB};
 use places::*;
-use desktop::*;
+use desktop::*; use desk_sys::*;
 use listing::*;
 use actions::*;
 use undo::*;

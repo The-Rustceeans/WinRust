@@ -163,6 +163,7 @@ pub(crate) unsafe fn run_cmd(hwnd: HWND, label: &str, cmd: Cmd) {
                         }
                     }
                     Cmd::DefenderUri(uri) => security::open_uri(hwnd, uri),
+                    Cmd::ThemesPage => deskicon_rows::open_theme_page(hwnd),
                     Cmd::SecToggle(kind) => security::toggle_defender(hwnd, kind),
                     Cmd::AddExclusion => {
                         if let Some(folder) = sys::pick_folder(hwnd) {

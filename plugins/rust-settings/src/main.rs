@@ -56,6 +56,7 @@ mod live;
 mod look;
 mod topbar_opts;
 mod rows;
+mod deskicon_rows; // desktop-icon switches on the Appearance page
 mod security;
 mod sidebar;
 mod draw;
