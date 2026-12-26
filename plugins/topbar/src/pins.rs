@@ -47,6 +47,30 @@ pub(super) fn pin_of_other_exe(target: &str, args: &str, aumid: &str, exe: &str,
     !exe.is_empty() && unversioned(target) == unversioned(exe)
 }
 
+/// The pin a window of `exe` (AppUserModelID `id`) joins when no pin is of `exe` itself: one of another exe of the same app,
+/// else, when the user asked for it (`Opt::JoinCopies`), one of another copy of the same program.
+pub(super) fn pin_for_other_exe(p: &[Pin], exe: &str, id: &str) -> Option<usize> {
+    let find = |of: &dyn Fn(&Pin) -> bool| (0..p.len()).find(|&i| !p[i].file_manager && of(&p[i]));
+    find(&|p| pin_of_other_exe(&p.target, &p.args, &p.aumid, exe, id)).or_else(|| {
+        // two different app ids are two apps, whatever their files say
+        let copy = |p: &Pin| (id.is_empty() || p.aumid.is_empty()) && pin_of_a_copy(&p.target, exe, |f| unsafe { crate::mac::app_name(f) });
+        if opt(Opt::JoinCopies) != 0 { find(&copy) } else { None }
+    })
+}
+
+/// A window of `exe` belongs to a pin of another copy of the same program (a portable one is pinned, the installed one runs):
+/// same file name, and both files call themselves the same. `name` gives a file's own name, or its bare file name when it
+/// has none; that says nothing, and neither does a host's or a bare Electron's. Paths are lower-case.
+pub(super) fn pin_of_a_copy(target: &str, exe: &str, name: impl Fn(&str) -> String) -> bool {
+    let file = |p: &str| p.rsplit('\\').next().unwrap_or("").to_string();
+    let stem = file(exe);
+    if stem.is_empty() || stem != file(target) || crate::grouping::is_host(exe) || stem == "electron.exe" {
+        return false;
+    }
+    let own = name(exe);
+    !own.is_empty() && own != stem.trim_end_matches(".exe") && own == name(target)
+}
+
 pub(super) fn pin_dir() -> PathBuf {
     appdata_file(r"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar")
 }

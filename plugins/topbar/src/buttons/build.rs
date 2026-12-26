@@ -96,7 +96,7 @@ pub(super) fn build_buttons(wins: Vec<HWND>) -> Vec<Btn> {
             let id = unsafe { win_meta(w).0 };
             let keys = pinmatch::candidates(p.iter().enumerate().filter(|(_, p)| !p.file_manager).map(|(i, p)| (p.target.as_str(), (i, p.aumid.as_str()))), &exe, &id);
             if keys.is_empty() {
-                return (0..p.len()).find(|&i| !p[i].file_manager && pin_of_other_exe(&p[i].target, &p[i].args, &p[i].aumid, &exe, &id));
+                return pin_for_other_exe(p, &exe, &id);
             }
             pinmatch::pick_pin(&keys, &mut claimed, &id)
         });

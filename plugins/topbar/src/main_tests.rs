@@ -107,7 +107,7 @@ mod appcommand_tests {
 
 #[cfg(test)]
 mod pin_match_tests {
-    use crate::pin_of_other_exe;
+    use crate::{pin_of_a_copy, pin_of_other_exe};
 
     #[test]
     fn windows_find_their_pin_across_exes() {
@@ -123,6 +123,24 @@ mod pin_match_tests {
         assert!(!pin_of_other_exe(up, "--processStart Slack.exe", "", app, ""));
         assert!(!pin_of_other_exe(r"c:\x\launcher.exe", "", "", app, ""));
         assert!(!pin_of_other_exe("", "", "", app, ""));
+    }
+
+    #[test]
+    fn another_copy_of_the_pinned_program_joins_its_pin() {
+        let name = |f: &str| match f {
+            r"c:\desk\app\chat.exe" | r"c:\programs\chat\chat.exe" => "Chat",
+            r"c:\a\launcher.exe" => "Game A",
+            r"c:\b\launcher.exe" => "Game B",
+            r"c:\a\tool.exe" | r"c:\b\tool.exe" => "tool", // the files name no product
+            _ => "Same",
+        }.to_string();
+        assert!(pin_of_a_copy(r"c:\desk\app\chat.exe", r"c:\programs\chat\chat.exe", name));
+        assert!(!pin_of_a_copy(r"c:\a\launcher.exe", r"c:\b\launcher.exe", name));
+        assert!(!pin_of_a_copy(r"c:\a\tool.exe", r"c:\b\tool.exe", name));
+        assert!(!pin_of_a_copy(r"c:\a\electron.exe", r"c:\b\electron.exe", name));
+        assert!(!pin_of_a_copy(r"c:\a\javaw.exe", r"c:\b\javaw.exe", name));
+        assert!(!pin_of_a_copy(r"c:\a\x.exe", r"c:\a\y.exe", name));
+        assert!(!pin_of_a_copy("", "", name));
     }
 }
 
