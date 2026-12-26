@@ -3,6 +3,8 @@
 use super::*;
 use super::actions_panel::run_panel_act;
 
+pub(super) mod glide;
+
 /// The wheel over the month turns its pages: up is the month before, as in the calendar of Windows.
 pub(super) unsafe fn month_wheel(hw: HWND, mut pt: POINT, wp: WPARAM) -> bool {
     if ScreenToClient(hw, &mut pt) == 0 || !(CAL_MINI.get() || (0..sc(CAL_H)).contains(&pt.y)) {

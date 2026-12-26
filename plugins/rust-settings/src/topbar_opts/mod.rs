@@ -78,6 +78,7 @@ const FLAGS: &[(usize, &str, bool)] = &[
     (82, "topbar-cal-no-notifs.txt", false),
     (89, "topbar-shot-autocopy.txt", false),
     (98, "topbar-no-bar-hibernate.txt", true),
+    (100, "topbar-cal-jump.txt", true), // on: the months glide
 ];
 
 fn appdata_dir() -> Option<PathBuf> {

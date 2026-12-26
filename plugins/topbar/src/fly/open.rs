@@ -51,6 +51,7 @@ fn show_panel(k: Kind, catalog: Option<std::thread::JoinHandle<()>>, activate: b
         if k == Kind::Cal {
             let t = display_now();
             CAL.set((t.wYear as i32, t.wMonth as i32));
+            cal_wheel::glide::rest(); // and the weeks stand: they glide only when the month is turned
         }
         SELDAY.set((0, 0, 0)); // each opening starts on today
         REM_TEXT.set(String::new());

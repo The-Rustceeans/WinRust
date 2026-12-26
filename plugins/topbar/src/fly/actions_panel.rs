@@ -42,8 +42,11 @@ pub(super) unsafe fn run_panel_act(a: Act, rect: RECT, x: i32) {
             REM_PAST.set(false);
         }
         Act::CalDay(d) => {
+            // a grey day of the month before or after turns the page to its month
             let (y, m) = CAL.get();
-            SELDAY.set((y, m, d));
+            let day = super::cal_wheel::glide::day_date(crate::lunar::days_from_civil(y, m as u32, 1) + d - 1);
+            CAL.set((day.0, day.1));
+            SELDAY.set(day);
             REM_PAST.set(false);
         }
         Act::RemEvery => {

@@ -2,6 +2,8 @@
 
 use super::*;
 
+mod weeks;
+
 /// The scroll mark at the right edge of a list from `top`, `height` tall, that shows `rows` of `total` from the one at `first`.
 unsafe fn scroll_mark(dc: HDC, w: i32, top: i32, height: i32, rows: usize, first: usize, total: usize) {
     let thumb = (height * rows as i32 / total as i32).max(12);
@@ -50,63 +52,9 @@ pub(in crate::fly::draw) unsafe fn paint_cal(dc: HDC, w: i32, f_txt: HFONT, f_sm
         for (i, d) in weekday_initials().iter().enumerate() {
             text(dc, d, rm(18 + 42 * i as i32, cy + 54, 60 + 42 * i as i32, cy + 78), pal().dim, DT_CENTER);
         }
-        let (first, dim) = cal_grid(y, m);
-        // week numbers left of the rows, with the clock's; a row is one week only where weeks start on Monday
-        let rule = week_rule();
-        if settings::clock_format::shows_week() && rule.first_day == 0 {
-            SelectObject(dc, f_tiny);
-            for row in 0..=(first + dim - 1) / 7 {
-                let week = crate::week::number(y, m, (7 * row - first + 1).max(1), rule);
-                text(dc, &week.to_string(), rm(2, cy + 84 + 40 * row, 18, cy + 120 + 40 * row), pal().dim, DT_CENTER);
-            }
-        }
-        let page = calendar_page();
-        let lunar_ui = lunar_ui();
         SelectObject(dc, f_txt);
-        for d in 1..=dim {
-            let (col, row) = ((first + d - 1) % 7, (first + d - 1) / 7);
-            let cell = rm(18 + 42 * col, cy + 84 + 40 * row, 60 + 42 * col, cy + 120 + 40 * row);
-            let mark = crate::days::find(&page.days, (y, m, d));
-            // the user's own name for the day, else its lunar day
-            let small = mark.map(|x| x.label.clone()).filter(|l| !l.is_empty()).or_else(|| lunar_ui.and_then(|tw| lunar_day(y, m, d, tw)));
-            let has_small = small.is_some();
-            let today = (n.0, n.1, n.2) == (y, m, d);
-            let round = sc(mz(18));
-            if today {
-                fill(dc, cell, pal().accent, round);
-            } else if picked == (y, m, d) {
-                fill(dc, cell, mix(pal().bg, pal().text, 0.14), round); // the day the reminders below are for
-            } else {
-                g(Act::CalDay(d), cell, pal().bg, mix(pal().bg, pal().text, 0.07), round);
-            }
-            let off = mark.is_some_and(|x| x.off);
-            let red = mix(BAD, pal().text, 0.2); // a day off, readable on the light and the dark ground
-            let ink = if today { pal().bg } else if off { red } else { pal().text };
-            if mark.is_some() && !off {
-                // a working day: a short bar above the number
-                let (cx, top) = ((cell.left + cell.right) / 2, cell.top + sc(mz(2)));
-                fill(dc, RECT { left: cx - sc(mz(7)), top, right: cx + sc(mz(7)), bottom: top + sc(mz(2)) }, ink, 0);
-            }
-            if let Some(lab) = small {
-                // solar day above; its name, lunar day (or month name on its 1st) in small print below
-                text(dc, &d.to_string(), rm(18 + 42 * col, cy + 84 + 40 * row, 60 + 42 * col, cy + 102 + 40 * row), ink, DT_CENTER);
-                SelectObject(dc, f_tiny);
-                text(dc, &lab, rm(18 + 42 * col, cy + 101 + 40 * row, 60 + 42 * col, cy + 120 + 40 * row), if today || off { ink } else { pal().dim }, DT_CENTER);
-                SelectObject(dc, f_txt);
-            } else {
-                text(dc, &d.to_string(), cell, ink, DT_CENTER);
-            }
-            if page.marks & (1 << d) != 0 {
-                // a dot: something is set for this day; top-right when the small line uses the bottom
-                let (cx, cy_dot) = if has_small {
-                    (cell.right - sc(mz(9)), cell.top + sc(mz(9)))
-                } else {
-                    ((cell.left + cell.right) / 2, cell.bottom - sc(mz(5)))
-                };
-                let dot = sc(mz(2));
-                fill(dc, RECT { left: cx - dot, top: cy_dot - dot, right: cx + dot, bottom: cy_dot + dot }, if today { pal().bg } else { pal().accent }, 2 * dot);
-            }
-        }
+        weeks::paint(dc, cy, &g, picked, f_txt, f_tiny);
+        let page = calendar_page();
         if !cm.show_rem && !cm.show_notifs {
             return;
         }

@@ -59,8 +59,9 @@ pub(super) fn rects(k: Kind) -> Vec<(RECT, Act)> {
                 (rm(16, cy + 10, CAL_W - 100, cy + 42), Act::CalToday),
             ];
             let (y, m) = CAL.get();
-            let (first, dim) = cal_grid(y, m);
-            v.extend((1..=dim).map(|d| {
+            // six weeks: the grey days around the month count on from its 1st, before (< 1) and after it (past its last)
+            let first = cal_grid(y, m).0;
+            v.extend((1 - first..=42 - first).map(|d| {
                 let (col, row) = ((first + d - 1) % 7, (first + d - 1) / 7);
                 (rm(18 + 42 * col, cy + 84 + 40 * row, 60 + 42 * col, cy + 120 + 40 * row), Act::CalDay(d))
             }));
