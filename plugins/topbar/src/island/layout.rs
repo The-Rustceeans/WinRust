@@ -3,6 +3,11 @@
 use super::*;
 
 impl State {
+    /// Closes the open island: it stays closed until the pointer has left.
+    pub(super) fn fold(&mut self) {
+        (self.hover, self.pinned, self.block) = (false, false, true);
+        self.hud = None;
+    }
     pub(super) fn flash(&mut self, glyph: &'static str, text: String, level: i32, ms: u64) {
         self.hud = Some(Hud { glyph, text, level, until: now() + ms, paused: None, key: false });
         self.dirty = true;
@@ -194,7 +199,7 @@ pub(super) unsafe fn edge_y() -> i32 {
     crate::barmon::top() + if at_top() { bar_h() } else { 0 }
 }
 
-/// The open island's buttons, in window px. With a player: its position line and previous, play / pause, next at the
+/// The open island's buttons, in window px. With a player: the track's name, its position line and previous, play / pause, next at the
 /// left of the bottom row. Always: mute, the next sound output, a screenshot and the timer (wider while it runs: it
 /// shows the time left) at the right, in the bottom row with a player and beside the clock without one. Without a player
 /// the date line under the clock (`date_w` px wide, 0 when it is not drawn) opens the month; it stops short of the battery.
@@ -207,6 +212,11 @@ pub(super) fn buttons(w: i32, h: i32, has_media: bool, timer: bool, date_w: i32)
     let cy = h - sc(if has_media { 22 } else { 57 });
     let sq = |x: i32, d: i32| RECT { left: x, top: cy - d / 2, right: x + d, bottom: cy - d / 2 + d };
     if has_media {
+        // the note and the track's name: open the player (a notch's extra height is above them)
+        if crate::opt(Opt::IslandNoOpen) == 0 {
+            let top = h - sc(EXPANDED.1 as i32) + sc(8);
+            v.push((RECT { left: sc(10), top, right: w - sc(10), bottom: top + sc(43) }, Btn::Source));
+        }
         v.push((RECT { left: sc(14), top: h - sc(53), right: w - sc(14), bottom: h - sc(39) }, Btn::Seek));
         v.push((sq(sc(14), sc(26)), Btn::Prev));
         v.push((sq(sc(46), sc(30)), Btn::Play));

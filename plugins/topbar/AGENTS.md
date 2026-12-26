@@ -79,7 +79,7 @@ The taskbar replacement. `main.rs` declares modules, Win+X tables, and `main`, w
 | `preview_material.rs` | Per-pixel background for the two window preview popups. A normal DWM window, rather than a layered window, kee |
 | `progress.rs` | an app's progress on its button (ITaskbarList3), drawn over the icon's lower edge. |
 | `ptp.rs` | a precision touchpad's HID reports put together into frames of contacts in mm (pure, tested). |
-| `quick/` | the quick settings states and switches |
+| `quick/` | the quick settings states and switches; `source.rs`: the window of the player whose track the island shows |
 | `quiet.rs` | "Do not disturb": the switch `common::quiet` as the bar sees it. Ask `quiet::on()` before showing anything the user did not ask for. |
 | `rec.rs` | screen recording: the session, its frame and the small window with the time, Pause and Stop. Recording tests need an unlocked desktop: `cargo test -p topbar --bin topbar recording_ -- --ignored --test-threads 1` |
 | `rec/gpu.rs` | the pictures through Desktop Duplication, all on the graphics card (a 4K screen is too slow through GDI, the fallback in `rec.rs`) |

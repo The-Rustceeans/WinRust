@@ -245,12 +245,13 @@ pub(super) unsafe extern "system" fn proc(h: HWND, msg: u32, wp: WPARAM, lp: LPA
                     let t = now();
                     s.timer_end = if s.timer_end == 0 { t + 300_000 } else { (s.timer_end + 300_000).min(t + 7_200_000) };
                 }),
+                Some((_, Btn::Source)) => {
+                    ST.with_borrow_mut(State::fold);
+                    crate::quick::open_source();
+                }
                 Some((_, Btn::Date)) => {
                     // the island folds away, and the month opens under where it rests (the line or the clock pill)
-                    ST.with_borrow_mut(|s| {
-                        (s.hover, s.pinned, s.block) = (false, false, true);
-                        s.hud = None;
-                    });
+                    ST.with_borrow_mut(State::fold);
                     let mut r: RECT = zeroed();
                     GetWindowRect(h, &mut r);
                     crate::fly::toggle_month((r.left + r.right) / 2, r.top + sc(month_gap()));
@@ -268,8 +269,7 @@ pub(super) unsafe extern "system" fn proc(h: HWND, msg: u32, wp: WPARAM, lp: LPA
                 if s.hot == Some(Btn::Timer) && s.timer_end != 0 {
                     s.timer_end = 0; // on the running timer: stop it
                 } else {
-                    (s.hover, s.pinned, s.block) = (false, false, true); // anywhere else: close
-                    s.hud = None;
+                    s.fold(); // anywhere else: close
                 }
                 s.dirty = true;
             });

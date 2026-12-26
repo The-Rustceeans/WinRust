@@ -97,6 +97,7 @@ enum Size {
 /// What the open island's buttons do.
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Btn {
+    Source,
     Seek,
     Prev,
     Play,
@@ -312,7 +313,7 @@ mod tests {
                 let (w, h) = (sc(size.0 as i32), sc(size.1 as i32));
                 let b = buttons(w, h, has_media, timer, date_w);
                 // the date is a button only without a player, and only once it has been drawn
-                assert_eq!(b.len(), if has_media { 8 } else if date_w > 0 { 5 } else { 4 });
+                assert_eq!(b.len(), if has_media { 9 } else if date_w > 0 { 5 } else { 4 });
                 assert!(b.iter().all(|(r, _)| r.left >= 0 && r.right <= w && r.top >= 0 && r.bottom <= h && r.left < r.right));
                 for (i, (a, _)) in b.iter().enumerate() {
                     for (c, _) in &b[i + 1..] {

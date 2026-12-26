@@ -171,6 +171,10 @@ pub(super) unsafe fn island_rows() -> Vec<Row> {
             flip(Opt::IslandAllScreens);
             island::update();
         }),
+        toggle(t!("Клик по треку открывает плеер", "Click the track to open its player", ar: "انقر على المقطع لفتح مشغّله", ja: "曲をクリックしてプレーヤーを開く", pt: "Clicar na faixa abre o player", zh: "点击曲目打开播放器", cs: "Kliknutí na skladbu otevře přehrávač", es: "Clic en la pista abre su reproductor", de: "Klick auf den Titel öffnet den Player", fr: "Un clic sur le titre ouvre le lecteur", tr: "Parçaya tıklamak oynatıcıyı açar", tw: "點擊曲目以開啟播放器", ko: "곡을 클릭하면 플레이어 열기", uk: "Клік по треку відкриває плеєр"), crate::opt(Opt::IslandNoOpen) == 0, || {
+            flip(Opt::IslandNoOpen);
+            island::update();
+        }),
         choice(t!("Форма", "Shape", ar: "الشكل", ja: "形", pt: "Forma", zh: "形状", es: "Forma", tw: "形狀", uk: "Форма", fr: "Forme", de: "Form", tr: "Şekil"), &shapes, crate::opt(Opt::IslandNotch), |v| {
             crate::set_opt(Opt::IslandNotch, v);
             island::update();

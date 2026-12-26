@@ -40,6 +40,8 @@ pub use system::{energy_saver, set_energy_saver, sticky_keys, filter_keys, set_k
 pub use night_light::{NIGHT_STEPS, night_strengths, night_kelvin, set_night_kelvin, night_light, set_night_light};
 pub use media::{Media, wall_ms, MEDIA, media, seek};
 pub(crate) use media::{preferred_session, read_media, media_matches_app};
+mod source;
+pub(crate) use source::open_source;
 pub(crate) use hdr::{hdr_key, hdr_notice};
 pub use vpn::{vpn_app, vpn_left_open, quit_vpn, vpn, has_vpn, vpn_connecting, toggle_vpn};
 #[cfg(test)]

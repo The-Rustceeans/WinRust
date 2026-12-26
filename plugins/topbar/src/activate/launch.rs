@@ -96,7 +96,7 @@ unsafe fn msix_app_id(lnk: &str) -> Option<String> {
 /// opened from it (Terminal, Notepad) came up as administrator, and an elevated app cannot receive files dragged in
 /// from normal windows (UIPI). Elevated, the bar therefore has `topbar --activate <id>` do it with the desktop user's token.
 /// Never with the bar's admin token: when the helper cannot start, false lets the caller's own fallback run.
-pub(super) unsafe fn activate_app(aumid: &str) -> bool {
+pub(crate) unsafe fn activate_app(aumid: &str) -> bool {
     if winrust_common::proc::elevated() {
         let Ok(exe) = std::env::current_exe() else { return false };
         AllowSetForegroundWindow(u32::MAX); // ASFW_ANY: the helper's app has to come to the front

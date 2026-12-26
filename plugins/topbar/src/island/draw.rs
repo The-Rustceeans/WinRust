@@ -63,6 +63,7 @@ pub(super) unsafe fn render(hwnd: HWND, m: Option<&crate::quick::Media>, alert: 
         // what the button under the pointer does, in the place of the second line
         let label: Option<String> = match hot {
             Some(Btn::Seek) => m.filter(|m| m.len > 0).map(|m| format!("{} / {}", mmss(pos_now(m)), mmss(m.len))),
+            Some(Btn::Source) => Some(t!("Открыть плеер", "Open the player", ar: "فتح المشغّل", tw: "開啟播放器", zh: "打开播放器", es: "Abrir el reproductor", uk: "Відкрити плеєр", cs: "Otevřít přehrávač", fr: "Ouvrir le lecteur", de: "Player öffnen", tr: "Oynatıcıyı aç", ja: "プレーヤーを開く", pt: "Abrir o player", ko: "플레이어 열기").to_string()),
             Some(Btn::Mute) => Some(if muted { t!("Включить звук", "Unmute", ar: "إلغاء كتم الصوت", tw: "取消靜音", zh: "取消静音", es: "Activar sonido", uk: "Увімкнути звук", fr: "Réactiver le son", de: "Ton ein", tr: "Sesi aç") } else { t!("Выключить звук", "Mute", ar: "كتم الصوت", tw: "靜音", zh: "静音", es: "Silenciar", uk: "Вимкнути звук", fr: "Couper le son", de: "Ton aus", tr: "Sesi kapat") }.to_string()),
             Some(Btn::Output) => Some(OUTPUT_NAME.with_borrow(|n| if n.is_empty() { t!("Устройство звука", "Sound output", ar: "إخراج الصوت", tw: "音效輸出", zh: "声音输出", es: "Salida de sonido", uk: "Пристрій виведення звуку", fr: "Sortie audio", de: "Audioausgabe", tr: "Ses çıkışı").to_string() } else { n.clone() })),
             Some(Btn::Shot) => Some(t!("Снимок экрана", "Screenshot", ar: "لقطة الشاشة", tw: "截圖", zh: "截图", es: "Captura de pantalla", uk: "Знімок екрана", fr: "Capture d’écran", de: "Bildschirmfoto", tr: "Ekran görüntüsü").to_string()),
@@ -73,6 +74,9 @@ pub(super) unsafe fn render(hwnd: HWND, m: Option<&crate::quick::Media>, alert: 
         match m {
             Some(m) => {
                 // top row: a tile in the accent's tint, title over artist, the equalizer while it plays
+                if let Some((r, _)) = btns.iter().find(|(_, b)| *b == Btn::Source).filter(|_| hot == Some(Btn::Source) && has_controls(h)) {
+                    round_fill(dc, *r, wash(0.1), sc(24) as f32);
+                }
                 let art = RECT { left: sc(14), top: y(12), right: sc(50), bottom: y(48) };
                 round_fill(dc, art, mix(bg, accent, 0.28), sc(18) as f32);
                 SelectObject(dc, fonts.art);
@@ -125,7 +129,7 @@ pub(super) unsafe fn render(hwnd: HWND, m: Option<&crate::quick::Media>, alert: 
                 let is_hot = hot == Some(*b);
                 SelectObject(dc, fonts.glyph);
                 match b {
-                    Btn::Date => {} // drawn with the date line above
+                    Btn::Date | Btn::Source => {} // drawn with their lines above
                     Btn::Seek => {
                         let Some(m) = m.filter(|m| m.len > 0) else { continue };
                         let (cy, th) = ((r.top + r.bottom) / 2, sc(if is_hot { 5 } else { 3 }).max(2));
