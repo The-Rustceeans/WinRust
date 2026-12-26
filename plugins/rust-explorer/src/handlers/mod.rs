@@ -73,6 +73,7 @@ pub(super) unsafe fn on_create(h: HWND) -> LRESULT {
             SetWindowTheme(list, w("Explorer").as_ptr(), ptr::null()); // modern translucent selection instead of classic solid blue
             apply_icon_size(list);
             desktop::shadow::init();
+            desktop::bin_icon::init(); desktop::bin_icon::watch_desktop_shell(h);
             // transparent background (the desktop paints it) and optional shadowed labels (ListviewShadow)
             put(list, LVM_SETEXTENDEDLISTVIEWSTYLE, LVS_EX_TRANSPARENTBKGND as usize, LVS_EX_TRANSPARENTBKGND as isize);
             desktop::shadow::apply_desktop_shadow_style(list);

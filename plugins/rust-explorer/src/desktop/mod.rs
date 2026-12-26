@@ -7,8 +7,10 @@ mod background;
 pub(super) use background::*;
 
 mod app_menu;
+pub(crate) mod bin_icon;
 mod menu;
 pub(crate) mod shadow;
+pub(super) use bin_icon::{bin_stamp, follow_bin, hidden as bin_hidden};
 pub(super) use menu::bg_menu;
 
 thread_local! {
@@ -17,59 +19,7 @@ thread_local! {
     pub(super) static DESK_ICON_MAP: std::cell::RefCell<std::collections::HashMap<i32, i32>> = std::cell::RefCell::new(std::collections::HashMap::new());
 }
 
-pub(super) type BinStamp = Vec<(String, Option<std::time::SystemTime>)>;
-
-fn bin_query_needed(last: Option<&BinStamp>, now: &BinStamp, known: bool) -> bool {
-    !known || last.map(Vec::as_slice) != Some(now.as_slice())
-}
-
-/// Write times of each local drive's user `$Recycle.Bin\<sid>` folder; no handle is kept open (safe for eject).
-pub(super) fn bin_stamp(sid: &str) -> BinStamp {
-    recycle::drives().into_iter().map(|root| {
-        let mtime = fs::metadata(format!(r"{root}$Recycle.Bin\{sid}")).and_then(|m| m.modified()).ok();
-        (root, mtime)
-    }).collect()
-}
-
-fn wake_bin_worker() {
-    use std::sync::{OnceLock, mpsc::{SyncSender, sync_channel}};
-    static BIN_TX: OnceLock<SyncSender<()>> = OnceLock::new();
-    let tx = BIN_TX.get_or_init(|| {
-        let (tx, rx) = sync_channel::<()>(1);
-        std::thread::spawn(move || {
-            use windows_sys::Win32::UI::Shell::{SHQUERYRBINFO, SHQueryRecycleBinW};
-            let sid = recycle::user_sid();
-            let mut last: Option<BinStamp> = None;
-            while rx.recv().is_ok() {
-                let stamp = sid.as_deref().map(bin_stamp);
-                let known = BIN_FULL.load(Relaxed) != 0;
-                if stamp.as_ref().is_some_and(|now| !bin_query_needed(last.as_ref(), now, known)) { continue; }
-                let mut q = SHQUERYRBINFO { cbSize: size_of::<SHQUERYRBINFO>() as u32, i64Size: 0, i64NumItems: 0 };
-                if unsafe { SHQueryRecycleBinW(ptr::null(), &mut q) } >= 0 {
-                    BIN_FULL.store(if q.i64NumItems > 0 { 2 } else { 1 }, Relaxed);
-                    last = stamp;
-                }
-            }
-        });
-        tx
-    });
-    let _ = tx.try_send(());
-}
-
 pub(super) fn is_bin(p: &std::path::Path) -> bool { p.file_name().is_some_and(|n| n == BIN) }
-
-/// The desktop's 2 s timer: the bin icon turns empty / full when its contents change, whoever emptied or filled it.
-pub(super) fn follow_bin(list: HWND) {
-    if bin_hidden() { return; }
-    wake_bin_worker();
-    let now = BIN_FULL.load(Relaxed);
-    if now == 0 || BIN_SHOWN.replace(now) == now { return; }
-    let i = ST.with_borrow_mut(|st| st.rows.iter_mut().position(|r| r.name == BIN).inspect(|&i| st.rows[i].icon = -1));
-    if let Some(i) = i {
-        put(list, LVM_REDRAWITEMS, i, i as isize);
-        unsafe { desk_alpha::request_render(list) };
-    }
-}
 
 /// The desktop follows its folders without F5 (#286).
 pub(super) fn watch_desktop(hw: isize) {
@@ -96,24 +46,29 @@ pub(super) fn desktop_menu_theme() -> PathBuf { icons_marker().with_file_name("d
 
 pub(super) fn desktop_scale_file() -> PathBuf { icons_marker().with_file_name("desktop-scale.txt") }
 
-/// "Hide Recycle Bin on the desktop" marker file (#1073); absent by default, so the bin shows.
-pub(super) fn bin_hidden_marker() -> PathBuf { icons_marker().with_file_name("desktop-bin-hidden.txt") }
-
-static BIN_HIDDEN_CACHE: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
 static DESKTOP_SCALE_CACHE: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
 static DESKTOP_LABEL_CACHE: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
 
-pub(super) fn bin_hidden() -> bool {
-    match BIN_HIDDEN_CACHE.load(Relaxed) {
-        1 => false,
-        2 => true,
-        _ => { let v = bin_hidden_marker().exists(); BIN_HIDDEN_CACHE.store(if v { 2 } else { 1 }, Relaxed); v }
+/// Handles desktop setting/shell broadcast messages; returns `true` when the message is fully consumed.
+#[allow(unsafe_op_in_unsafe_fn)]
+pub(crate) unsafe fn handle_setting_msg(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> bool {
+    if m != WM_NULL && m == shadow::changed_msg() {
+        if wp != h as usize { shadow::sync_desktop(h, ST.with_borrow(|st| st.list), true); }
+        return true;
     }
-}
-pub(super) fn toggle_bin_hidden() {
-    let m = bin_hidden_marker();
-    flip_marker(&m);
-    BIN_HIDDEN_CACHE.store(if m.exists() { 2 } else { 1 }, Relaxed);
+    if m != WM_NULL && m == bin_icon::changed_msg() {
+        if wp != h as usize { bin_icon::sync_desktop(h); }
+        return true;
+    }
+    if m == wm::WM_DESK_SHELL {
+        bin_icon::on_shell_notify(h, wp, lp);
+        return true;
+    }
+    if m == WM_SETTINGCHANGE {
+        shadow::sync_desktop(h, ST.with_borrow(|st| st.list), false);
+        bin_icon::sync_desktop(h);
+    }
+    false
 }
 
 /// The desktop sizes, smallest first: the "Desktop size" menu and Ctrl+wheel step through them.
@@ -294,9 +249,8 @@ fn claim_named_desktop_mutex(name: &str) -> Option<DesktopGuard> {
 
 #[cfg(test)]
 mod tests {
-    use super::{DESKTOP_SIZES, bin_query_needed, claim_named_desktop_mutex, desktop_col_spacing, desktop_row_spacing, hand_over_to_session_user};
+    use super::{DESKTOP_SIZES, claim_named_desktop_mutex, desktop_col_spacing, desktop_row_spacing, hand_over_to_session_user};
     use crate::{desk, desk_alpha, desk_metrics};
-    use std::time::{Duration, UNIX_EPOCH};
 
     fn sc_dpi(dip: i32, dpi: i32) -> i32 { (dip * dpi + 48) / 96 }
 
@@ -412,22 +366,6 @@ mod tests {
         let never = || -> bool { panic!("token lookup must not run") };
         assert!(!hand_over_to_session_user(false, false, never));
         assert!(!hand_over_to_session_user(true, true, never));
-    }
-
-    #[test]
-    fn bin_query_needed_only_when_unknown_or_stamp_changes() {
-        let t1 = UNIX_EPOCH + Duration::from_secs(10);
-        let t2 = UNIX_EPOCH + Duration::from_secs(20);
-        let s1 = vec![("C:\\".to_string(), Some(t1))];
-        let s2 = vec![("C:\\".to_string(), Some(t2))];
-        let s_drive = vec![("C:\\".to_string(), Some(t1)), ("D:\\".to_string(), None)];
-        let s_none = vec![("C:\\".to_string(), None)];
-        assert!(bin_query_needed(None, &s1, false));
-        assert!(bin_query_needed(Some(&s1), &s1, false));
-        assert!(!bin_query_needed(Some(&s1), &s1, true));
-        assert!(bin_query_needed(Some(&s1), &s2, true));
-        assert!(bin_query_needed(Some(&s1), &s_drive, true));
-        assert!(bin_query_needed(Some(&s_none), &s1, true));
     }
 
     #[test]

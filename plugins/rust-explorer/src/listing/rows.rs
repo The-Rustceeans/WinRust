@@ -110,6 +110,18 @@ pub(super) fn rows_sorted_complete(dir: &PathBuf, order: (usize, bool)) -> Optio
     read_sorted(dir, order, true).ok()
 }
 
+/// Pure desktop row builder: prepends the Recycle Bin row only when `show_bin` is true,
+/// keeps regular desktop files/folders untouched, and drops names owned by a desktop fence.
+pub(super) fn build_desktop_rows(show_bin: bool, entries: Vec<Row>, fenced: &std::collections::HashSet<String>) -> Vec<Row> {
+    let mut rows = Vec::with_capacity(entries.len() + usize::from(show_bin));
+    if show_bin {
+        rows.push(Row { display_date: None, name: BIN.into(), dir: false, size: 0, time: 0, icon: -1, thumb: -2, hdr: false, grp: -1 });
+    }
+    rows.extend(entries);
+    rows.retain(|r| !fenced.contains(&r.name) && !Path::new(&r.name).file_name().is_some_and(|n| fenced.contains(&*n.to_string_lossy())));
+    rows
+}
+
 fn read_sorted(dir: &PathBuf, (col, asc): (usize, bool), complete: bool) -> Result<Vec<Row>, Option<i32>> {
     if this_pc(dir) { return Ok(ui::drive_rows()); }
     if let Some(server) = unc_server(dir) { // bare \\server: its shares, like Explorer's network computer
@@ -132,9 +144,7 @@ fn read_sorted(dir: &PathBuf, (col, asc): (usize, bool), complete: bool) -> Resu
     }
     let mut dirs = vec![dir.clone()];
     if desk() { dirs.extend(sh::desktop_dirs().into_iter().skip(1)); }
-    // the desktop shows the Recycle Bin like Explorer's (#219): a row named by its shell address, opened by Explorer;
-    // View -> Show Recycle Bin switches it off (#1073), while the bar's own Recycle Bin button stays independent
-    let mut rows = if desk() && !bin_hidden() { vec![Row { display_date: None, name: BIN.into(), dir: false, size: 0, time: 0, icon: -1, thumb: -2, hdr: false, grp: -1 }] } else { vec![] };
+    let mut rows = Vec::new();
     for (n, d) in dirs.iter().enumerate() {
         let rd = match exact::read_dir(d) {
             Ok(rd) => rd,
@@ -160,7 +170,9 @@ fn read_sorted(dir: &PathBuf, (col, asc): (usize, bool), complete: bool) -> Resu
             rows.push(row(name, m.as_ref()));
         }
     }
-    if desk() { let fenced = fences::fenced_names(); rows.retain(|r| !fenced.contains(&r.name) && !Path::new(&r.name).file_name().is_some_and(|n| fenced.contains(&*n.to_string_lossy()))); } // a fence hides the names it holds (public-desktop rows carry their full path)
+    // the desktop shows the Recycle Bin according to Windows' Desktop Icon Settings & Group Policy (#3287);
+    // a fence hides the names it holds (public-desktop rows carry their full path)
+    if desk() { rows = build_desktop_rows(!bin_hidden(), rows, &fences::fenced_names()); }
     if !desk() { folder_dates::apply(dir, &mut rows); }
     if !desk() { fill_known_sizes(dir, &mut rows); } // sizes found earlier this session: a tab opened again shows them at once
     sort_rows(&mut rows, col, asc, by);
@@ -247,4 +259,34 @@ pub(crate) fn desk_rows_changed() -> bool {
     let dir = cur_dir();
     let Some(fresh) = rows_of(&dir) else { return true };
     rows_changed_from(&dir, &fresh)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashSet;
+
+    fn sample_row(name: &str, dir: bool) -> Row {
+        Row { display_date: None, name: name.into(), dir, size: 0, time: 0, icon: -1, thumb: -2, hdr: false, grp: -1 }
+    }
+
+    #[test]
+    fn build_desktop_rows_omits_recycle_bin_when_hidden_without_affecting_other_items() {
+        let entries = vec![sample_row("Work", true), sample_row("notes.txt", false), sample_row("fenced.lnk", false)];
+        let fenced = HashSet::from(["fenced.lnk".to_string()]);
+        let rows = build_desktop_rows(false, entries, &fenced);
+        let names: Vec<&str> = rows.iter().map(|r| r.name.as_str()).collect();
+        assert_eq!(names, vec!["Work", "notes.txt"]);
+        assert!(rows.iter().all(|r| r.name != BIN));
+    }
+
+    #[test]
+    fn build_desktop_rows_includes_recycle_bin_when_shown_and_keeps_regular_entries() {
+        let entries = vec![sample_row("Work", true), sample_row("notes.txt", false), sample_row(r"C:\Users\Public\Desktop\fenced.lnk", false)];
+        let fenced = HashSet::from(["fenced.lnk".to_string()]);
+        let rows = build_desktop_rows(true, entries, &fenced);
+        let names: Vec<&str> = rows.iter().map(|r| r.name.as_str()).collect();
+        assert_eq!(names, vec![BIN, "Work", "notes.txt"]);
+        assert!(!rows[0].dir && !rows[0].hdr);
+    }
 }
