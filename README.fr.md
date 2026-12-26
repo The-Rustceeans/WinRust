@@ -29,7 +29,7 @@
   <a href="CODE_SIGNING.md">Code signing policy</a>
 </p>
 
-<p align="center"><a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a> · <a href="README.ja.md">日本語</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.zh.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文（台灣）</a> · <a href="README.ko.md">한국어</a> · <b>Français</b> · <a href="README.tr.md">Türkçe</a></p>
+<p align="center"><a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a> · <a href="README.ja.md">日本語</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.zh.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文（台灣）</a> · <a href="README.ko.md">한국어</a> · <b>Français</b> · <a href="README.tr.md">Türkçe</a> · <a href="README.de.md">Deutsch</a></p>
 
 <p align="center"><img src="docs/screenshots/taskbar.webp" alt="Bureau WinRust dans le style Normal : Rust Explorer et les Paramètres sur un fond d’écran bleu et orange, avec en bas la barre, ses icônes d’applications, le CPU et la mémoire" width="100%"></p>
 
