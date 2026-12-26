@@ -78,6 +78,7 @@ const FLAGS: &[(usize, &str, bool)] = &[
     (82, "topbar-cal-no-notifs.txt", false),
     (89, "topbar-shot-autocopy.txt", false),
     (98, "topbar-no-bar-hibernate.txt", true),
+    (101, "topbar-no-tray-hint.txt", true),
 ];
 
 fn appdata_dir() -> Option<PathBuf> {
@@ -500,6 +501,27 @@ mod tests {
         write_opt_in(&dir, "topbar-no-bar-hibernate.txt", 0);
         assert_eq!(read_opt_in(&dir, "topbar-no-bar-hibernate.txt"), None);
         assert!(!dir.join("topbar-no-bar-hibernate.txt").exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn tray_hint_flag_is_unique_inverted_exposed_and_persists() {
+        let mut seen = std::collections::HashSet::new();
+        for &(id, _, _) in FLAGS {
+            assert!(seen.insert(id), "duplicate flag id {id}");
+            assert!(!(60..=77).contains(&id) && !(START_POWER_FLAG_BASE as usize..=96).contains(&id) && id != tiler::FLAG as usize);
+        }
+        assert!(FLAGS.contains(&(101, "topbar-no-tray-hint.txt", true)));
+        let buttons = sections::rows_for(cards::TopbarView::Buttons);
+        assert!(buttons.iter().any(|r| matches!(r, Row::Hint(inner, _) if matches!(inner.as_ref(), Row::Switch(_, _, Op::BarFlag(101))))));
+        let dir = std::env::temp_dir().join(format!("wr_tray_hint_opt_test_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        assert_eq!(read_opt_in(&dir, "topbar-no-tray-hint.txt"), None);
+        write_opt_in(&dir, "topbar-no-tray-hint.txt", 1);
+        assert_eq!(read_opt_in(&dir, "topbar-no-tray-hint.txt"), Some(1));
+        write_opt_in(&dir, "topbar-no-tray-hint.txt", 0);
+        assert_eq!(read_opt_in(&dir, "topbar-no-tray-hint.txt"), None);
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

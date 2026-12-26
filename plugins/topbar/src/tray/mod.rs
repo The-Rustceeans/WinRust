@@ -1,6 +1,7 @@
 //! topbar: tray (split out of main.rs; shares its items through `super::*`).
 use super::*;
 
+pub(super) mod drag;
 pub(super) mod hover;
 mod msg;
 mod proc;
@@ -8,10 +9,18 @@ mod order;
 #[cfg(test)]
 mod tray_tests;
 
+pub(crate) use drag::{
+    drag_begin_bar, drag_begin_overflow, drag_cancel, drag_cancel_from_capture, drag_esc_hook,
+    drag_is_active, drag_is_dragging, drag_is_dragging_bar_slot, drag_is_dragging_overflow_slot,
+    drag_move, drag_release, drag_shutdown, paint_bar_overlay, paint_overflow_overlay,
+};
 pub(crate) use msg::window_pid;
 pub(crate) use proc::{tray_px, main_icon_bounds, overflow_icon_bounds};
 pub(crate) use proc::tray_proc;
-pub(crate) use order::{tray_click, bar_idx, drag_shown, windows_promoted, chevron_shown, tray_count, tray_slot, drag_overflow, over_idx, reset_shown, toggle_shown};
+pub(crate) use order::{
+    tray_click, bar_idx, move_to_bar_at, demote_to_overflow_at, windows_promoted,
+    chevron_shown, tray_count, tray_slot, drag_overflow, over_idx, reset_shown, toggle_shown,
+};
 #[cfg(test)]
 pub(crate) use order::TEST_SHOW_ALL;
 

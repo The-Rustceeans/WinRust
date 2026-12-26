@@ -103,27 +103,46 @@ fn move_registered(cur: &mut Vec<String>, keys: impl IntoIterator<Item = String>
     move_key(cur, key, target);
 }
 
-/// A tray icon dragged onto another one on the bar.
-pub(crate) fn drag_shown(key: &str, target: &str) {
-    let mut cur = SHOWN.with_borrow(|s| s.clone()).unwrap_or_default();
-    // "show every icon": what is on the bar need not be in the list yet
-    let keys: Vec<String> = TAPPS.with_borrow(|t| bar_idx().into_iter().map(|i| t[i].key.clone()).collect());
-    move_registered(&mut cur, keys, key, target);
-    let _ = std::fs::write(appdata_file("topbar-tray.txt"), cur.join("\n"));
+fn shown_file() -> PathBuf {
+    #[cfg(test)]
+    if let Some(p) = TEST_SHOWN_FILE.with_borrow(|p| p.clone()) { return p; }
+    appdata_file("topbar-tray.txt")
+}
+
+fn save_shown(cur: Vec<String>) {
+    let _ = std::fs::write(shown_file(), cur.join("\n"));
     SHOWN.set(Some(cur));
+}
+
+/// Moves or promotes `key` to gap `insert_index` on the visible bar and persists `topbar-tray.txt`.
+pub(crate) fn move_to_bar_at(key: &str, insert_index: usize) {
+    let mut cur = SHOWN.with_borrow(|s| s.clone()).unwrap_or_default();
+    let live: Vec<String> = TAPPS.with_borrow(|t| bar_idx().into_iter().map(|i| t[i].key.clone()).collect());
+    super::drag::insert_in_order(&mut cur, &live, key, insert_index);
+    save_shown(cur);
+}
+
+/// Removes `key` from the visible bar and places `overflow_key` into the overflow order (at `insert_index`, or end).
+pub(crate) fn demote_to_overflow_at(key: &str, overflow_key: &str, insert_index: Option<usize>) {
+    let mut cur = SHOWN.with_borrow(|s| s.clone()).unwrap_or_else(|| TAPPS.with_borrow(|t| bar_idx().into_iter().map(|i| t[i].key.clone()).collect()));
+    let live_over: Vec<String> = TAPPS.with_borrow(|t| over_idx().into_iter().map(|i| t[i].overflow_key.clone()).collect());
+    cur.retain(|k| k != key);
+    save_shown(cur);
+    OVER_ORDER.with_borrow_mut(|order| {
+        prune_overflow_order(order, &live_over);
+        super::drag::insert_in_order(&mut order.keys, &live_over, overflow_key, insert_index.unwrap_or(live_over.len()));
+        save_overflow_order(order);
+    });
 }
 
 /// Windows 11 keeps a "show on the taskbar" choice per icon (Settings, Personalization, Taskbar, other system tray icons):
 /// the bar starts from it until the user makes choices of their own here. Exe names, lowercase, as `TIcon::key`.
 /// Windows 10 has only the global "Always show all icons", which `style::tray_all` follows.
 pub(crate) fn windows_promoted() -> Option<Vec<String>> {
-    if !winrust_common::win11() {
-        return None;
-    }
+    if !winrust_common::win11() { return None; }
     use winrust_common::reg;
     const KEY: &str = r"HKCU\Control Panel\NotifyIconSettings";
-    let shown: Vec<String> = reg::subkeys(KEY)
-        .into_iter()
+    let shown: Vec<String> = reg::subkeys(KEY).into_iter()
         .map(|id| format!(r"{KEY}\{id}"))
         .filter(|k| reg::get_dword(k, "IsPromoted") == Some(1))
         .filter_map(|k| reg::get_text(&k, "ExecutablePath"))
@@ -159,6 +178,7 @@ pub(crate) fn tray_slot(k: usize, chevron: bool) -> usize {
 #[cfg(test)]
 thread_local! {
     pub(crate) static TEST_SHOW_ALL: Cell<Option<bool>> = const { Cell::new(None) };
+    pub(crate) static TEST_SHOWN_FILE: RefCell<Option<PathBuf>> = const { RefCell::new(None) };
 }
 
 fn show_all_icons() -> bool {
@@ -207,27 +227,33 @@ pub(super) fn overflow_key(icons: &mut [TIcon], exe: &str, uid: u32, guid: [u8; 
     base
 }
 
+fn prune_overflow_order(order: &mut OverflowOrder, keys: &[String]) {
+    let mut seen = std::collections::HashSet::new();
+    order.keys.retain_mut(|k| {
+        if let Some((base, _)) = k.split_once('\0') {
+            if !keys.contains(k) {
+                if base.is_empty() || keys.iter().any(|live| live.split_once('\0').is_some_and(|(b, _)| b == base)) { return false; }
+                k.truncate(base.len()); // last instance disappeared: keep its durable place
+            }
+        }
+        seen.insert(k.clone())
+    });
+}
+
+fn save_overflow_order(order: &OverflowOrder) {
+    let mut saved = Vec::new();
+    for base in order.keys.iter().filter_map(|k| k.split('\0').next()).filter(|b| !b.is_empty()) {
+        if !saved.contains(&base) { saved.push(base); }
+    }
+    let _ = std::fs::write(&order.file, saved.join("\n"));
+}
+
 pub(crate) fn drag_overflow(keys: impl IntoIterator<Item = String>, key: &str, target: &str) {
-    // Keep places for absent apps. HWND-qualified keys can order indistinguishable instances now, never across restarts.
     let keys: Vec<_> = keys.into_iter().collect();
     OVER_ORDER.with_borrow_mut(|order| {
-        let mut seen = std::collections::HashSet::new();
-        order.keys.retain_mut(|k| {
-            if let Some((base, _)) = k.split_once('\0') {
-                if !keys.contains(k) {
-                    if base.is_empty() || keys.iter().any(|live| live.split_once('\0').is_some_and(|(b, _)| b == base)) { return false; }
-                    k.truncate(base.len()); // last instance disappeared: keep its durable place
-                }
-            }
-            seen.insert(k.clone())
-        });
+        prune_overflow_order(order, &keys);
         move_registered(&mut order.keys, keys, key, target);
-        let mut saved = Vec::new();
-        for k in &order.keys {
-            let base = k.split('\0').next().unwrap_or_default();
-            if !base.is_empty() && !saved.contains(&base) { saved.push(base); }
-        }
-        let _ = std::fs::write(&order.file, saved.join("\n"));
+        save_overflow_order(order);
     });
 }
 
@@ -263,7 +289,6 @@ pub(crate) fn reset_shown() {
 pub(crate) fn toggle_shown(key: &str) {
     let mut cur = SHOWN.with_borrow(|s| s.clone()).unwrap_or_else(|| TAPPS.with_borrow(|t| bar_idx().into_iter().map(|i| t[i].key.clone()).collect()));
     flip_shown(&mut cur, key);
-    let _ = std::fs::write(appdata_file("topbar-tray.txt"), cur.join("\n"));
-    SHOWN.set(Some(cur));
+    save_shown(cur);
 }
 

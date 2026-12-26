@@ -183,7 +183,7 @@ pub(crate) unsafe fn primary_keep_open(pt: POINT, pointer_over_bar: bool) -> Kee
         preview_open: thumbs::preview_open_on_primary(),
         switcher_open: SWITCHING.load(Relaxed) || (!sw.is_null() && IsWindowVisible(sw) != 0),
         settings_open: settings::is_open(),
-        dragging: BUTTON_DRAG.with_borrow(|d| d.is_some()) || TRAY_DRAG.with_borrow(|d| d.is_some()),
+        dragging: BUTTON_DRAG.with_borrow(|d| d.is_some()) || tray::drag_is_active(),
     }
 }
 

@@ -180,6 +180,7 @@ pub(crate) unsafe fn paint(hwnd: HWND) {
         for (k, &ix) in bar.iter().enumerate() {
             let (id, ti) = (k + 1, &t[ix]);
             let x = l.apps.0 + tray::tray_slot(k, has_chevron) as i32 * sc(24);
+            if tray::drag_is_dragging_bar_slot(k) { fill(dc, cell(x + sc(2), sc(20)), mix(pal().bg, pal().line, 0.55), sc(6)); continue; }
             glow(dc, TAPP + id as i32, hot == TAPP + id as i32, cell(x, sc(24)), pal().bg, pal().hover, sc(8));
             if !ti.icon.is_null() {
                 let r = tray::main_icon_bounds(cr, x);
@@ -189,6 +190,7 @@ pub(crate) unsafe fn paint(hwnd: HWND) {
             }
         }
     });
+    tray::paint_bar_overlay(dc, &l, cr, has_chevron, false);
 
     draw_widgets(dc, &l, top, bot);
     argus::place_tray(l.sys.0, l.sys.1, top, bot); // the tray stand-in Argus measures its strip's place from

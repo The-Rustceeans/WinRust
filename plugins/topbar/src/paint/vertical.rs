@@ -81,6 +81,7 @@ pub(super) unsafe fn paint_vert(dc: HDC, cr: RECT, fonts: [HFONT; 4]) {
         for (k, &ix) in bar.iter().enumerate() {
             let (id, ti) = (k + 1, &t[ix]);
             let y = l.apps.0 + tray::tray_slot(k, has_chevron) as i32 * sc(24);
+            if tray::drag_is_dragging_bar_slot(k) { fill(dc, cell(y + sc(2), sc(20)), mix(pal().bg, pal().line, 0.55), sc(6)); continue; }
             glow(dc, TAPP + id as i32, hot == TAPP + id as i32, cell(y, sc(24)), pal().bg, pal().hover, sc(8));
             if !ti.icon.is_null() {
                 let r = tray::main_icon_bounds(cr, y);
@@ -90,6 +91,7 @@ pub(super) unsafe fn paint_vert(dc: HDC, cr: RECT, fonts: [HFONT; 4]) {
             }
         }
     });
+    tray::paint_bar_overlay(dc, &l, cr, has_chevron, true);
 
     paint_power(dc, &l, hot, f_glyph, cell);
     if lang_slot() > 0 {
