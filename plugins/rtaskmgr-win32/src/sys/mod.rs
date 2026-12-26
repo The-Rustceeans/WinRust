@@ -169,8 +169,8 @@ pub fn local_time() -> (u16, u16, u16, u16, u16, u16) {
 /// Диалог выбора файла (тот же, что у кнопки «Обзор…» в «Выполнить»). None — отменили.
 pub fn pick_file(owner: HWND, initial: &str) -> Option<String> {
     let spec = format!("{}|*.exe;*.bat;*.cmd;*.com;*.lnk|{}|*.*|",
-        t!("Программы", "Programs", ar: "البرامج", ja: "プログラム", pt: "Programas", zh: "程序", es: "Programas", tw: "程式", uk: "Програми", fr: "Programmes", de: "Programme", tr: "Programlar"),
-        t!("Все файлы", "All files", ar: "كل الملفات", ja: "すべてのファイル", pt: "Todos os arquivos", zh: "所有文件", es: "Todos los archivos", tw: "所有檔案", uk: "Усі файли", fr: "Tous les fichiers", de: "Alle Dateien", tr: "Tüm dosyalar"));
+        t!("Программы", "Programs", ar: "البرامج", ja: "プログラム", pt: "Programas", zh: "程序", es: "Programas", tw: "程式", uk: "Програми", fr: "Programmes", de: "Programme", tr: "Programlar", pl: "Programy"),
+        t!("Все файлы", "All files", ar: "كل الملفات", ja: "すべてのファイル", pt: "Todos os arquivos", zh: "所有文件", es: "Todos los archivos", tw: "所有檔案", uk: "Усі файли", fr: "Tous les fichiers", de: "Alle Dateien", tr: "Tüm dosyalar", pl: "Wszystkie pliki"));
     if !initial.trim().is_empty() { return native_pick_file(owner, initial, &spec); }
     winrust_picker::choose(owner as _, &spec, || native_pick_file(owner, initial, &spec).map(Into::into))
         .map(|p| p.to_string_lossy().into_owned())
@@ -182,7 +182,7 @@ fn native_pick_file(owner: HWND, initial: &str, spec: &str) -> Option<String> {
     let start: Vec<u16> = initial.trim().trim_matches('"').encode_utf16().take(1023).collect();
     buf[..start.len()].copy_from_slice(&start);
     let filter = wide(&spec.replace('|', "\0"));
-    let title = wide(t!("Обзор", "Browse", ar: "استعراض", ja: "参照", pt: "Procurar", zh: "浏览", es: "Examinar", tw: "瀏覽", uk: "Огляд", fr: "Parcourir", de: "Durchsuchen", tr: "Gözat"));
+    let title = wide(t!("Обзор", "Browse", ar: "استعراض", ja: "参照", pt: "Procurar", zh: "浏览", es: "Examinar", tw: "瀏覽", uk: "Огляд", fr: "Parcourir", de: "Durchsuchen", tr: "Gözat", pl: "Przeglądaj"));
     let mut ofn: OPENFILENAMEW = unsafe { std::mem::zeroed() };
     ofn.lStructSize = size_of::<OPENFILENAMEW>() as u32;
     ofn.hwndOwner = owner;

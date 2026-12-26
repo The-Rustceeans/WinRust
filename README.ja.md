@@ -59,7 +59,7 @@
 
 ## 特徴
 
-<p align="center"><b>185×</b> 高速検索 · <b>46 MB</b> シェル · <b>13</b> スタイル · <b>14</b> 言語</p>
+<p align="center"><b>185×</b> 高速検索 · <b>46 MB</b> シェル · <b>13</b> スタイル · <b>15</b> 言語</p>
 
 <table>
 <tr>
@@ -69,7 +69,7 @@
 </tr>
 <tr>
 <td width="33%" valign="top"><b>元に戻せる</b><br>変更前に値を保存し、アンインストール時に復元。ボタン 1 つですべて削除できます。</td>
-<td width="33%" valign="top"><b>自分好みに</b><br>13 のスタイルと保存した外観（Liquid Glass の Oxid ドック (BETA) を含む）、自由な色、バーの位置、14 言語。</td>
+<td width="33%" valign="top"><b>自分好みに</b><br>13 のスタイルと保存した外観（Liquid Glass の Oxid ドック (BETA) を含む）、自由な色、バーの位置、15 言語。</td>
 <td width="33%" valign="top"><b>コミュニティ</b><br><a href="https://discord.gg/5H4r7kBsxP">Discord</a> で英語とロシア語で質問やアイデア、設定を共有できます。</td>
 </tr>
 </table>
@@ -108,7 +108,7 @@ UAC が**別の管理者**のパスワードを求めた場合でも、ユーザ
 
 **手動更新:** リリース ページから新しい `WinRust.exe` をダウンロードし、管理者として実行して、更新またはインストールするコンポーネントを選びます。既存の `rust-explorer` は、更新時には既定で選択されたままになります。設定と、保存された Windows の元の値は保持されます。
 
-インストーラーは英語で表示されます。右上の言語ドロップダウン (English、Русский、日本語、Português (Brasil)、简体中文、Čeština、Español、Deutsch、Français、Türkçe、繁體中文（台灣）、한국어、Українська、العربية (訳のない文は英語))、バーの歯車 (**バーの設定 → 言語**)、rust-settings の **個人用設定** ページ (**表示言語**) のどれからでも切り替えられます。選択は `%ProgramData%\WinRust\lang.txt` (`en`、`ru`、`ja`、`pt`、`zh`、`cs`、`es`、`de`、`fr`、`tr`、`zh-TW`、`ko`、`uk`、`ar`) に保存され、実行中のすべての WinRust プログラムが 1 秒以内に切り替わり、再起動は不要です (メニューや列見出しなど、開いたときに作られるテキストは、次に開いたときに新しい言語になります)。
+インストーラーは英語で表示されます。右上の言語ドロップダウン (English、Русский、日本語、Português (Brasil)、简体中文、Čeština、Español、Deutsch、Français、Türkçe、繁體中文（台灣）、한국어、Українська、العربية、Polski (訳のない文は英語))、バーの歯車 (**バーの設定 → 言語**)、rust-settings の **個人用設定** ページ (**表示言語**) のどれからでも切り替えられます。選択は `%ProgramData%\WinRust\lang.txt` (`en`、`ru`、`ja`、`pt`、`zh`、`cs`、`es`、`de`、`fr`、`tr`、`zh-TW`、`ko`、`uk`、`ar`) に保存され、実行中のすべての WinRust プログラムが 1 秒以内に切り替わり、再起動は不要です (メニューや列見出しなど、開いたときに作られるテキストは、次に開いたときに新しい言語になります)。
 
 </details>
 
@@ -441,7 +441,7 @@ src/            インストーラー (plugin-launcher.exe)
   main.rs         プラグイン テーブル PLUGINS: 名前、テキスト、インストール/アンインストールの組、アイコン
   install/        各プラグインが何を変更し、どう元に戻すか (プラグインごとに 1 ファイル)
   cli.rs, ui.rs   コマンド ラインとウィンドウ。どちらも同じインストール関数を呼びます
-common/         winrust-common: 言語切り替え (t!/tf!: 14 言語)、UI スタイルとパレット、reg.exe 出力のパーサー、NTFS MFT リーダー
+common/         winrust-common: 言語切り替え (t!/tf!: 15 言語)、UI スタイルとパレット、reg.exe 出力のパーサー、NTFS MFT リーダー
 plugins/        各プラグインのソース (それぞれ独立したクレート)
 ReShell/        reshell (デスクトップのホットキー、topbar のセーフティ ネット)。topbar に同梱
 payload.txt     インストーラーに埋め込まれる exe と、ビルドがそれらを置く場所

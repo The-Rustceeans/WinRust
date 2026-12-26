@@ -63,7 +63,7 @@
 
 ## Why WinRust
 
-<p align="center"><b>185×</b> faster search · <b>46 MB</b> shell memory · <b>13</b> styles · <b>14</b> languages</p>
+<p align="center"><b>185×</b> faster search · <b>46 MB</b> shell memory · <b>13</b> styles · <b>15</b> languages</p>
 
 <table>
 <tr>
@@ -73,7 +73,7 @@
 </tr>
 <tr>
 <td width="33%" valign="top"><b>Reversible</b><br>Every value is saved before it changes and put back on uninstall. One button removes everything.</td>
-<td width="33%" valign="top"><b>Yours</b><br>Thirteen styles plus saved looks, including the Liquid Glass Oxid dock (BETA), any colour, the bar on any edge, 14 languages.</td>
+<td width="33%" valign="top"><b>Yours</b><br>Thirteen styles plus saved looks, including the Liquid Glass Oxid dock (BETA), any colour, the bar on any edge, 15 languages.</td>
 <td width="33%" valign="top"><b>Together</b><br>Help, ideas and setups in English and Russian on <a href="https://discord.gg/5H4r7kBsxP">Discord</a>.</td>
 </tr>
 </table>
@@ -112,7 +112,7 @@ If UAC asks for **another administrator's** password, the per-user settings (sta
 
 **Manual update:** download the new `WinRust.exe` from the releases page, run it as administrator and press **Update…** on the first page (shown when at least one installed component differs from the installer): components that differ are ticked, untick what should stay as it is and press **Update**. Your settings and the saved original Windows values stay.
 
-The installer is in English. Its corner holds a language drop-down — English, Русский, 日本語, Português (Brasil), 简体中文, Čeština, Español, Deutsch, Français, Türkçe, 繁體中文（台灣）, 한국어, Українська, العربية (a text without a translation shows in English); the same list sits behind the gear on the bar (**Bar settings → Language**), and rust-settings has it on its Personalization page (**Interface language**). The choice is stored in `%ProgramData%\WinRust\lang.txt` (`en`, `ru`, `ja`, `pt`, `zh`, `cs`, `es`, `de`, `fr`, `tr`, `zh-TW`, `ko`, `uk`, `ar`); every running WinRust program switches within a second, no restart needed (a window that builds some texts when it opens, such as menus or column headers, shows those in the new language the next time it opens).
+The installer is in English. Its corner holds a language drop-down — English, Русский, 日本語, Português (Brasil), 简体中文, Čeština, Español, Deutsch, Français, Türkçe, 繁體中文（台灣）, 한국어, Українська, العربية, Polski (a text without a translation shows in English); the same list sits behind the gear on the bar (**Bar settings → Language**), and rust-settings has it on its Personalization page (**Interface language**). The choice is stored in `%ProgramData%\WinRust\lang.txt` (`en`, `ru`, `ja`, `pt`, `zh`, `cs`, `es`, `de`, `fr`, `tr`, `zh-TW`, `ko`, `uk`, `ar`, `pl`); every running WinRust program switches within a second, no restart needed (a window that builds some texts when it opens, such as menus or column headers, shows those in the new language the next time it opens).
 
 </details>
 
@@ -447,7 +447,7 @@ src/            the installer (plugin-launcher.exe)
   main.rs         the plugin table PLUGINS: name, texts, install/uninstall pair, icon
   install/        what each plugin changes and how it is undone (one file per plugin)
   cli.rs, ui.rs   the command line and the window; both call the same install functions
-common/         winrust-common: language switch (t!/tf!: 14 languages), UI styles and palettes, reg.exe output parser, NTFS MFT reader
+common/         winrust-common: language switch (t!/tf!: 15 languages), UI styles and palettes, reg.exe output parser, NTFS MFT reader
 plugins/        sources of every plugin, each its own crate
 ReShell/        reshell (desktop hotkeys, topbar safety net), ships with topbar
 payload.txt     the exes embedded into the installer, and where the build puts them

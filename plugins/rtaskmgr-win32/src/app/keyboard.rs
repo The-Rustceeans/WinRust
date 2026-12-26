@@ -252,7 +252,7 @@ impl App {
         if !notes.is_empty() {
             let msg = notes.join("; ");
             self.toast(&msg);
-            self.tray.show(&msg, Some(t!("Диспетчер задач", "Task Manager", ar: "إدارة المهام", ja: "タスク マネージャー", pt: "Gerenciador de Tarefas", zh: "任务管理器", es: "Administrador de tareas", de: "Task-Manager", fr: "Gestionnaire des tâches", tr: "Görev Yöneticisi", tw: "工作管理員", uk: "Диспетчер завдань")), None, None);
+            self.tray.show(&msg, Some(t!("Диспетчер задач", "Task Manager", ar: "إدارة المهام", ja: "タスク マネージャー", pt: "Gerenciador de Tarefas", zh: "任务管理器", es: "Administrador de tareas", de: "Task-Manager", fr: "Gestionnaire des tâches", tr: "Görev Yöneticisi", tw: "工作管理員", uk: "Диспетчер завдань", pl: "Menedżer zadań")), None, None);
         }
         if self.hidden() {
             return; // the table, the page lists and the repaint wait until the window is shown

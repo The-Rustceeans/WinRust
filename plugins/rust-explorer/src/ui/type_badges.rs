@@ -43,7 +43,7 @@ pub(crate) fn toggle(h: HWND) {
 }
 
 pub(crate) fn label() -> &'static str {
-    t!("Пиктограммы типа файла", "File type badges", ja: "ファイルの種類バッジ", pt: "Emblemas de tipo de arquivo", zh: "文件类型角标", cs: "Odznaky typu souboru", es: "Insignias de tipo de archivo", de: "Dateityp-Symbole", fr: "Badges de type de fichier", tr: "Dosya türü rozetleri", tw: "檔案類型圖示標記", ko: "파일 형식 배지", uk: "Піктограми типу файлу")
+    t!("Пиктограммы типа файла", "File type badges", ja: "ファイルの種類バッジ", pt: "Emblemas de tipo de arquivo", zh: "文件类型角标", cs: "Odznaky typu souboru", es: "Insignias de tipo de archivo", de: "Dateityp-Symbole", fr: "Badges de type de fichier", tr: "Dosya türü rozetleri", tw: "檔案類型圖示標記", ko: "파일 형식 배지", uk: "Піктограми типу файлу", pl: "Plakietki typów plików")
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

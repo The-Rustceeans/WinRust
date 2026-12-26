@@ -15,7 +15,7 @@ pub(crate) fn move_pin(h: HWND, path: &Path, to: usize) {
 /// A folder just pinned to a folded Quick access unfolds it, so the new pin is seen.
 fn pins_saved(h: HWND, saved: std::io::Result<()>, unfold: bool) {
     if let Err(e) = saved {
-        warn(h, &tf!("Не удалось сохранить быстрый доступ: {}", "Couldn't save Quick access: {}", ar: "تعذر حفظ الوصول السريع: {}", ja: "クイック アクセスを保存できませんでした: {}", pt: "Não foi possível salvar o Acesso rápido: {}", zh: "无法保存快速访问：{}", es: "No se pudo guardar Acceso rápido: {}", tw: "無法儲存快速存取：{}", uk: "Не вдалося зберегти швидкий доступ: {}", fr: "Impossible d’enregistrer l’Accès rapide : {}", de: "Der Schnellzugriff konnte nicht gespeichert werden: {}", tr: "Hızlı erişim kaydedilemedi: {}", e));
+        warn(h, &tf!("Не удалось сохранить быстрый доступ: {}", "Couldn't save Quick access: {}", ar: "تعذر حفظ الوصول السريع: {}", ja: "クイック アクセスを保存できませんでした: {}", pt: "Não foi possível salvar o Acesso rápido: {}", zh: "无法保存快速访问：{}", es: "No se pudo guardar Acceso rápido: {}", tw: "無法儲存快速存取：{}", uk: "Не вдалося зберегти швидкий доступ: {}", fr: "Impossible d’enregistrer l’Accès rapide : {}", de: "Der Schnellzugriff konnte nicht gespeichert werden: {}", tr: "Hızlı erişim kaydedilemedi: {}", pl: "Nie udało się zapisać Szybkiego dostępu: {}", e));
         return;
     }
     if unfold && ui::section_folded(ui::Section::Quick) {
@@ -72,9 +72,9 @@ pub(crate) fn nav_menu(h: HWND, path: PathBuf, pinned_row: bool, row: usize, at:
     if sh::is_portable(&path) { return; }
     // the fixed OneDrive row can be hidden; Home's menu brings it back
     let onedrive = if !pinned_row && !ui::onedrive_hidden() && ui::onedrive().is_some_and(|p| p == path) {
-        Some((MENU_HIDE_ONEDRIVE, t!("Скрыть из быстрого доступа", "Hide from Quick access", ar: "إخفاء من الوصول السريع", ja: "クイック アクセスから非表示にする", pt: "Ocultar do Acesso rápido", zh: "从快速访问中隐藏", es: "Ocultar de Acceso rápido", de: "Aus Schnellzugriff ausblenden", fr: "Masquer de l’accès rapide", tr: "Hızlı erişimden gizle", tw: "從快速存取隱藏", uk: "Приховати зі швидкого доступу")))
+        Some((MENU_HIDE_ONEDRIVE, t!("Скрыть из быстрого доступа", "Hide from Quick access", ar: "إخفاء من الوصول السريع", ja: "クイック アクセスから非表示にする", pt: "Ocultar do Acesso rápido", zh: "从快速访问中隐藏", es: "Ocultar de Acceso rápido", de: "Aus Schnellzugriff ausblenden", fr: "Masquer de l’accès rapide", tr: "Hızlı erişimden gizle", tw: "從快速存取隱藏", uk: "Приховати зі швидкого доступу", pl: "Ukryj w Szybkim dostępie")))
     } else if row == ui::HOME_ROW && ui::onedrive_hidden() && ui::onedrive().is_some() {
-        Some((MENU_SHOW_ONEDRIVE, t!("Показать OneDrive в быстром доступе", "Show OneDrive in Quick access", ar: "إظهار OneDrive في الوصول السريع", ja: "OneDrive をクイック アクセスに表示する", pt: "Mostrar o OneDrive no Acesso rápido", zh: "在快速访问中显示 OneDrive", es: "Mostrar OneDrive en Acceso rápido", de: "OneDrive im Schnellzugriff anzeigen", fr: "Afficher OneDrive dans l’accès rapide", tr: "OneDrive’ı hızlı erişimde göster", tw: "在快速存取中顯示 OneDrive", uk: "Показати OneDrive у швидкому доступі")))
+        Some((MENU_SHOW_ONEDRIVE, t!("Показать OneDrive в быстром доступе", "Show OneDrive in Quick access", ar: "إظهار OneDrive في الوصول السريع", ja: "OneDrive をクイック アクセスに表示する", pt: "Mostrar o OneDrive no Acesso rápido", zh: "在快速访问中显示 OneDrive", es: "Mostrar OneDrive en Acceso rápido", de: "OneDrive im Schnellzugriff anzeigen", fr: "Afficher OneDrive dans l’accès rapide", tr: "OneDrive’ı hızlı erişimde göster", tw: "在快速存取中顯示 OneDrive", uk: "Показати OneDrive у швидкому доступі", pl: "Pokaż OneDrive w Szybkim dostępie")))
     } else { None };
     // Windows' menu waits for every extension it has. Ours shows at once; Shift asks the Shell for its extended verbs.
     // The full menu at once (#1425) is for real folders: the Shell may have none for the other rows.
@@ -95,7 +95,7 @@ pub(crate) fn nav_menu(h: HWND, path: PathBuf, pinned_row: bool, row: usize, at:
         Ok(sh::MenuChoice::Custom(MENU_PIN)) => edit_pin(h, &path, pins::Action::Unpin),
         Ok(sh::MenuChoice::Custom(c @ (MENU_HIDE_ONEDRIVE | MENU_SHOW_ONEDRIVE))) => {
             if let Err(e) = ui::set_onedrive_hidden(c == MENU_HIDE_ONEDRIVE) {
-                warn(h, &tf!("Не удалось сохранить быстрый доступ: {}", "Couldn't save Quick access: {}", ar: "تعذر حفظ الوصول السريع: {}", ja: "クイック アクセスを保存できませんでした: {}", pt: "Não foi possível salvar o Acesso rápido: {}", zh: "无法保存快速访问：{}", es: "No se pudo guardar Acceso rápido: {}", tw: "無法儲存快速存取：{}", uk: "Не вдалося зберегти швидкий доступ: {}", fr: "Impossible d’enregistrer l’Accès rapide : {}", de: "Der Schnellzugriff konnte nicht gespeichert werden: {}", tr: "Hızlı erişim kaydedilemedi: {}", e));
+                warn(h, &tf!("Не удалось сохранить быстрый доступ: {}", "Couldn't save Quick access: {}", ar: "تعذر حفظ الوصول السريع: {}", ja: "クイック アクセスを保存できませんでした: {}", pt: "Não foi possível salvar o Acesso rápido: {}", zh: "无法保存快速访问：{}", es: "No se pudo guardar Acceso rápido: {}", tw: "無法儲存快速存取：{}", uk: "Не вдалося зберегти швидкий доступ: {}", fr: "Impossible d’enregistrer l’Accès rapide : {}", de: "Der Schnellzugriff konnte nicht gespeichert werden: {}", tr: "Hızlı erişim kaydedilemedi: {}", pl: "Nie udało się zapisać Szybkiego dostępu: {}", e));
             }
             let message = pins::changed_msg(); // other windows rebuild their pane now, not only when activated
             if message != 0 { unsafe { PostMessageW(HWND_BROADCAST, message, h as usize, 0); } }

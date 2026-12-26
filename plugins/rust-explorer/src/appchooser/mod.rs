@@ -221,7 +221,7 @@ pub(super) unsafe fn choose(h: HWND, file: &Path) {
     AdjustWindowRectEx(&mut r, style, 0, ex);
     let (ww, wh) = (r.right - r.left, r.bottom - r.top);
     let (x, y) = centred(owner, ww, wh);
-    let title = w(t!("Выберите приложение", "Choose an app", ar: "اختيار تطبيق", ja: "アプリを選択", pt: "Escolha um aplicativo", zh: "选择应用", es: "Elige una aplicación", de: "App auswählen", fr: "Choisir une application", tr: "Bir uygulama seçin", tw: "選擇應用程式", uk: "Виберіть програму"));
+    let title = w(t!("Выберите приложение", "Choose an app", ar: "اختيار تطبيق", ja: "アプリを選択", pt: "Escolha um aplicativo", zh: "选择应用", es: "Elige una aplicación", de: "App auswählen", fr: "Choisir une application", tr: "Bir uygulama seçin", tw: "選擇應用程式", uk: "Виберіть програму", pl: "Wybierz aplikację"));
     let win = CreateWindowExW(ex, class.as_ptr(), title.as_ptr(), style, x, y, ww, wh, owner, ptr::null_mut(), inst, ptr::null());
     if win.is_null() {
         CH.set(None);
@@ -233,7 +233,7 @@ pub(super) unsafe fn choose(h: HWND, file: &Path) {
     let l = lay(cr.right, cr.bottom);
     let edit = CreateWindowExW(0, w("EDIT").as_ptr(), ptr::null(), WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL as u32, l.pill.left + sc(38), (l.pill.top + l.pill.bottom - sc(20)) / 2, l.pill.right - l.pill.left - sc(50), sc(20), win, 0 as _, inst, ptr::null());
     SendMessageW(edit, WM_SETFONT, ui_font as usize, 1);
-    SendMessageW(edit, 0x1501, 1, w(t!("Поиск приложений", "Search apps", ar: "البحث في التطبيقات", ja: "アプリを検索", pt: "Pesquisar aplicativos", zh: "搜索应用", es: "Buscar aplicaciones", de: "Apps suchen", fr: "Rechercher des applications", tr: "Uygulama ara", tw: "搜尋應用程式", uk: "Пошук програм")).as_ptr() as isize); // EM_SETCUEBANNER
+    SendMessageW(edit, 0x1501, 1, w(t!("Поиск приложений", "Search apps", ar: "البحث في التطبيقات", ja: "アプリを検索", pt: "Pesquisar aplicativos", zh: "搜索应用", es: "Buscar aplicaciones", de: "Apps suchen", fr: "Rechercher des applications", tr: "Uygulama ara", tw: "搜尋應用程式", uk: "Пошук програм", pl: "Szukaj aplikacji")).as_ptr() as isize); // EM_SETCUEBANNER
     SetWindowSubclass(edit, Some(edit_proc), 1, 0);
     CH.with_borrow_mut(|c| if let Some(c) = c { c.win = win; c.edit = edit; });
     ui::dark_title(win);

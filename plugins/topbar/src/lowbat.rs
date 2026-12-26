@@ -45,8 +45,8 @@ pub(crate) fn check(explorer: bool) {
         notif::FRESH.lock().unwrap().push(notif::Note {
             id: 0,
             aumid: String::new(),
-            app: t!("Низкий заряд батареи", "Low battery", ar: "بطارية منخفضة", ja: "バッテリー残量低下", pt: "Bateria fraca", zh: "电池电量不足", cs: "Slabá baterie", es: "Batería baja", de: "Akkustand niedrig", fr: "Batterie faible", tr: "Pil düşük", tw: "電池電量不足", ko: "배터리 부족", uk: "Низький заряд батареї").into(),
-            text: tf!("Осталось {}%, подключите зарядное устройство", "{}% left, plug in the charger", ar: "تبقّى {}%، وصّل الشاحن", ja: "残り {}% です。充電器を接続してください", pt: "Restam {}%, conecte o carregador", zh: "剩余 {}%，请连接充电器", cs: "Zbývá {} %, připojte nabíječku", es: "Queda un {} %, conecta el cargador", de: "Noch {} %, bitte Ladegerät anschließen", fr: "{} % restants, branchez le chargeur", tr: "%{} kaldı, şarj cihazını takın", tw: "剩餘 {}%，請接上充電器", ko: "{}% 남음, 충전기를 연결하세요", uk: "Залишилося {}%, під’єднайте зарядний пристрій", pct),
+            app: t!("Низкий заряд батареи", "Low battery", ar: "بطارية منخفضة", ja: "バッテリー残量低下", pt: "Bateria fraca", zh: "电池电量不足", cs: "Slabá baterie", es: "Batería baja", de: "Akkustand niedrig", fr: "Batterie faible", tr: "Pil düşük", tw: "電池電量不足", ko: "배터리 부족", uk: "Низький заряд батареї", pl: "Niski poziom baterii").into(),
+            text: tf!("Осталось {}%, подключите зарядное устройство", "{}% left, plug in the charger", ar: "تبقّى {}%، وصّل الشاحن", ja: "残り {}% です。充電器を接続してください", pt: "Restam {}%, conecte o carregador", zh: "剩余 {}%，请连接充电器", cs: "Zbývá {} %, připojte nabíječku", es: "Queda un {} %, conecta el cargador", de: "Noch {} %, bitte Ladegerät anschließen", fr: "{} % restants, branchez le chargeur", tr: "%{} kaldı, şarj cihazını takın", tw: "剩餘 {}%，請接上充電器", ko: "{}% 남음, 충전기를 연결하세요", uk: "Залишилося {}%, під’єднайте зарядний пристрій", pl: "Pozostało {}%, podłącz ładowarkę", pct),
         });
         unsafe { PostMessageW(BAR.load(Relaxed) as HWND, TOAST, 0, 0) };
         // the "Low Battery Alarm" of the user's sound scheme; silent when the scheme has none

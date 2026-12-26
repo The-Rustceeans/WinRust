@@ -91,7 +91,7 @@ pub(super) unsafe fn paint_buttons(dc: HDC, ink: &mut Ink, b: RECT, t: &Theme, p
             match tag {
                 "ST" => ink.icon(11.0, "\u{E8A9}", rr, col, DT_CENTER),
                 "SC" => ink.icon(11.0, "\u{E721}", rr, col, DT_CENTER),
-                "SW" => { ink.icon(10.5, "\u{E721}", RECT { left: rr.left + p(5), right: rr.left + p(21), ..rr }, col, DT_CENTER); ink.body(9.5, t!("Поиск", "Search", ar: "البحث", zh: "搜索", tw: "搜尋", es: "Buscar", ja: "検索", pt: "Busca", uk: "Пошук", fr: "Rechercher", de: "Suchen", tr: "Ara"), RECT { left: rr.left + p(21), right: rr.right - p(4), ..rr }, t.dim, DT_LEFT); }
+                "SW" => { ink.icon(10.5, "\u{E721}", RECT { left: rr.left + p(5), right: rr.left + p(21), ..rr }, col, DT_CENTER); ink.body(9.5, t!("Поиск", "Search", ar: "البحث", zh: "搜索", tw: "搜尋", es: "Buscar", ja: "検索", pt: "Busca", uk: "Пошук", fr: "Rechercher", de: "Suchen", tr: "Ara", pl: "Szukaj"), RECT { left: rr.left + p(21), right: rr.right - p(4), ..rr }, t.dim, DT_LEFT); }
                 "TV" => ink.icon(11.0, "\u{E7C4}", rr, col, DT_CENTER),
                 "RB" => ink.icon(11.0, "\u{E74D}", rr, col, DT_CENTER),
                 _ => ink.icon(10.5, "\u{E737}", rr, col, DT_CENTER),

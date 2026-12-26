@@ -32,7 +32,7 @@ pub(super) fn toggle() {
 }
 
 pub(crate) fn row() -> Row {
-    let label = t!("Тайлинг: раскладывать окна самому", "Tile windows automatically", ja: "ウィンドウを自動で並べる", pt: "Organizar janelas automaticamente", zh: "自动平铺窗口", es: "Organizar ventanas automáticamente", de: "Fenster automatisch kacheln", fr: "Disposer les fenêtres automatiquement", tr: "Pencereleri otomatik döşe", tw: "自動並排視窗", ko: "창 자동 타일링", uk: "Тайлінг: розкладати вікна самому");
+    let label = t!("Тайлинг: раскладывать окна самому", "Tile windows automatically", ja: "ウィンドウを自動で並べる", pt: "Organizar janelas automaticamente", zh: "自动平铺窗口", es: "Organizar ventanas automáticamente", de: "Fenster automatisch kacheln", fr: "Disposer les fenêtres automatiquement", tr: "Pencereleri otomatik döşe", tw: "自動並排視窗", ko: "창 자동 타일링", uk: "Тайлінг: розкладати вікна самому", pl: "Automatycznie układaj okna w kafelki");
     Row::Switch(label.into(), state, Op::BarFlag(FLAG))
 }
 

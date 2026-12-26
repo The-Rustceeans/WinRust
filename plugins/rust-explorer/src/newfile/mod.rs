@@ -55,7 +55,7 @@ fn invalidate_cache() {
 /// Every registered "New" type, sorted by its display name, behind the built-in New folder.
 pub(super) fn kinds() -> Vec<Kind> {
     let mut out = vec![Kind { ext: String::new(), label: new_folder_label().into(), base: new_folder_label().into(), action: Action::Directory }];
-    let new_word = t!("Новый", "New", ar: "جديد", ja: "新しい", pt: "Novo", zh: "新建", es: "Nuevo", de: "Neu", fr: "Nouveau", tr: "Yeni", tw: "新增", uk: "Новий");
+    let new_word = t!("Новый", "New", ar: "جديد", ja: "新しい", pt: "Novo", zh: "新建", es: "Nuevo", de: "Neu", fr: "Nouveau", tr: "Yeni", tw: "新增", uk: "Новий", pl: "Nowy");
     let raw = raw_kinds();
     let has_txt = raw.iter().any(|r| r.ext.eq_ignore_ascii_case(".txt"));
     let mut files: Vec<Kind> = raw.iter().map(|r| Kind {
@@ -125,10 +125,10 @@ pub(super) unsafe fn populate(new: HMENU) -> Choices {
             menu::item_icon(new, id, &label, bmp);
             new_icons.push(bmp);
         }
-        if i == 0 { menu::item(new, NEW_SHORTCUT_ID as usize, "\u{E71B}", t!("Ярлык…", "Shortcut…", ar: "اختصار…", ja: "ショートカット…", pt: "Atalho…", zh: "快捷方式…", es: "Acceso directo…", de: "Verknüpfung…", fr: "Raccourci…", tr: "Kısayol…", tw: "捷徑…", ko: "바로 가기…", uk: "Ярлик…"), false); }
+        if i == 0 { menu::item(new, NEW_SHORTCUT_ID as usize, "\u{E71B}", t!("Ярлык…", "Shortcut…", ar: "اختصار…", ja: "ショートカット…", pt: "Atalho…", zh: "快捷方式…", es: "Acceso directo…", de: "Verknüpfung…", fr: "Raccourci…", tr: "Kısayol…", tw: "捷徑…", ko: "바로 가기…", uk: "Ярлик…", pl: "Skrót…"), false); }
     }
     menu::sep(new);
-    menu::item(new, NEW_TYPE_ID as usize, "\u{E710}", t!("Добавить тип файла…", "Add new file type…", ar: "إضافة نوع ملف جديد…", ja: "ファイルの種類を追加…", pt: "Adicionar tipo de arquivo…", zh: "新建文件类型…", es: "Agregar tipo de archivo…", de: "Dateityp hinzufügen…", fr: "Ajouter un type de fichier…", tr: "Dosya türü ekle…", tw: "新增檔案類型…", uk: "Додати новий тип файлу…"), false);
+    menu::item(new, NEW_TYPE_ID as usize, "\u{E710}", t!("Добавить тип файла…", "Add new file type…", ar: "إضافة نوع ملف جديد…", ja: "ファイルの種類を追加…", pt: "Adicionar tipo de arquivo…", zh: "新建文件类型…", es: "Agregar tipo de archivo…", de: "Dateityp hinzufügen…", fr: "Ajouter un type de fichier…", tr: "Dosya türü ekle…", tw: "新增檔案類型…", uk: "Додати новий тип файлу…", pl: "Dodaj nowy typ pliku…"), false);
     Choices { kinds: new_kinds, icons: new_icons }
 }
 

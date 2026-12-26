@@ -24,6 +24,7 @@ pub(crate) fn search_placeholder_for(l: Lang) -> &'static str {
         Lang::Ko => "이름, 게시자 또는 PID를 입력하여 검색",
         Lang::Uk => "Введіть назву, видавця або PID для пошуку",
         Lang::Ar => "اكتب اسمًا أو ناشرًا أو PID للبحث",
+        Lang::Pl => "Wpisz nazwę, wydawcę lub PID, aby wyszukać",
     }
 }
 
@@ -43,6 +44,7 @@ pub(crate) fn search_short_placeholder_for(l: Lang) -> &'static str {
         Lang::Ko => "검색…",
         Lang::Uk => "Пошук…",
         Lang::Ar => "بحث…",
+        Lang::Pl => "Szukaj…",
     }
 }
 
@@ -90,9 +92,9 @@ mod tests {
     use winapi::shared::windef::RECT;
     use winapi::um::wingdi::{CreateBitmap, CreateCompatibleDC, DeleteDC, DeleteObject, SelectObject};
 
-    const ALL_LANGS: [Lang; 13] = [
+    const ALL_LANGS: [Lang; 14] = [
         Lang::En, Lang::Ru, Lang::Ja, Lang::Pt, Lang::Zh, Lang::Cs, Lang::Es,
-        Lang::De, Lang::Fr, Lang::Tr, Lang::ZhTw, Lang::Ko, Lang::Uk,
+        Lang::De, Lang::Fr, Lang::Tr, Lang::ZhTw, Lang::Ko, Lang::Uk, Lang::Pl,
     ];
 
     #[test]

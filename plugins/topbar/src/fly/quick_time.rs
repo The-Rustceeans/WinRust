@@ -15,15 +15,15 @@ impl Preset {
     fn label(self) -> String {
         match self {
             After(30) => t!("+30 мин", "+30 min", ar: "+30 دقيقة", ja: "30分後", pt: "+30 min", zh: "半小时后", tw: "半小時後",
-                cs: "+30 min", es: "+30 min", de: "+30 Min.", fr: "+30 min", tr: "+30 dk.", ko: "30분 후", uk: "+30 хв").into(),
+                cs: "+30 min", es: "+30 min", de: "+30 Min.", fr: "+30 min", tr: "+30 dk.", ko: "30분 후", uk: "+30 хв", pl: "+30 min").into(),
             After(minutes) => {
                 let h = minutes / 60;
                 tf!("+{h} ч", "+{h} h", ar: "+{h} س", ja: "{h}時間後", pt: "+{h} h", zh: "{h} 小时后", tw: "{h} 小時後",
-                    cs: "+{h} h", es: "+{h} h", de: "+{h} Std.", fr: "+{h} h", tr: "+{h} sa.", ko: "{h}시간 후", uk: "+{h} год")
+                    cs: "+{h} h", es: "+{h} h", de: "+{h} Std.", fr: "+{h} h", tr: "+{h} sa.", ko: "{h}시간 후", uk: "+{h} год", pl: "+{h} godz.")
             }
             Tomorrow(h) => tf!("Завтра, {h}:00", "Tomorrow, {h}:00", ar: "غدًا، {h}:00", ja: "明日 {h}:00", pt: "Amanhã, {h}:00",
                 zh: "明天 {h}:00", tw: "明天 {h}:00", cs: "Zítra v {h}:00", es: "Mañana, {h}:00", de: "Morgen, {h}:00",
-                fr: "Demain, {h}:00", tr: "Yarın {h}:00", ko: "내일 {h}:00", uk: "Завтра, {h}:00"),
+                fr: "Demain, {h}:00", tr: "Yarın {h}:00", ko: "내일 {h}:00", uk: "Завтра, {h}:00", pl: "Jutro, {h}:00"),
         }
     }
 

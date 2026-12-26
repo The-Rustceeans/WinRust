@@ -27,8 +27,8 @@ pub(super) fn parse_upload_host(text: &str) -> Option<String> {
 pub(super) fn upload_hint() -> String {
     let host = appdata_dir().and_then(|d| std::fs::read_to_string(d.join("topbar-shot.txt")).ok()).and_then(|s| parse_upload_host(&s));
     match host {
-        Some(h) => tf!("Загружать на: {}", "Uploads to: {}", ar: "يُحمّل إلى: {}", zh: "上传至：{}", tw: "上傳至：{}", es: "Subir a: {}", ja: "アップロード先: {}", pt: "Enviar para: {}", uk: "Завантажувати на: {}", fr: "Envoi vers : {}", de: "Hochladen nach: {}", tr: "Yükleme adresi: {}", h),
-        None => t!("URL загрузки ещё не задан (topbar-shot.txt)", "No upload URL set yet (topbar-shot.txt)", ar: "لم يُعيّن عنوان URL للتحميل بعد (topbar-shot.txt)", zh: "尚未设置上传 URL（topbar-shot.txt）", tw: "尚未設定上傳網址（topbar-shot.txt）", es: "Sin URL de subida aún (topbar-shot.txt)", ja: "アップロード URL 未設定 (topbar-shot.txt)", pt: "Sem URL de envio ainda (topbar-shot.txt)", uk: "URL завантаження ще не задано (topbar-shot.txt)", fr: "Aucune adresse d’envoi définie (topbar-shot.txt)", de: "Noch keine Upload-URL festgelegt (topbar-shot.txt)", tr: "Henüz yükleme adresi yok (topbar-shot.txt)").into(),
+        Some(h) => tf!("Загружать на: {}", "Uploads to: {}", ar: "يُحمّل إلى: {}", zh: "上传至：{}", tw: "上傳至：{}", es: "Subir a: {}", ja: "アップロード先: {}", pt: "Enviar para: {}", uk: "Завантажувати на: {}", fr: "Envoi vers : {}", de: "Hochladen nach: {}", tr: "Yükleme adresi: {}", pl: "Przesyłanie do: {}", h),
+        None => t!("URL загрузки ещё не задан (topbar-shot.txt)", "No upload URL set yet (topbar-shot.txt)", ar: "لم يُعيّن عنوان URL للتحميل بعد (topbar-shot.txt)", zh: "尚未设置上传 URL（topbar-shot.txt）", tw: "尚未設定上傳網址（topbar-shot.txt）", es: "Sin URL de subida aún (topbar-shot.txt)", ja: "アップロード URL 未設定 (topbar-shot.txt)", pt: "Sem URL de envio ainda (topbar-shot.txt)", uk: "URL завантаження ще не задано (topbar-shot.txt)", fr: "Aucune adresse d’envoi définie (topbar-shot.txt)", de: "Noch keine Upload-URL festgelegt (topbar-shot.txt)", tr: "Henüz yükleme adresi yok (topbar-shot.txt)", pl: "Nie ustawiono jeszcze adresu URL przesyłania (topbar-shot.txt)").into(),
     }
 }
 
@@ -52,13 +52,13 @@ fn iso_week(y: i32, m: i32, d: i32) -> i32 {
 
 fn weekday_short(dow: usize) -> &'static str {
     [
-        t!("Вс", "Sun", ar: "الأحد", zh: "周日", tw: "週日", es: "Dom", ja: "日", pt: "Dom", uk: "Нд", fr: "dim.", de: "So", tr: "Paz"),
-        t!("Пн", "Mon", ar: "الاثنين", zh: "周一", tw: "週一", es: "Lun", ja: "月", pt: "Seg", uk: "Пн", fr: "lun.", de: "Mo", tr: "Pzt"),
-        t!("Вт", "Tue", ar: "الثلاثاء", zh: "周二", tw: "週二", es: "Mar", ja: "火", pt: "Ter", uk: "Вт", fr: "mar.", de: "Di", tr: "Sal"),
-        t!("Ср", "Wed", ar: "الأربعاء", zh: "周三", tw: "週三", es: "Mié", ja: "水", pt: "Qua", uk: "Ср", fr: "mer.", de: "Mi", tr: "Çar"),
-        t!("Чт", "Thu", ar: "الخميس", zh: "周四", tw: "週四", es: "Jue", ja: "木", pt: "Qui", uk: "Чт", fr: "jeu.", de: "Do", tr: "Per"),
-        t!("Пт", "Fri", ar: "الجمعة", zh: "周五", tw: "週五", es: "Vie", ja: "金", pt: "Sex", uk: "Пт", fr: "ven.", de: "Fr", tr: "Cum"),
-        t!("Сб", "Sat", ar: "السبت", zh: "周六", tw: "週六", es: "Sáb", ja: "土", pt: "Sáb", uk: "Сб", fr: "sam.", de: "Sa", tr: "Cmt"),
+        t!("Вс", "Sun", ar: "الأحد", zh: "周日", tw: "週日", es: "Dom", ja: "日", pt: "Dom", uk: "Нд", fr: "dim.", de: "So", tr: "Paz", pl: "nd."),
+        t!("Пн", "Mon", ar: "الاثنين", zh: "周一", tw: "週一", es: "Lun", ja: "月", pt: "Seg", uk: "Пн", fr: "lun.", de: "Mo", tr: "Pzt", pl: "pn."),
+        t!("Вт", "Tue", ar: "الثلاثاء", zh: "周二", tw: "週二", es: "Mar", ja: "火", pt: "Ter", uk: "Вт", fr: "mar.", de: "Di", tr: "Sal", pl: "wt."),
+        t!("Ср", "Wed", ar: "الأربعاء", zh: "周三", tw: "週三", es: "Mié", ja: "水", pt: "Qua", uk: "Ср", fr: "mer.", de: "Mi", tr: "Çar", pl: "śr."),
+        t!("Чт", "Thu", ar: "الخميس", zh: "周四", tw: "週四", es: "Jue", ja: "木", pt: "Qui", uk: "Чт", fr: "jeu.", de: "Do", tr: "Per", pl: "czw."),
+        t!("Пт", "Fri", ar: "الجمعة", zh: "周五", tw: "週五", es: "Vie", ja: "金", pt: "Sex", uk: "Пт", fr: "ven.", de: "Fr", tr: "Cum", pl: "pt."),
+        t!("Сб", "Sat", ar: "السبت", zh: "周六", tw: "週六", es: "Sáb", ja: "土", pt: "Sáb", uk: "Сб", fr: "sam.", de: "Sa", tr: "Cmt", pl: "sob."),
     ][dow % 7]
 }
 
@@ -84,7 +84,7 @@ pub(super) fn format_clock(f: ClockFormat, y: u16, m: u16, d: u16, h: u16, min: 
     if f.week {
         let w = iso_week(y.into(), m.into(), d.into());
         date.push(' ');
-        date.push_str(&tf!("нед. {}", "W{}", ar: "W{}", zh: "第{}周", tw: "第{}週", es: "sem. {}", ja: "第{}週", pt: "sem. {}", uk: "тиж. {}", fr: "S{}", de: "KW{}", tr: "H{}", w));
+        date.push_str(&tf!("нед. {}", "W{}", ar: "W{}", zh: "第{}周", tw: "第{}週", es: "sem. {}", ja: "第{}週", pt: "sem. {}", uk: "тиж. {}", fr: "S{}", de: "KW{}", tr: "H{}", pl: "tydz. {}", w));
     }
     if f.date_first { std::mem::swap(&mut time, &mut date); }
     if f.inline { (format!("{time}  {date}"), String::new()) } else { (time, date) }
@@ -122,7 +122,7 @@ fn local_clock(secs: bool) -> (windows_sys::Win32::Foundation::SYSTEMTIME, Strin
 }
 
 fn frame_tag() -> &'static str {
-    t!("Предпросмотр", "Live preview", ar: "معاينة حية", zh: "实时预览", tw: "即時預覽", es: "Vista previa", ja: "プレビュー", pt: "Prévia ao vivo", uk: "Попередній перегляд", fr: "Aperçu en direct", de: "Live-Vorschau", tr: "Canlı önizleme")
+    t!("Предпросмотр", "Live preview", ar: "معاينة حية", zh: "实时预览", tw: "即時預覽", es: "Vista previa", ja: "プレビュー", pt: "Prévia ao vivo", uk: "Попередній перегляд", fr: "Aperçu en direct", de: "Live-Vorschau", tr: "Canlı önizleme", pl: "Podgląd na żywo")
 }
 
 pub(crate) unsafe fn paint(dc: HDC, ink: &mut Ink, r: RECT, kind: u8, t: &Theme, dpi: i32) {
@@ -160,7 +160,7 @@ unsafe fn paint_clock(dc: HDC, ink: &mut Ink, b: RECT, t: &Theme, p: &dyn Fn(i32
             glass::fill_rounded_on(g, RECT { bottom: pill.top + 1, ..pill }, t.fg, 0.08, 0);
         });
         if hidden {
-            ink.body(12.5, t!("Скрыто на панели", "Hidden on taskbar", ar: "مخفي في شريط المهام", zh: "在任务栏上隐藏", tw: "於工作列上隱藏", es: "Oculto en la barra", ja: "タスクバーで非表示", pt: "Oculto na barra", uk: "Приховано на панелі", fr: "Masquée sur la barre", de: "In der Leiste ausgeblendet", tr: "Çubukta gizli"), pill, t.dim, DT_CENTER);
+            ink.body(12.5, t!("Скрыто на панели", "Hidden on taskbar", ar: "مخفي في شريط المهام", zh: "在任务栏上隐藏", tw: "於工作列上隱藏", es: "Oculto en la barra", ja: "タスクバーで非表示", pt: "Oculto na barra", uk: "Приховано на панелі", fr: "Masquée sur la barre", de: "In der Leiste ausgeblendet", tr: "Çubukta gizli", pl: "Ukryte na pasku"), pill, t.dim, DT_CENTER);
         } else if bot_s.is_empty() {
             ink.bold(15.0, &top_s, pill, t.fg, DT_CENTER);
         } else {
@@ -215,7 +215,7 @@ unsafe fn paint_island(dc: HDC, ink: &mut Ink, b: RECT, t: &Theme, p: &dyn Fn(i3
         if on && rest == 2 {
             ink.bold(12.0, &island_time, RECT { left: pill.left + p(18), ..pill }, rgb(255, 255, 255), DT_CENTER);
         } else if !on {
-            ink.body(11.5, t!("Выкл.", "Off", ar: "إيقاف", zh: "已关闭", tw: "已關閉", es: "Off", ja: "オフ", pt: "Off", uk: "Вимк.", fr: "Désactivé", de: "Aus", tr: "Kapalı"), pill, t.fg, DT_CENTER);
+            ink.body(11.5, t!("Выкл.", "Off", ar: "إيقاف", zh: "已关闭", tw: "已關閉", es: "Off", ja: "オフ", pt: "Off", uk: "Вимк.", fr: "Désactivé", de: "Aus", tr: "Kapalı", pl: "Wył."), pill, t.fg, DT_CENTER);
         }
     }
 }
@@ -228,10 +228,10 @@ unsafe fn paint_bar(dc: HDC, ink: &mut Ink, b: RECT, t: &Theme, p: &dyn Fn(i32) 
     let icon_px = match read_opt("topbar-app-icon-px.txt") { 16..=32 => (read_opt("topbar-app-icon-px.txt") as i32 * 3 / 4).clamp(13, 22), _ => (st::icon_size() as i32 * 18 / 100).clamp(13, 20) };
     let alpha = (st::bar_opacity() as f32 / 100.0).clamp(0.2, 1.0);
     let side_txt = match if st::tiling_top() { st::Side::Top } else { st::side() } {
-        st::Side::Top => t!("Сверху", "Top", ar: "الأعلى", zh: "顶部", tw: "頂端", es: "Arriba", ja: "上", pt: "Em cima", uk: "Зверху", fr: "Haut", de: "Oben", tr: "Üst"),
-        st::Side::Left => t!("Слева", "Left", ar: "اليسار", zh: "左侧", tw: "左側", es: "Izquierda", ja: "左", pt: "Esquerda", uk: "Ліворуч", fr: "Gauche", de: "Links", tr: "Sol"),
-        st::Side::Right => t!("Справа", "Right", ar: "اليمين", zh: "右侧", tw: "右側", es: "Derecha", ja: "右", pt: "Direita", uk: "Праворуч", fr: "Droite", de: "Rechts", tr: "Sağ"),
-        st::Side::Bottom => t!("Снизу", "Bottom", ar: "الأسفل", zh: "底部", tw: "底部", es: "Abajo", ja: "下", pt: "Embaixo", uk: "Знизу", fr: "Bas", de: "Unten", tr: "Alt"),
+        st::Side::Top => t!("Сверху", "Top", ar: "الأعلى", zh: "顶部", tw: "頂端", es: "Arriba", ja: "上", pt: "Em cima", uk: "Зверху", fr: "Haut", de: "Oben", tr: "Üst", pl: "Góra"),
+        st::Side::Left => t!("Слева", "Left", ar: "اليسار", zh: "左侧", tw: "左側", es: "Izquierda", ja: "左", pt: "Esquerda", uk: "Ліворуч", fr: "Gauche", de: "Links", tr: "Sol", pl: "Lewo"),
+        st::Side::Right => t!("Справа", "Right", ar: "اليمين", zh: "右侧", tw: "右側", es: "Derecha", ja: "右", pt: "Direita", uk: "Праворуч", fr: "Droite", de: "Rechts", tr: "Sağ", pl: "Prawo"),
+        st::Side::Bottom => t!("Снизу", "Bottom", ar: "الأسفل", zh: "底部", tw: "底部", es: "Abajo", ja: "下", pt: "Embaixo", uk: "Знизу", fr: "Bas", de: "Unten", tr: "Alt", pl: "Dół"),
     };
     let (sp_t, ic_t, alpha, fit_t) = fx::FX.with_borrow_mut(|f| (
         f.preview(3, spacing as f32, 16.0),
