@@ -117,9 +117,9 @@ pub fn perf_metrics(d: &Data, kind: PerfKind) -> PerfMetrics {
 pub fn graph_span(tick_ms: u32) -> String {
     let secs = (CAP as u64 * tick_ms as u64 / 1000) as u32;
     if secs >= 120 && secs.is_multiple_of(60) {
-        tf!("{} минуты", "{} minutes", ar: "{} دقيقة", ja: "{} 分", pt: "{} minutos", zh: "{} 分钟", es: "{} minutos", de: "{} Minuten", fr: "{} minutes", tr: "{} dakika", tw: "{} 分鐘", uk: "{} хвилин", secs / 60)
+        tf!("{} минуты", "{} minutes", ar: "{} دقيقة", ja: "{} 分", pt: "{} minutos", zh: "{} 分钟", es: "{} minutos", de: "{} Minuten", fr: "{} minutes", tr: "{} dakika", tw: "{} 分鐘", uk: "{} хвилин", it: "{} minuti", secs / 60)
     } else {
-        tf!("{} секунд", "{} seconds", ar: "{} ثانية", ja: "{} 秒", pt: "{} segundos", zh: "{} 秒", es: "{} segundos", de: "{} Sekunden", fr: "{} secondes", tr: "{} saniye", tw: "{} 秒", uk: "{} секунд", secs)
+        tf!("{} секунд", "{} seconds", ar: "{} ثانية", ja: "{} 秒", pt: "{} segundos", zh: "{} 秒", es: "{} segundos", de: "{} Sekunden", fr: "{} secondes", tr: "{} saniye", tw: "{} 秒", uk: "{} секунд", it: "{} secondi", secs)
     }
 }
 

@@ -26,8 +26,8 @@ impl DropAction {
     pub(crate) fn allowed(self, allowed: u32) -> bool { allowed & self.effect().0 != 0 }
     pub(crate) fn label(self) -> &'static str {
         match self {
-            DropAction::Copy => t!("Копировать", "Copy", ja: "コピー", pt: "Copiar", zh: "复制", es: "Copiar", de: "Kopieren", fr: "Copier", tr: "Kopyala", tw: "複製", ko: "복사", uk: "Копіювати"),
-            DropAction::Move => t!("Переместить", "Move", ja: "移動", pt: "Mover", zh: "移动", es: "Mover", de: "Verschieben", fr: "Déplacer", tr: "Taşı", tw: "移動", ko: "이동", uk: "Перемістити"),
+            DropAction::Copy => t!("Копировать", "Copy", ja: "コピー", pt: "Copiar", zh: "复制", es: "Copiar", de: "Kopieren", fr: "Copier", tr: "Kopyala", tw: "複製", ko: "복사", uk: "Копіювати", it: "Copia"),
+            DropAction::Move => t!("Переместить", "Move", ja: "移動", pt: "Mover", zh: "移动", es: "Mover", de: "Verschieben", fr: "Déplacer", tr: "Taşı", tw: "移動", ko: "이동", uk: "Перемістити", it: "Sposta"),
         }
     }
 }

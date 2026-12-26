@@ -68,7 +68,7 @@ pub(super) fn apply_shortcut(hwnd: HWND, act: Action, s: Shortcut) {
                     ja: "競合: 「{}」({}) で使用中",
                     pt: "Conflito: já usado por \"{}\" ({})",
                     zh: "冲突：已被「{}」({}) 占用", es: "Conflicto: ya lo usa «{}» ({})",
-                    tw: "衝突：已被「{}」({}) 使用", uk: "Конфлікт: уже зайнято дією «{}» ({})", fr: "Conflit : déjà utilisé par « {} » ({})", de: "Konflikt: bereits von „{}“ ({}) verwendet", tr: "Çakışma: \"{}\" ({}) zaten kullanıyor",
+                    tw: "衝突：已被「{}」({}) 使用", uk: "Конфлікт: уже зайнято дією «{}» ({})", fr: "Conflit : déjà utilisé par « {} » ({})", de: "Konflikt: bereits von „{}“ ({}) verwendet", tr: "Çakışma: \"{}\" ({}) zaten kullanıyor", it: "Conflitto: già usata da \"{}\" ({})",
                     other.label(),
                     other.tool().name()
                 ),
@@ -89,7 +89,7 @@ pub(super) fn apply_shortcut(hwnd: HWND, act: Action, s: Shortcut) {
                     ja: "保存しました: {} -> {}",
                     pt: "Salvo: {} -> {}",
                     zh: "已保存：{} -> {}", es: "Guardado: {} -> {}",
-                    tw: "已儲存：{} -> {}", uk: "Збережено: {} -> {}", fr: "Enregistré : {} -> {}", de: "Gespeichert: {} -> {}", tr: "Kaydedildi: {} -> {}",
+                    tw: "已儲存：{} -> {}", uk: "Збережено: {} -> {}", fr: "Enregistré : {} -> {}", de: "Gespeichert: {} -> {}", tr: "Kaydedildi: {} -> {}", it: "Salvato: {} -> {}",
                     act.label(),
                     s.display()
                 ),
@@ -106,9 +106,9 @@ pub(super) unsafe fn show_row_menu(hwnd: HWND, act: Action, x: i32, y: i32) {
     let now = APP.with_borrow(|a| a.table[act as usize]);
     let on = |changes| if changes { MF_STRING } else { MF_STRING | MF_GRAYED }; // grey: it is so already
     let m = CreatePopupMenu();
-    AppendMenuW(m, MF_STRING, 1, wide(t!("Изменить клавишу", "Change shortcut", ar: "تغيير الاختصار", ja: "ショートカットを変更", pt: "Alterar atalho", zh: "修改快捷键", es: "Cambiar atajo", tw: "變更快速鍵", uk: "Змінити сполучення клавіш", fr: "Modifier le raccourci", de: "Tastenkürzel ändern", tr: "Kısayolu değiştir")).as_ptr());
-    AppendMenuW(m, on(!now.is_none()), 2, wide(t!("Отключить", "Disable", ar: "تعطيل", ja: "無効にする", pt: "Desativar", zh: "禁用快捷键", es: "Desactivar", tw: "停用", uk: "Вимкнути", fr: "Désactiver", de: "Deaktivieren", tr: "Devre dışı bırak")).as_ptr());
-    AppendMenuW(m, on(now != act.default()), 3, wide(t!("Сбросить по умолчанию", "Reset to default", ar: "إعادة التعيين إلى الافتراضي", ja: "既定に戻す", pt: "Restaurar padrão", zh: "恢复默认", es: "Restablecer predeterminado", tw: "重設為預設值", uk: "Скинути до типових", fr: "Rétablir le raccourci par défaut", de: "Auf Standard zurücksetzen", tr: "Varsayılana sıfırla")).as_ptr());
+    AppendMenuW(m, MF_STRING, 1, wide(t!("Изменить клавишу", "Change shortcut", ar: "تغيير الاختصار", ja: "ショートカットを変更", pt: "Alterar atalho", zh: "修改快捷键", es: "Cambiar atajo", tw: "變更快速鍵", uk: "Змінити сполучення клавіш", fr: "Modifier le raccourci", de: "Tastenkürzel ändern", tr: "Kısayolu değiştir", it: "Cambia scorciatoia")).as_ptr());
+    AppendMenuW(m, on(!now.is_none()), 2, wide(t!("Отключить", "Disable", ar: "تعطيل", ja: "無効にする", pt: "Desativar", zh: "禁用快捷键", es: "Desactivar", tw: "停用", uk: "Вимкнути", fr: "Désactiver", de: "Deaktivieren", tr: "Devre dışı bırak", it: "Disabilita")).as_ptr());
+    AppendMenuW(m, on(now != act.default()), 3, wide(t!("Сбросить по умолчанию", "Reset to default", ar: "إعادة التعيين إلى الافتراضي", ja: "既定に戻す", pt: "Restaurar padrão", zh: "恢复默认", es: "Restablecer predeterminado", tw: "重設為預設值", uk: "Скинути до типових", fr: "Rétablir le raccourci par défaut", de: "Auf Standard zurücksetzen", tr: "Varsayılana sıfırla", it: "Ripristina predefinita")).as_ptr());
     let mut pt = POINT { x, y };
     ClientToScreen(hwnd, &mut pt);
     winrust_common::style::menus();
@@ -140,7 +140,7 @@ pub(super) unsafe fn record_key(hwnd: HWND, act: Action, vk: u32) {
     let s = Shortcut::new(mods, vk);
     if act.global() && !s.valid_global() {
         APP.with_borrow_mut(|a| {
-            a.status = Some((t!("Глобальной клавише нужен модификатор (Win / Ctrl / Alt / Shift)", "A global shortcut needs Win, Ctrl, Alt or Shift", ar: "يحتاج الاختصار العام إلى Win أو Ctrl أو Alt أو Shift", ja: "グローバルショートカットには Win / Ctrl / Alt / Shift が必要です", pt: "Um atalho global precisa de Win, Ctrl, Alt ou Shift", zh: "全局快捷键需要包含 Win / Ctrl / Alt / Shift 修饰键", es: "Un atajo global necesita Win, Ctrl, Alt o Shift", tw: "全域快速鍵必須包含修飾鍵（Win / Ctrl / Alt / Shift）", uk: "Глобальній клавіші потрібен модифікатор (Win / Ctrl / Alt / Shift)", fr: "Un raccourci global doit contenir Win, Ctrl, Alt ou Shift", de: "Ein globales Tastenkürzel braucht Win, Ctrl, Alt oder Shift", tr: "Genel bir kısayolda Win, Ctrl, Alt veya Shift olmalı").into(), true));
+            a.status = Some((t!("Глобальной клавише нужен модификатор (Win / Ctrl / Alt / Shift)", "A global shortcut needs Win, Ctrl, Alt or Shift", ar: "يحتاج الاختصار العام إلى Win أو Ctrl أو Alt أو Shift", ja: "グローバルショートカットには Win / Ctrl / Alt / Shift が必要です", pt: "Um atalho global precisa de Win, Ctrl, Alt ou Shift", zh: "全局快捷键需要包含 Win / Ctrl / Alt / Shift 修饰键", es: "Un atajo global necesita Win, Ctrl, Alt o Shift", tw: "全域快速鍵必須包含修飾鍵（Win / Ctrl / Alt / Shift）", uk: "Глобальній клавіші потрібен модифікатор (Win / Ctrl / Alt / Shift)", fr: "Un raccourci global doit contenir Win, Ctrl, Alt ou Shift", de: "Ein globales Tastenkürzel braucht Win, Ctrl, Alt oder Shift", tr: "Genel bir kısayolda Win, Ctrl, Alt veya Shift olmalı", it: "Una scorciatoia globale richiede Win, Ctrl, Alt o Shift").into(), true));
         });
         InvalidateRect(hwnd, null(), 0);
         return;

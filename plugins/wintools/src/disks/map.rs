@@ -46,24 +46,24 @@ pub(super) fn map_h() -> HWND {
 /// What a GPT partition is for, by the first field of its type.
 fn gpt_kind(kind: u32) -> &'static str {
     match kind {
-        0xC12A_7328 => t!("Системный раздел EFI", "EFI system partition", ar: "قسم نظام EFI", ja: "EFI システム パーティション", pt: "Partição de sistema EFI", zh: "EFI 系统分区", es: "Partición del sistema EFI", de: "EFI-Systempartition", fr: "Partition système EFI", tr: "EFI sistem bölümü", tw: "EFI 系統磁碟分割", ko: "EFI 시스템 파티션", uk: "Системний розділ EFI"),
-        0xE3C9_E316 => t!("Зарезервировано Windows", "Reserved by Windows", ar: "محجوز بواسطة Windows", ja: "Windows の予約領域", pt: "Reservado pelo Windows", zh: "Windows 保留", es: "Reservado por Windows", de: "Von Windows reserviert", fr: "Réservé par Windows", tr: "Windows tarafından ayrılmış", tw: "Windows 保留", ko: "Windows 예약", uk: "Зарезервовано Windows"),
+        0xC12A_7328 => t!("Системный раздел EFI", "EFI system partition", ar: "قسم نظام EFI", ja: "EFI システム パーティション", pt: "Partição de sistema EFI", zh: "EFI 系统分区", es: "Partición del sistema EFI", de: "EFI-Systempartition", fr: "Partition système EFI", tr: "EFI sistem bölümü", tw: "EFI 系統磁碟分割", ko: "EFI 시스템 파티션", uk: "Системний розділ EFI", it: "Partizione di sistema EFI"),
+        0xE3C9_E316 => t!("Зарезервировано Windows", "Reserved by Windows", ar: "محجوز بواسطة Windows", ja: "Windows の予約領域", pt: "Reservado pelo Windows", zh: "Windows 保留", es: "Reservado por Windows", de: "Von Windows reserviert", fr: "Réservé par Windows", tr: "Windows tarafından ayrılmış", tw: "Windows 保留", ko: "Windows 예약", uk: "Зарезервовано Windows", it: "Riservata da Windows"),
         0xDE94_BBA4 => recovery(),
-        0xEBD0_A0A2 => t!("Основной раздел данных", "Basic data partition", ar: "قسم البيانات الأساسي", ja: "ベーシック データ パーティション", pt: "Partição de dados básica", zh: "基本数据分区", es: "Partición de datos básica", de: "Basisdatenpartition", fr: "Partition de données de base", tr: "Temel veri bölümü", tw: "基本資料磁碟分割", ko: "기본 데이터 파티션", uk: "Основний розділ даних"),
-        _ => t!("Другой раздел", "Other partition", ar: "قسم آخر", ja: "その他のパーティション", pt: "Outra partição", zh: "其他分区", es: "Otra partición", de: "Andere Partition", fr: "Autre partition", tr: "Diğer bölüm", tw: "其他磁碟分割", ko: "기타 파티션", uk: "Інший розділ"),
+        0xEBD0_A0A2 => t!("Основной раздел данных", "Basic data partition", ar: "قسم البيانات الأساسي", ja: "ベーシック データ パーティション", pt: "Partição de dados básica", zh: "基本数据分区", es: "Partición de datos básica", de: "Basisdatenpartition", fr: "Partition de données de base", tr: "Temel veri bölümü", tw: "基本資料磁碟分割", ko: "기본 데이터 파티션", uk: "Основний розділ даних", it: "Partizione dati di base"),
+        _ => t!("Другой раздел", "Other partition", ar: "قسم آخر", ja: "その他のパーティション", pt: "Outra partição", zh: "其他分区", es: "Otra partición", de: "Andere Partition", fr: "Autre partition", tr: "Diğer bölüm", tw: "其他磁碟分割", ko: "기타 파티션", uk: "Інший розділ", it: "Altra partizione"),
     }
 }
 
 fn mbr_kind(kind: u8, active: bool) -> &'static str {
     match (kind as u32, active) {
         (PARTITION_MSFT_RECOVERY, _) => recovery(),
-        (_, true) => t!("Активный раздел", "Active partition", ar: "القسم النشط", ja: "アクティブ パーティション", pt: "Partição ativa", zh: "活动分区", es: "Partición activa", de: "Aktive Partition", fr: "Partition active", tr: "Etkin bölüm", tw: "使用中的磁碟分割", ko: "활성 파티션", uk: "Активний розділ"),
-        _ => t!("Раздел", "Partition", ar: "القسم", ja: "パーティション", pt: "Partição", zh: "分区", es: "Partición", de: "Partition", fr: "Partition", tr: "Bölüm", tw: "磁碟分割", ko: "파티션", uk: "Розділ"),
+        (_, true) => t!("Активный раздел", "Active partition", ar: "القسم النشط", ja: "アクティブ パーティション", pt: "Partição ativa", zh: "活动分区", es: "Partición activa", de: "Aktive Partition", fr: "Partition active", tr: "Etkin bölüm", tw: "使用中的磁碟分割", ko: "활성 파티션", uk: "Активний розділ", it: "Partizione attiva"),
+        _ => t!("Раздел", "Partition", ar: "القسم", ja: "パーティション", pt: "Partição", zh: "分区", es: "Partición", de: "Partition", fr: "Partition", tr: "Bölüm", tw: "磁碟分割", ko: "파티션", uk: "Розділ", it: "Partizione"),
     }
 }
 
 fn recovery() -> &'static str {
-    t!("Раздел восстановления", "Recovery partition", ar: "قسم الاسترداد", ja: "回復パーティション", pt: "Partição de recuperação", zh: "恢复分区", es: "Partición de recuperación", de: "Wiederherstellungspartition", fr: "Partition de récupération", tr: "Kurtarma bölümü", tw: "修復磁碟分割", ko: "복구 파티션", uk: "Розділ відновлення")
+    t!("Раздел восстановления", "Recovery partition", ar: "قسم الاسترداد", ja: "回復パーティション", pt: "Partição de recuperação", zh: "恢复分区", es: "Partición de recuperación", de: "Wiederherstellungspartition", fr: "Partition de récupération", tr: "Kurtarma bölümü", tw: "修復磁碟分割", ko: "복구 파티션", uk: "Розділ відновлення", it: "Partizione di ripristino")
 }
 
 /// "Data (D:)", "(C:)", "Data", or "Partition 3" for one with neither.
@@ -82,7 +82,7 @@ pub(super) fn part(p: &PARTITION_INFORMATION_EX, v: Option<&Volume>, row: usize)
     };
     let (label, mount, fs) = v.map_or(("", "", ""), |v| (&v.label, &v.mount, &v.fs));
     let windows = std::env::var("SystemDrive").is_ok_and(|s| mount.trim_end_matches('\\').eq_ignore_ascii_case(&s));
-    let status = if windows { format!("{}, {kind}", t!("Загрузка", "Boot", ar: "التمهيد", ja: "ブート", pt: "Inicialização", zh: "启动", es: "Arranque", de: "Start", fr: "Démarrage", tr: "Önyükleme", tw: "開機", ko: "부팅", uk: "Завантаження")) } else { kind.into() };
+    let status = if windows { format!("{}, {kind}", t!("Загрузка", "Boot", ar: "التمهيد", ja: "ブート", pt: "Inicialização", zh: "启动", es: "Arranque", de: "Start", fr: "Démarrage", tr: "Önyükleme", tw: "開機", ko: "부팅", uk: "Завантаження", it: "Avvio")) } else { kind.into() };
     Part { row, start: p.StartingOffset as u64, size: p.PartitionLength as u64, name: title(label, mount, p.PartitionNumber), fs: fs.into(), status }
 }
 
@@ -94,13 +94,13 @@ pub(super) fn disk(h: HANDLE, n: u32, size: u64, style: Option<i32>, row: usize,
         _ => "",
     };
     let state = if size == 0 {
-        t!("Нет носителя", "No media", ar: "لا توجد وسائط", ja: "メディアなし", pt: "Sem mídia", zh: "无媒体", es: "Sin medios", de: "Kein Medium", fr: "Aucun média", tr: "Ortam yok", tw: "沒有媒體", ko: "미디어 없음", uk: "Немає носія")
+        t!("Нет носителя", "No media", ar: "لا توجد وسائط", ja: "メディアなし", pt: "Sem mídia", zh: "无媒体", es: "Sin medios", de: "Kein Medium", fr: "Aucun média", tr: "Ortam yok", tw: "沒有媒體", ko: "미디어 없음", uk: "Немає носія", it: "Nessun supporto")
     } else if device_offline(h) {
-        t!("Вне сети", "Offline", ar: "دون اتصال", ja: "オフライン", pt: "Offline", zh: "脱机", es: "Sin conexión", de: "Offline", fr: "Hors connexion", tr: "Çevrimdışı", tw: "離線", ko: "오프라인", uk: "Поза мережею")
+        t!("Вне сети", "Offline", ar: "دون اتصال", ja: "オフライン", pt: "Offline", zh: "脱机", es: "Sin conexión", de: "Offline", fr: "Hors connexion", tr: "Çevrimdışı", tw: "離線", ko: "오프라인", uk: "Поза мережею", it: "Offline")
     } else {
-        t!("В сети", "Online", ar: "متصل", ja: "オンライン", pt: "Online", zh: "联机", es: "En línea", de: "Online", fr: "En ligne", tr: "Çevrimiçi", tw: "線上", ko: "온라인", uk: "У мережі")
+        t!("В сети", "Online", ar: "متصل", ja: "オンライン", pt: "Online", zh: "联机", es: "En línea", de: "Online", fr: "En ligne", tr: "Çevrimiçi", tw: "線上", ko: "온라인", uk: "У мережі", it: "Online")
     };
-    let name = tf!("Диск {n}", "Disk {n}", ar: "القرص {n}", ja: "ディスク {n}", pt: "Disco {n}", zh: "磁盘 {n}", es: "Disco {n}", de: "Datenträger {n}", fr: "Disque {n}", tr: "Disk {n}", tw: "磁碟 {n}", ko: "디스크 {n}", uk: "Диск {n}");
+    let name = tf!("Диск {n}", "Disk {n}", ar: "القرص {n}", ja: "ディスク {n}", pt: "Disco {n}", zh: "磁盘 {n}", es: "Disco {n}", de: "Datenträger {n}", fr: "Disque {n}", tr: "Disk {n}", tw: "磁碟 {n}", ko: "디스크 {n}", uk: "Диск {n}", it: "Disco {n}");
     let pieces = pieces(&parts.iter().map(|p| (p.start, p.size)).collect::<Vec<_>>(), if style.is_some() { size } else { 0 });
     Disk { row, lines: [name, format!("{} {table}", size_text(size)), state.into()], parts, pieces }
 }
@@ -187,7 +187,7 @@ fn paint(h: HWND) {
                         r.top += px(6);
                         free = match part {
                             Some(i) => { let v = &disk.parts[i]; [v.name.clone(), format!("{} {}", size_text(size), v.fs), v.status.clone()] }
-                            None => [t!("Не распределено", "Unallocated", ar: "غير مخصص", ja: "未割り当て", pt: "Não alocado", zh: "未分配", es: "Sin asignar", de: "Nicht zugeordnet", fr: "Non alloué", tr: "Ayrılmamış", tw: "未配置", ko: "할당되지 않음", uk: "Не розподілено").into(), size_text(size), String::new()],
+                            None => [t!("Не распределено", "Unallocated", ar: "غير مخصص", ja: "未割り当て", pt: "Não alocado", zh: "未分配", es: "Sin asignar", de: "Nicht zugeordnet", fr: "Non alloué", tr: "Ayrılmamış", tw: "未配置", ko: "할당되지 않음", uk: "Не розподілено", it: "Non allocato").into(), size_text(size), String::new()],
                         };
                         &free
                     }

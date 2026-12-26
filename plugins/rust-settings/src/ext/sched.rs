@@ -50,7 +50,7 @@ pub fn window() -> Option<(u32, u32)> {
 pub fn schedule_text() -> String {
     match window() {
         Some((from, to)) => format!("{}-{}", clock(from), clock(to)),
-        None => t!("Выкл.", "Off", ar: "إيقاف", ja: "オフ", pt: "Desligado", zh: "关闭", cs: "Vypnuto", es: "Desactivado", de: "Aus", fr: "Désactivé", tr: "Kapalı", tw: "關閉", ko: "끔", uk: "Вимк.").into(),
+        None => t!("Выкл.", "Off", ar: "إيقاف", ja: "オフ", pt: "Desligado", zh: "关闭", cs: "Vypnuto", es: "Desactivado", de: "Aus", fr: "Désactivé", tr: "Kapalı", tw: "關閉", ko: "끔", uk: "Вимк.", it: "Disattivato").into(),
     }
 }
 
@@ -63,7 +63,7 @@ pub fn submit_schedule(text: &str) -> Result<(), String> {
     let w = match parse(text) {
         Ok(w) => w,
         Err(()) => {
-            return Err(t!("Время в виде ЧЧ:ММ-ЧЧ:ММ, например 22:00-07:00", "Times like HH:MM-HH:MM, e.g. 22:00-07:00", ar: "أوقات مثل HH:MM-HH:MM، مثال 22:00-07:00", ja: "HH:MM-HH:MM の形式で入力してください (例: 22:00-07:00)", pt: "Horários como HH:MM-HH:MM, por exemplo 22:00-07:00", zh: "时间格式为 HH:MM-HH:MM，例如 22:00-07:00", cs: "Časy ve tvaru HH:MM-HH:MM, např. 22:00-07:00", es: "Horas como HH:MM-HH:MM, por ejemplo 22:00-07:00", de: "Zeiten wie HH:MM-HH:MM, z. B. 22:00-07:00", fr: "Des heures comme HH:MM-HH:MM, par exemple 22:00-07:00", tr: "SS:DD-SS:DD biçiminde saatler, ör. 22:00-07:00", tw: "時間格式為 HH:MM-HH:MM，例如 22:00-07:00", ko: "HH:MM-HH:MM 형식의 시각, 예: 22:00-07:00", uk: "Час у вигляді ГГ:ХХ-ГГ:ХХ, наприклад 22:00-07:00").into());
+            return Err(t!("Время в виде ЧЧ:ММ-ЧЧ:ММ, например 22:00-07:00", "Times like HH:MM-HH:MM, e.g. 22:00-07:00", ar: "أوقات مثل HH:MM-HH:MM، مثال 22:00-07:00", ja: "HH:MM-HH:MM の形式で入力してください (例: 22:00-07:00)", pt: "Horários como HH:MM-HH:MM, por exemplo 22:00-07:00", zh: "时间格式为 HH:MM-HH:MM，例如 22:00-07:00", cs: "Časy ve tvaru HH:MM-HH:MM, např. 22:00-07:00", es: "Horas como HH:MM-HH:MM, por ejemplo 22:00-07:00", de: "Zeiten wie HH:MM-HH:MM, z. B. 22:00-07:00", fr: "Des heures comme HH:MM-HH:MM, par exemple 22:00-07:00", tr: "SS:DD-SS:DD biçiminde saatler, ör. 22:00-07:00", tw: "時間格式為 HH:MM-HH:MM，例如 22:00-07:00", ko: "HH:MM-HH:MM 형식의 시각, 예: 22:00-07:00", uk: "Час у вигляді ГГ:ХХ-ГГ:ХХ, наприклад 22:00-07:00", it: "Orari nel formato HH:MM-HH:MM, es. 22:00-07:00").into());
         }
     };
     match w {

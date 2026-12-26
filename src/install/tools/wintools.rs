@@ -67,7 +67,8 @@ pub(crate) fn wt_warning(selected: WtSelection, full_warn: &str) -> String {
             tr: "Windows'ta hiçbir şey değiştirilmez: yalnızca Başlat menüsüne «WinRust Bildirimler» kısayolu eklenir.",
             tw: "不取代任何 Windows 程式：僅在開始功能表中新增「WinRust 通知」捷徑。",
             ko: "Windows 프로그램은 바뀌지 않습니다. 시작 메뉴에 'WinRust 알림' 바로 가기만 추가됩니다.",
-            uk: "У системі нічого не замінюється: додасться лише ярлик «WinRust Сповіщення» в меню Пуск."
+            uk: "У системі нічого не замінюється: додасться лише ярлик «WinRust Сповіщення» в меню Пуск.",
+            it: "Non viene sostituito nulla in Windows: viene solo aggiunto WinRust Notifiche (collegamento nel menu Start)."
         )
         .to_string();
     }
@@ -85,7 +86,8 @@ pub(crate) fn wt_warning(selected: WtSelection, full_warn: &str) -> String {
         tr: "Seçilen uygulamalar Windows sürümlerinin yerini alacak (kayıt defteri üzerinden, sistem dosyaları değişmez): {list}. wintools kaldırıldığında her şey geri döner.",
         tw: "所選應用程式將透過登錄取代對應的 Windows 程式（系統檔案不變）：{list}。解除安裝 wintools 即可還原。",
         ko: "선택한 앱이 Windows 기본 프로그램을 대체합니다(레지스트리 사용, 시스템 파일은 변경되지 않음): {list}. wintools를 제거하면 원래대로 돌아갑니다.",
-        uk: "Вибрані програми замінять стандартні програми Windows (через реєстр, системні файли залишаться): {list}. Видалення wintools усе поверне."
+        uk: "Вибрані програми замінять стандартні програми Windows (через реєстр, системні файли залишаться): {list}. Видалення wintools усе поверне.",
+        it: "Le app selezionate sostituiranno le versioni di Windows (tramite il registro, i file di sistema restano): {list}. Disinstallando wintools si ripristinano le app originali."
     )
 }
 
@@ -121,7 +123,7 @@ fn wt_sync_redirect(selected: WtSelection) -> Result<(), String> {
         }
         let key = ifeo(name);
         if reg_str(&key, "Debugger").is_some() && !wt_redirected(&key) {
-            soft(name, Err(tf!("уже заменён другой программой, не трогаю", "already replaced by another program, left alone", ar: "استُبدل بالفعل ببرنامج آخر، فتُرك كما هو", es: "ya reemplazado por otro programa, se deja como está", tw: "已由其他程式取代，保持不變", uk: "уже замінено іншою програмою, не чіпаю")));
+            soft(name, Err(tf!("уже заменён другой программой, не трогаю", "already replaced by another program, left alone", ar: "استُبدل بالفعل ببرنامج آخر، فتُرك كما هو", es: "ya reemplazado por otro programa, se deja como está", tw: "已由其他程式取代，保持不變", uk: "уже замінено іншою програмою, не чіпаю", it: "già sostituito da un altro programma, lasciato com'è")));
             continue;
         }
         // Windows 11 filters notepad.exe to its Store app, which skips the Debugger above

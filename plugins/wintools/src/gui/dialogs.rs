@@ -133,7 +133,7 @@ fn ask(owner: HWND, title: &str, initial: &str, lines: bool) -> Option<String> {
         return None;
     };
     let ok = ctl(h, "BUTTON", "OK", WS_TABSTOP | BS_DEFPUSHBUTTON as u32, 0, IDOK as usize);
-    let no = ctl(h, "BUTTON", winrust_common::t!("Отмена", "Cancel", ar: "إلغاء الأمر", tw: "取消", uk: "Скасувати", es: "Cancelar", fr: "Annuler", de: "Abbrechen", tr: "İptal"), WS_TABSTOP, 0, IDCANCEL as usize);
+    let no = ctl(h, "BUTTON", winrust_common::t!("Отмена", "Cancel", ar: "إلغاء الأمر", tw: "取消", uk: "Скасувати", es: "Cancelar", fr: "Annuler", de: "Abbrechen", tr: "İptal", it: "Annulla"), WS_TABSTOP, 0, IDCANCEL as usize);
     let (cx, cy) = client(h);
     place(edit, px(12), px(16), cx - px(24), if lines { cy - px(68) } else { px(24) });
     place(ok, cx - px(196), cy - px(40), px(90), px(28));

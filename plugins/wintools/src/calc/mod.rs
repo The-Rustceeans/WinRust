@@ -15,7 +15,7 @@ pub(super) fn title_for(l: Lang) -> &'static str {
     match l {
         Lang::Ru => "Калькулятор", Lang::En => "Calculator", Lang::Ja => "電卓", Lang::Pt => "Calculadora",
         Lang::Zh => "计算器", Lang::Cs => "Kalkulačka", Lang::Es => "Calculadora", Lang::De => "Rechner",
-        Lang::Fr => "Calculatrice", Lang::Tr => "Hesap Makinesi", Lang::ZhTw => "小算盤", Lang::Ko => "계산기", Lang::Uk => "Калькулятор", Lang::Ar => "الحاسبة",
+        Lang::Fr => "Calculatrice", Lang::Tr => "Hesap Makinesi", Lang::ZhTw => "小算盤", Lang::Ko => "계산기", Lang::Uk => "Калькулятор", Lang::Ar => "الحاسبة", Lang::It => "Calcolatrice",
     }
 }
 
@@ -247,7 +247,7 @@ mod tests {
         assert_eq!(super::title_for(ZhTw), "小算盤");
         assert_eq!(super::title_for(Ko), "계산기");
         assert_eq!(super::title_for(Cs), "Kalkulačka");
-        for l in [Ru, Ja, Pt, Zh, Cs, Es, De, Fr, Tr, ZhTw, Ko, Uk] {
+        for l in winrust_common::Lang::ALL.into_iter().filter(|&l| l != En) {
             assert_ne!(super::title_for(l), "Calculator", "missing calculator title for {l:?}");
         }
     }

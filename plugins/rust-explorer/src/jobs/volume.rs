@@ -219,7 +219,7 @@ pub(super) fn copy_product(result: Result<Copied, CopyError>, cut: Option<u32>) 
 /// drives: the sources go away only when every file arrived.
 pub fn copy(h: isize, from: Vec<PathBuf>, to: PathBuf, cut: Option<u32>) -> bool {
     let then_delete = cut.is_some();
-    let what = if then_delete { t!("Перемещение", "Moving", ar: "جارٍ النقل", ja: "移動中", pt: "Movendo", zh: "正在移动", es: "Moviendo", de: "Verschieben", fr: "Déplacement", tr: "Taşınıyor", tw: "正在移動", uk: "Переміщення") } else { t!("Копирование", "Copying", ar: "جارٍ النسخ", ja: "コピー中", pt: "Copiando", zh: "正在复制", es: "Copiando", de: "Kopieren", fr: "Copie", tr: "Kopyalanıyor", tw: "正在複製", uk: "Копіювання") }.to_string();
+    let what = if then_delete { t!("Перемещение", "Moving", ar: "جارٍ النقل", ja: "移動中", pt: "Movendo", zh: "正在移动", es: "Moviendo", de: "Verschieben", fr: "Déplacement", tr: "Taşınıyor", tw: "正在移動", uk: "Переміщення", it: "Spostamento") } else { t!("Копирование", "Copying", ar: "جارٍ النسخ", ja: "コピー中", pt: "Copiando", zh: "正在复制", es: "Copiando", de: "Kopieren", fr: "Copie", tr: "Kopyalanıyor", tw: "正在複製", uk: "Копіювання", it: "Copia") }.to_string();
     spawn(h, what, move |p| copy_product(copy_now(&from, &to, then_delete, p), cut))
 }
 

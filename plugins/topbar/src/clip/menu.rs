@@ -109,10 +109,10 @@ impl ToolMenu {
 
 fn tooltip_label(act: SelAction) -> &'static str {
     match act {
-        SelAction::Group(ToolGroup::Shapes) => t!("Фигуры", "Shapes", ar: "أشكال", tw: "形狀", zh: "形状", es: "Formas", uk: "Фігури", ja: "図形", pt: "Formas", cs: "Tvary", de: "Formen", fr: "Formes", tr: "Şekiller", ko: "도형"),
-        SelAction::Group(ToolGroup::Privacy) => t!("Скрытие", "Blur & Redact", ar: "تمويه وحجب", tw: "模糊與遮蔽", zh: "模糊与遮蔽", es: "Desenfocar", uk: "Приховування", ja: "ぼかし・墨消し", pt: "Desfocar", cs: "Rozmazat", de: "Weichzeichnen", fr: "Flouter", tr: "Bulanıklaştır", ko: "흐림 및 가리기"),
-        SelAction::Undo => t!("Отменить", "Undo", ar: "تراجع", tw: "復原", zh: "撤销", es: "Deshacer", uk: "Скасувати", ja: "元に戻す", pt: "Desfazer", cs: "Zpět", de: "Rückgängig", fr: "Annuler", tr: "Geri al", ko: "실행 취소"),
-        SelAction::Clear => t!("Сбросить", "Clear", ar: "مسح", tw: "清除", zh: "清除", es: "Borrar", uk: "Очистити", ja: "クリア", pt: "Limpar", cs: "Vymazat", de: "Leeren", fr: "Effacer", tr: "Temizle", ko: "지우기"),
+        SelAction::Group(ToolGroup::Shapes) => t!("Фигуры", "Shapes", ar: "أشكال", tw: "形狀", zh: "形状", es: "Formas", uk: "Фігури", ja: "図形", pt: "Formas", cs: "Tvary", de: "Formen", fr: "Formes", tr: "Şekiller", ko: "도형", it: "Forme"),
+        SelAction::Group(ToolGroup::Privacy) => t!("Скрытие", "Blur & Redact", ar: "تمويه وحجب", tw: "模糊與遮蔽", zh: "模糊与遮蔽", es: "Desenfocar", uk: "Приховування", ja: "ぼかし・墨消し", pt: "Desfocar", cs: "Rozmazat", de: "Weichzeichnen", fr: "Flouter", tr: "Bulanıklaştır", ko: "흐림 및 가리기", it: "Sfoca e oscura"),
+        SelAction::Undo => t!("Отменить", "Undo", ar: "تراجع", tw: "復原", zh: "撤销", es: "Deshacer", uk: "Скасувати", ja: "元に戻す", pt: "Desfazer", cs: "Zpět", de: "Rückgängig", fr: "Annuler", tr: "Geri al", ko: "실행 취소", it: "Annulla"),
+        SelAction::Clear => t!("Сбросить", "Clear", ar: "مسح", tw: "清除", zh: "清除", es: "Borrar", uk: "Очистити", ja: "クリア", pt: "Limpar", cs: "Vymazat", de: "Leeren", fr: "Effacer", tr: "Temizle", ko: "지우기", it: "Cancella tutto"),
         _ => sel_item_meta(act).1,
     }
 }

@@ -22,7 +22,7 @@ thread_local! {
 }
 
 pub(crate) fn stop_text() -> &'static str {
-    t!("Стоп", "Stop", ar: "إيقاف", ja: "停止", pt: "Parar", zh: "停止", cs: "Zastavit", es: "Detener", de: "Stopp", fr: "Arrêter", tr: "Durdur", tw: "停止", ko: "중지", uk: "Стоп")
+    t!("Стоп", "Stop", ar: "إيقاف", ja: "停止", pt: "Parar", zh: "停止", cs: "Zastavit", es: "Detener", de: "Stopp", fr: "Arrêter", tr: "Durdur", tw: "停止", ko: "중지", uk: "Стоп", it: "Arresta")
 }
 
 unsafe fn font(dpi: i32) -> HFONT {
@@ -127,7 +127,7 @@ unsafe fn draw_pill(dc: HDC, c: RECT, pill: Pill, time: i64, paused: bool, savin
     SetTextColor(dc, p.text);
     let one = DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX;
     if saving || time == 0 {
-        let s = if !saving { t!("Запуск…", "Starting…", ar: "جارٍ البدء…", ja: "開始中…", pt: "Iniciando…", zh: "正在启动…", cs: "Spouštění…", es: "Iniciando…", de: "Startet…", fr: "Démarrage…", tr: "Başlatılıyor…", tw: "正在啟動…", ko: "시작 중…", uk: "Запуск…") } else { t!("Сохранение…", "Saving…", ar: "جارٍ الحفظ…", ja: "保存中…", pt: "Salvando…", zh: "正在保存…", cs: "Ukládání…", es: "Guardando…", de: "Wird gespeichert…", fr: "Enregistrement…", tr: "Kaydediliyor…", tw: "正在儲存…", ko: "저장 중…", uk: "Збереження…") };
+        let s = if !saving { t!("Запуск…", "Starting…", ar: "جارٍ البدء…", ja: "開始中…", pt: "Iniciando…", zh: "正在启动…", cs: "Spouštění…", es: "Iniciando…", de: "Startet…", fr: "Démarrage…", tr: "Başlatılıyor…", tw: "正在啟動…", ko: "시작 중…", uk: "Запуск…", it: "Avvio…") } else { t!("Сохранение…", "Saving…", ar: "جارٍ الحفظ…", ja: "保存中…", pt: "Salvando…", zh: "正在保存…", cs: "Ukládání…", es: "Guardando…", de: "Wird gespeichert…", fr: "Enregistrement…", tr: "Kaydediliyor…", tw: "正在儲存…", ko: "저장 중…", uk: "Збереження…", it: "Salvataggio…") };
         let mut tr = c;
         DrawTextW(dc, wide(s).as_ptr(), -1, &mut tr, one | DT_CENTER);
     } else {

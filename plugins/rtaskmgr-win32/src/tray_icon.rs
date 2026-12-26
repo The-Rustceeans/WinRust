@@ -95,6 +95,7 @@ pub(crate) fn tray_tooltip(cpu_pct: f32) -> String {
         tw: "工作管理員（Rust）— CPU：{}%",
         ko: "작업 관리자 (Rust) — CPU: {}%",
         uk: "Диспетчер завдань (Rust) — ЦП: {}%",
+        it: "Gestione attività (Rust) — CPU: {}%",
         pct
     )
 }

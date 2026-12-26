@@ -16,7 +16,7 @@ pub fn night_kelvin() -> u32 {
 
 pub fn night_text() -> String {
     match night_kelvin() {
-        0 => t!("Выкл.", "Off", ar: "إيقاف", ja: "オフ", pt: "Desligado", zh: "关", es: "Desactivado", de: "Aus", fr: "Désactivé", tr: "Kapalı", tw: "關閉", uk: "Вимк.").into(),
+        0 => t!("Выкл.", "Off", ar: "إيقاف", ja: "オフ", pt: "Desligado", zh: "关", es: "Desactivado", de: "Aus", fr: "Désactivé", tr: "Kapalı", tw: "關閉", uk: "Вимк.", it: "Disattivato").into(),
         k => format!("{k} K"),
     }
 }

@@ -34,9 +34,9 @@ fn state() -> State {
 
 fn name(m: Mode) -> &'static str {
     match m {
-        Mode::Efficiency => t!("Лучшая энергоэффективность", "Best power efficiency", ar: "أفضل كفاءة للطاقة", ja: "トップ クラスの電力効率", pt: "Melhor eficiência de energia", zh: "最佳能效", cs: "Nejlepší energetická účinnost", es: "Máxima eficiencia energética", de: "Beste Energieeffizienz", fr: "Meilleure efficacité énergétique", tr: "En iyi güç verimliliği", tw: "最佳電源效率", ko: "최고의 전원 효율성", uk: "Найкраща енергоефективність"),
-        Mode::Balanced => t!("Сбалансированный", "Balanced", ar: "متوازن", ja: "バランス", pt: "Equilibrado", zh: "平衡", cs: "Vyvážený", es: "Equilibrado", de: "Ausbalanciert", fr: "Équilibré", tr: "Dengeli", tw: "平衡", ko: "균형 조정", uk: "Збалансований"),
-        Mode::Performance => t!("Максимальная производительность", "Best performance", ar: "أفضل أداء", ja: "最適なパフォーマンス", pt: "Melhor desempenho", zh: "最佳性能", cs: "Nejlepší výkon", es: "Máximo rendimiento", de: "Beste Leistung", fr: "Meilleures performances", tr: "En iyi performans", tw: "最佳效能", ko: "최고 성능", uk: "Найкраща продуктивність"),
+        Mode::Efficiency => t!("Лучшая энергоэффективность", "Best power efficiency", ar: "أفضل كفاءة للطاقة", ja: "トップ クラスの電力効率", pt: "Melhor eficiência de energia", zh: "最佳能效", cs: "Nejlepší energetická účinnost", es: "Máxima eficiencia energética", de: "Beste Energieeffizienz", fr: "Meilleure efficacité énergétique", tr: "En iyi güç verimliliği", tw: "最佳電源效率", ko: "최고의 전원 효율성", uk: "Найкраща енергоефективність", it: "Massima efficienza energetica"),
+        Mode::Balanced => t!("Сбалансированный", "Balanced", ar: "متوازن", ja: "バランス", pt: "Equilibrado", zh: "平衡", cs: "Vyvážený", es: "Equilibrado", de: "Ausbalanciert", fr: "Équilibré", tr: "Dengeli", tw: "平衡", ko: "균형 조정", uk: "Збалансований", it: "Bilanciato"),
+        Mode::Performance => t!("Максимальная производительность", "Best performance", ar: "أفضل أداء", ja: "最適なパフォーマンス", pt: "Melhor desempenho", zh: "最佳性能", cs: "Nejlepší výkon", es: "Máximo rendimiento", de: "Beste Leistung", fr: "Meilleures performances", tr: "En iyi performans", tw: "最佳效能", ko: "최고 성능", uk: "Найкраща продуктивність", it: "Prestazioni migliori"),
     }
 }
 
@@ -47,9 +47,9 @@ pub fn choosable() -> bool {
 
 pub fn text() -> String {
     match state() {
-        State::Missing => t!("Недоступен на этом ПК", "Not available on this PC", ar: "غير متوفر على هذا الكمبيوتر", ja: "この PC では利用できません", pt: "Não disponível neste PC", zh: "此电脑不支持", cs: "Na tomto počítači není k dispozici", es: "No disponible en este PC", de: "Auf diesem PC nicht verfügbar", fr: "Non disponible sur ce PC", tr: "Bu bilgisayarda kullanılamıyor", tw: "此電腦不支援", ko: "이 PC에서 사용할 수 없음", uk: "Недоступний на цьому ПК").into(),
-        State::Saver => t!("Включена экономия энергии", "Energy saver is on", ar: "موفّر الطاقة قيد التشغيل", ja: "省エネがオンです", pt: "Economia de energia ativada", zh: "节能模式已开启", cs: "Spořič energie je zapnutý", es: "Modo ahorro activado", de: "Energiesparmodus ist aktiv", fr: "Économiseur d’énergie activé", tr: "Enerji tasarrufu açık", tw: "省電模式已開啟", ko: "에너지 절약 모드 켜짐", uk: "Увімкнено енергозбереження").into(),
-        State::Plan => t!("Только со сбалансированной схемой", "Only with a Balanced plan", ar: "فقط مع خطة «متوازن»", ja: "バランス プランでのみ使用可能", pt: "Só com um plano Equilibrado", zh: "仅适用于平衡计划", cs: "Jen s vyváženým plánem", es: "Solo con un plan Equilibrado", de: "Nur mit dem Plan „Ausbalanciert“", fr: "Uniquement avec le plan Équilibré", tr: "Yalnızca Dengeli planla", tw: "僅適用於平衡計畫", ko: "균형 조정 전원 관리 옵션에서만", uk: "Лише зі збалансованою схемою").into(),
+        State::Missing => t!("Недоступен на этом ПК", "Not available on this PC", ar: "غير متوفر على هذا الكمبيوتر", ja: "この PC では利用できません", pt: "Não disponível neste PC", zh: "此电脑不支持", cs: "Na tomto počítači není k dispozici", es: "No disponible en este PC", de: "Auf diesem PC nicht verfügbar", fr: "Non disponible sur ce PC", tr: "Bu bilgisayarda kullanılamıyor", tw: "此電腦不支援", ko: "이 PC에서 사용할 수 없음", uk: "Недоступний на цьому ПК", it: "Non disponibile su questo PC").into(),
+        State::Saver => t!("Включена экономия энергии", "Energy saver is on", ar: "موفّر الطاقة قيد التشغيل", ja: "省エネがオンです", pt: "Economia de energia ativada", zh: "节能模式已开启", cs: "Spořič energie je zapnutý", es: "Modo ahorro activado", de: "Energiesparmodus ist aktiv", fr: "Économiseur d’énergie activé", tr: "Enerji tasarrufu açık", tw: "省電模式已開啟", ko: "에너지 절약 모드 켜짐", uk: "Увімкнено енергозбереження", it: "Il risparmio energia è attivo").into(),
+        State::Plan => t!("Только со сбалансированной схемой", "Only with a Balanced plan", ar: "فقط مع خطة «متوازن»", ja: "バランス プランでのみ使用可能", pt: "Só com um plano Equilibrado", zh: "仅适用于平衡计划", cs: "Jen s vyváženým plánem", es: "Solo con un plan Equilibrado", de: "Nur mit dem Plan „Ausbalanciert“", fr: "Uniquement avec le plan Équilibré", tr: "Yalnızca Dengeli planla", tw: "僅適用於平衡計畫", ko: "균형 조정 전원 관리 옵션에서만", uk: "Лише зі збалансованою схемою", it: "Solo con una combinazione Bilanciato").into(),
         State::Mode(m) => m.map_or("?", name).into(),
     }
 }

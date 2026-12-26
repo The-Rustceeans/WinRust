@@ -43,9 +43,9 @@ pub(super) fn health_code(provider: u32) -> Option<i32> {
 
 pub(super) fn health(provider: u32) -> String {
     match health_code(provider) {
-        Some(0) => t!("В порядке", "OK", ar: "موافق", ja: "正常", pt: "OK", zh: "正常", es: "Correcto", de: "In Ordnung", fr: "OK", tr: "Sorun yok", tw: "正常", ko: "정상", uk: "У порядку").into(),
-        Some(_) => t!("Требует внимания", "Needs attention", ar: "يحتاج إلى انتباه", ja: "要確認", pt: "Requer atenção", zh: "需要注意", es: "Requiere atención", de: "Aufmerksamkeit erforderlich", fr: "Attention requise", tr: "Dikkat gerekiyor", tw: "需要注意", ko: "확인 필요", uk: "Потребує уваги").into(),
-        None => t!("Неизвестно", "Unknown", ar: "غير معروف", ja: "不明", pt: "Desconhecido", zh: "未知", es: "Desconocido", de: "Unbekannt", fr: "Inconnu", tr: "Bilinmiyor", tw: "未知", ko: "알 수 없음", uk: "Невідомо").into(),
+        Some(0) => t!("В порядке", "OK", ar: "موافق", ja: "正常", pt: "OK", zh: "正常", es: "Correcto", de: "In Ordnung", fr: "OK", tr: "Sorun yok", tw: "正常", ko: "정상", uk: "У порядку", it: "OK").into(),
+        Some(_) => t!("Требует внимания", "Needs attention", ar: "يحتاج إلى انتباه", ja: "要確認", pt: "Requer atenção", zh: "需要注意", es: "Requiere atención", de: "Aufmerksamkeit erforderlich", fr: "Attention requise", tr: "Dikkat gerekiyor", tw: "需要注意", ko: "확인 필요", uk: "Потребує уваги", it: "Richiede attenzione").into(),
+        None => t!("Неизвестно", "Unknown", ar: "غير معروف", ja: "不明", pt: "Desconhecido", zh: "未知", es: "Desconocido", de: "Unbekannt", fr: "Inconnu", tr: "Bilinmiyor", tw: "未知", ko: "알 수 없음", uk: "Невідомо", it: "Sconosciuto").into(),
     }
 }
 

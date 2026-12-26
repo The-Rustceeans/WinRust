@@ -94,14 +94,14 @@ pub(super) unsafe fn paint(hw: HWND) {
     SelectObject(dc, f_glyph_lg);
     crate::text(dc, "\u{E77F}", rc(PAD_X, 30, PAD_X + 22, 56), p.accent, DT_CENTER);
     SelectObject(dc, f_title);
-    let title = winrust_common::t!("Буфер обмена", "Clipboard", ar: "الحافظة", ja: "クリップボード", pt: "Área de transferência", zh: "剪贴板", es: "Portapapeles", de: "Zwischenablage", fr: "Presse-papiers", tr: "Pano", tw: "剪貼簿", uk: "Буфер обміну");
+    let title = winrust_common::t!("Буфер обмена", "Clipboard", ar: "الحافظة", ja: "クリップボード", pt: "Área de transferência", zh: "剪贴板", es: "Portapapeles", de: "Zwischenablage", fr: "Presse-papiers", tr: "Pano", tw: "剪貼簿", uk: "Буфер обміну", it: "Appunti");
     crate::text(dc, title, rc(PAD_X + 26, 30, PANEL_W - PAD_X - 96, 56), p.text, DT_LEFT);
 
     HIST.with_borrow(|v| {
         if !v.is_empty() {
             let clr_rc = clear_btn_rect();
             let has_unpinned = v.iter().any(|e| !e.kept());
-            let clr_label = winrust_common::t!("Очистить всё", "Clear all", ar: "مسح الكل", ja: "すべてクリア", pt: "Limpar tudo", zh: "全部清除", es: "Borrar todo", de: "Alle löschen", fr: "Tout effacer", tr: "Hepsini temizle", tw: "全部清除", uk: "Очистити все");
+            let clr_label = winrust_common::t!("Очистить всё", "Clear all", ar: "مسح الكل", ja: "すべてクリア", pt: "Limpar tudo", zh: "全部清除", es: "Borrar todo", de: "Alle löschen", fr: "Tout effacer", tr: "Hepsini temizle", tw: "全部清除", uk: "Очистити все", it: "Cancella tutto");
             let hot = has_unpinned && hover == Some(Hit::Clear);
             let cfill = if hot { crate::mix(card_bg, p.text, 0.08) } else { card_bg };
             draw_card_border(dc, clr_rc, cfill, card_edge, 1, crate::sc(6));
@@ -114,7 +114,7 @@ pub(super) unsafe fn paint(hw: HWND) {
             SelectObject(dc, f_glyph_lg);
             crate::text(dc, "\u{E77F}", rc(0, HEAD_H + 30, PANEL_W, HEAD_H + 62), p.dim, DT_CENTER);
             SelectObject(dc, f_title);
-            let empty_t = winrust_common::t!("Буфер обмена пуст", "Nothing here yet", ar: "لا شيء هنا بعد", ja: "履歴は空です", pt: "Nada aqui ainda", zh: "剪贴板为空", es: "El portapapeles está vacío", de: "Zwischenablage ist leer", fr: "Presse-papiers vide", tr: "Pano geçmişi boş", tw: "剪貼簿是空的", uk: "Буфер обміну порожній");
+            let empty_t = winrust_common::t!("Буфер обмена пуст", "Nothing here yet", ar: "لا شيء هنا بعد", ja: "履歴は空です", pt: "Nada aqui ainda", zh: "剪贴板为空", es: "El portapapeles está vacío", de: "Zwischenablage ist leer", fr: "Presse-papiers vide", tr: "Pano geçmişi boş", tw: "剪貼簿是空的", uk: "Буфер обміну порожній", it: "Appunti vuoti");
             crate::text(dc, empty_t, rc(PAD_X, HEAD_H + 66, PANEL_W - PAD_X, HEAD_H + 92), p.text, DT_CENTER);
             SelectObject(dc, f_small);
             let empty_s = empty_hint(winrust_common::shortcuts::get(winrust_common::shortcuts::Action::BarSnip));
@@ -157,7 +157,7 @@ pub(super) unsafe fn paint(hw: HWND) {
                     draw_dib_preview(dc, thumb, *iw, *ih, img_area);
                     SelectObject(dc, f_small);
                     let dim_rc = RECT { top: content_r.bottom - crate::sc(15), ..content_r };
-                    let tag = winrust_common::t!("Изображение", "Image", ar: "صورة", ja: "画像", pt: "Imagem", zh: "图片", es: "Imagen", de: "Bild", fr: "Image", tr: "Görsel", tw: "圖片", uk: "Зображення");
+                    let tag = winrust_common::t!("Изображение", "Image", ar: "صورة", ja: "画像", pt: "Imagem", zh: "图片", es: "Imagen", de: "Bild", fr: "Image", tr: "Görsel", tw: "圖片", uk: "Зображення", it: "Immagine");
                     crate::text(dc, &format!("{tag} · {iw}×{ih}"), dim_rc, p.dim, DT_LEFT);
                 }
             }
@@ -186,9 +186,9 @@ pub(super) unsafe fn paint(hw: HWND) {
         crate::text(dc, lock, lock_rc, if entry.protected { p.accent } else { p.dim }, DT_CENTER);
         if lock_hot || pin_hot {
             let label = if lock_hot {
-                winrust_common::t!("Защита от очистки", "Keep on clear", ar: "الاحتفاظ عند المسح", zh: "防清空，保留原位", tw: "清除時保留", ja: "クリア時に残す", pt: "Manter ao limpar", cs: "Ponechat při vymazání", es: "Conservar al borrar", de: "Beim Leeren behalten", fr: "Garder à l’effacement", tr: "Temizlerken koru", ko: "지울 때 유지", uk: "Захист від очищення")
+                winrust_common::t!("Защита от очистки", "Keep on clear", ar: "الاحتفاظ عند المسح", zh: "防清空，保留原位", tw: "清除時保留", ja: "クリア時に残す", pt: "Manter ao limpar", cs: "Ponechat při vymazání", es: "Conservar al borrar", de: "Beim Leeren behalten", fr: "Garder à l’effacement", tr: "Temizlerken koru", ko: "지울 때 유지", uk: "Захист від очищення", it: "Mantieni quando cancelli")
             } else {
-                winrust_common::t!("Закрепить вверху", "Pin to top", ar: "التثبيت في الأعلى", zh: "置顶并防清空", tw: "置頂並保留", ja: "先頭に固定", pt: "Fixar no topo", cs: "Připnout nahoru", es: "Fijar arriba", de: "Oben anheften", fr: "Épingler en haut", tr: "Üste sabitle", ko: "맨 위에 고정", uk: "Закріпити вгорі")
+                winrust_common::t!("Закрепить вверху", "Pin to top", ar: "التثبيت في الأعلى", zh: "置顶并防清空", tw: "置頂並保留", ja: "先頭に固定", pt: "Fixar no topo", cs: "Připnout nahoru", es: "Fijar arriba", de: "Oben anheften", fr: "Épingler en haut", tr: "Üste sabitle", ko: "맨 위에 고정", uk: "Закріпити вгорі", it: "Fissa in alto")
             };
             let hint = RECT { left: content_r.left, right: content_r.right, ..lock_rc };
             winrust_common::dwrite::flush_text_frame();

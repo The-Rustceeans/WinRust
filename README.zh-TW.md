@@ -29,7 +29,7 @@
   <a href="CODE_SIGNING.md">程式碼簽署政策</a>
 </p>
 
-<p align="center"><a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a> · <a href="README.ja.md">日本語</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.zh.md">簡體中文</a> · <b>繁體中文（台灣）</b> · <a href="README.ko.md">한국어</a> · <a href="README.fr.md">Français</a> · <a href="README.tr.md">Türkçe</a></p>
+<p align="center"><a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a> · <a href="README.ja.md">日本語</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.zh.md">簡體中文</a> · <b>繁體中文（台灣）</b> · <a href="README.ko.md">한국어</a> · <a href="README.fr.md">Français</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.it.md">Italiano</a></p>
 
 <p align="center"><img src="docs/screenshots/taskbar.webp" alt="正常主題下的 WinRust 桌面：藍橘色桌布上的 Rust Explorer 和設定，底部工作列顯示應用程式圖示、CPU 與記憶體" width="100%"></p>
 
@@ -59,7 +59,7 @@
 
 ## 為什麼選擇 WinRust
 
-<p align="center"><b>185×</b> 搜尋提速 · <b>46 MB</b> 外殼記憶體 · <b>13</b> 種樣式 · <b>14</b> 種語言</p>
+<p align="center"><b>185×</b> 搜尋提速 · <b>46 MB</b> 外殼記憶體 · <b>13</b> 種樣式 · <b>15</b> 種語言</p>
 
 <table>
 <tr>
@@ -69,7 +69,7 @@
 </tr>
 <tr>
 <td width="33%" valign="top"><b>可逆</b><br>每項改動前都會儲存原值，解除安裝時自動還原。一個按鈕即可全部移除。</td>
-<td width="33%" valign="top"><b>隨心定製</b><br>13 種樣式和已儲存外觀，包括 Liquid Glass 的 Oxid Dock（BETA）、任意配色、工作列可放在任一邊緣、支援 14 種語言。</td>
+<td width="33%" valign="top"><b>隨心定製</b><br>13 種樣式和已儲存外觀，包括 Liquid Glass 的 Oxid Dock（BETA）、任意配色、工作列可放在任一邊緣、支援 15 種語言。</td>
 <td width="33%" valign="top"><b>一起參與</b><br>在 <a href="https://discord.gg/5H4r7kBsxP">Discord</a> 上用英文或俄文獲取幫助、交流想法和桌面設定。</td>
 </tr>
 </table>
@@ -108,7 +108,7 @@ Windows 搜尋是可選項：在精簡過的 Windows 上（例如已移除 Windo
 
 **手動更新：** 從 releases 頁面下載新的 `WinRust.exe`，以系統管理員身分執行，選要更新或安裝的元件。更新時已安裝的 `rust-explorer` 預設保持勾選。你的設定和儲存下來的 Windows 原始設定值都會保留。
 
-安裝程式開啟時是英文。右上角是語言下拉式選單（English、Русский、日本語、Português (Brasil)、簡體中文、Čeština、Español、Deutsch、Français、Türkçe、繁體中文（台灣）、한국어、Українська、العربية（沒有譯文的文字顯示英文）），工作列的齒輪裡也有相同的清單（**工作列設定 → 語言**），rust-settings 的「個人化」頁裡同樣可以切換（**介面語言**）。目前選取的語言會儲存在 `%ProgramData%\WinRust\lang.txt`（`en`、`ru`、`ja`、`pt`、`zh`、`cs`、`es`、`de`、`fr`、`tr`、`zh-TW`、`ko`、`uk`、`ar`）：所有正在執行的 WinRust 程式都會在一秒內切換，無需重啟（視窗開啟時才產生的部分文字（例如功能表或欄標題），會在下次開啟時換成新語言）。
+安裝程式開啟時是英文。右上角是語言下拉式選單（English、Русский、日本語、Português (Brasil)、簡體中文、Čeština、Español、Deutsch、Français、Türkçe、繁體中文（台灣）、한국어、Українська、العربية、Italiano（沒有譯文的文字顯示英文）），工作列的齒輪裡也有相同的清單（**工作列設定 → 語言**），rust-settings 的「個人化」頁裡同樣可以切換（**介面語言**）。目前選取的語言會儲存在 `%ProgramData%\WinRust\lang.txt`（`en`、`ru`、`ja`、`pt`、`zh`、`cs`、`es`、`de`、`fr`、`tr`、`zh-TW`、`ko`、`uk`、`ar`、`it`）：所有正在執行的 WinRust 程式都會在一秒內切換，無需重啟（視窗開啟時才產生的部分文字（例如功能表或欄標題），會在下次開啟時換成新語言）。
 
 </details>
 
@@ -441,7 +441,7 @@ src/            安裝程式（plugin-launcher.exe）
   main.rs         外掛清單 PLUGINS：名稱、文案、安裝/解除安裝函式對、圖示
   install/        每個外掛改了什麼、怎麼撤銷（一個外掛一個檔案）
   cli.rs, ui.rs   命令列與視窗；兩者呼叫同一批安裝函式
-common/         winrust-common：語言切換（t!/tf!: 14 種語言）、UI 樣式和配色、reg.exe 輸出解析、NTFS MFT 讀取
+common/         winrust-common：語言切換（t!/tf!: 15 種語言）、UI 樣式和配色、reg.exe 輸出解析、NTFS MFT 讀取
 plugins/        所有外掛的原始碼，每個都是獨立的 crate
 ReShell/        reshell（桌面快速鍵、topbar 的安全網），隨 topbar 一起裝
 payload.txt     內嵌進安裝程式的 exe，以及建置產物放哪裡
@@ -452,7 +452,7 @@ scripts/        建置、更新、釋出
 
 ### 新增一種語言
 
-`t!("русский", "english", ja: "日本語", pt: "português", zh: "中文", ko: "한국어", uk: "українська")` 和 `tf!(…)` 會傳回目前語言的文字。俄文和英文必填，其餘可選（`ja:`, `pt:`, `zh:`, `cs:`, `es:`, `de:`, `fr:`, `tr:`, `tw:`, `ko:`, `uk:`），預設時顯示英文。語言清單就是 `common/src/i18n.rs` 裡的 `Lang`。
+`t!("русский", "english", ja: "日本語", pt: "português", zh: "中文", ko: "한국어", uk: "українська")` 和 `tf!(…)` 會傳回目前語言的文字。俄文和英文必填，其餘可選（`ja:`, `pt:`, `zh:`, `cs:`, `es:`, `de:`, `fr:`, `tr:`, `tw:`, `ko:`, `uk:`, `it:`），預設時顯示英文。語言清單就是 `common/src/i18n.rs` 裡的 `Lang`。
 
 ### 建置
 

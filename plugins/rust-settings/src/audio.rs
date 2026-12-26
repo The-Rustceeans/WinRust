@@ -119,7 +119,7 @@ pub fn apps() -> Vec<(u32, String, Option<String>)> {
             continue;
         }
         let (name, path) = if pid == 0 {
-            (t!("Системные звуки", "System sounds", ar: "أصوات النظام", ja: "システム サウンド", pt: "Sons do sistema", zh: "系统声音", es: "Sonidos del sistema", de: "Systemklänge", fr: "Sons système", tr: "Sistem sesleri", tw: "系統音效", uk: "Системні звуки").to_string(), None)
+            (t!("Системные звуки", "System sounds", ar: "أصوات النظام", ja: "システム サウンド", pt: "Sons do sistema", zh: "系统声音", es: "Sonidos del sistema", de: "Systemklänge", fr: "Sons système", tr: "Sistem sesleri", tw: "系統音效", uk: "Системні звуки", it: "Suoni di sistema").to_string(), None)
         } else {
             match proc_info(pid) {
                 Some((name, path)) => (name, Some(path)),

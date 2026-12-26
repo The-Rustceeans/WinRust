@@ -35,12 +35,12 @@ impl Hit {
         match self.value.as_deref() {
             Some(name) => {
                 let name = if name.is_empty() {
-                    winrust_common::t!("(По умолчанию)", "(Default)", ar: "(افتراضي)", zh: "（默认值）", tw: "（預設值）", ja: "（既定）", pt: "(Padrão)", cs: "(Výchozí)", es: "(Predeterminado)", de: "(Standard)", fr: "(Par défaut)", tr: "(Varsayılan)", ko: "(기본값)", uk: "(За замовчуванням)")
+                    winrust_common::t!("(По умолчанию)", "(Default)", ar: "(افتراضي)", zh: "（默认值）", tw: "（預設值）", ja: "（既定）", pt: "(Padrão)", cs: "(Výchozí)", es: "(Predeterminado)", de: "(Standard)", fr: "(Par défaut)", tr: "(Varsayılan)", ko: "(기본값)", uk: "(За замовчуванням)", it: "(Predefinito)")
                 } else { name };
                 format!("{r}\\{}  \u{00B7}  {name}", self.key)
             }
             None => {
-                let label = winrust_common::t!("(весь раздел)", "(whole entry)", ar: "(الإدخال كاملًا)", zh: "（整个项）", tw: "（整個機碼）", ja: "（キー全体）", pt: "(chave inteira)", cs: "(celý klíč)", es: "(clave completa)", de: "(gesamter Schlüssel)", fr: "(clé entière)", tr: "(anahtarın tamamı)", ko: "(키 전체)", uk: "(увесь розділ)");
+                let label = winrust_common::t!("(весь раздел)", "(whole entry)", ar: "(الإدخال كاملًا)", zh: "（整个项）", tw: "（整個機碼）", ja: "（キー全体）", pt: "(chave inteira)", cs: "(celý klíč)", es: "(clave completa)", de: "(gesamter Schlüssel)", fr: "(clé entière)", tr: "(anahtarın tamamı)", ko: "(키 전체)", uk: "(увесь розділ)", it: "(voce intera)");
                 format!("{r}\\{}  {label}", self.key)
             }
         }

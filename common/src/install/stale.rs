@@ -251,7 +251,7 @@ pub fn restart_stale_component(
                 fr: "{} exécute toujours l’ancienne version",
                 tr: "{} hâlâ eski sürümü çalıştırıyor",
                 tw: "{} 仍在執行舊版本",
-                ko: "{}이(가) 아직 이전 버전으로 실행 중입니다", uk: "{} усе ще працює у старій версії",
+                ko: "{}이(가) 아직 이전 버전으로 실행 중입니다", uk: "{} усе ще працює у старій версії", it: "{} sta ancora eseguendo la vecchia versione",
                 component_label(id)
             ));
         }

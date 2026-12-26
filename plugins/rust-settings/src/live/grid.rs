@@ -33,9 +33,9 @@ pub(super) fn grid(rows: &mut Vec<Row>, list: Vec<Video>) {
     }
     if total > FIRST {
         let text = if all {
-            t!("Свернуть", "Show less", ar: "عرض أقل", ja: "折りたたむ", pt: "Mostrar menos", zh: "收起", es: "Mostrar menos", de: "Weniger anzeigen", fr: "Réduire", tr: "Daha az göster", tw: "收合", ko: "간략히 보기", uk: "Згорнути").to_string()
+            t!("Свернуть", "Show less", ar: "عرض أقل", ja: "折りたたむ", pt: "Mostrar menos", zh: "收起", es: "Mostrar menos", de: "Weniger anzeigen", fr: "Réduire", tr: "Daha az göster", tw: "收合", ko: "간략히 보기", uk: "Згорнути", it: "Mostra meno").to_string()
         } else {
-            tf!("Показать все ({})", "Show all ({})", ar: "عرض الكل ({})", ja: "すべて表示 ({})", pt: "Mostrar todos ({})", zh: "全部显示（{}）", es: "Mostrar todos ({})", de: "Alle anzeigen ({})", fr: "Tout afficher ({})", tr: "Tümünü göster ({})", tw: "顯示全部（{}）", ko: "모두 보기 ({})", uk: "Показати всі ({})", total)
+            tf!("Показать все ({})", "Show all ({})", ar: "عرض الكل ({})", ja: "すべて表示 ({})", pt: "Mostrar todos ({})", zh: "全部显示（{}）", es: "Mostrar todos ({})", de: "Alle anzeigen ({})", fr: "Tout afficher ({})", tr: "Tümünü göster ({})", tw: "顯示全部（{}）", ko: "모두 보기 ({})", uk: "Показати всі ({})", it: "Mostra tutti ({})", total)
         };
         rows.push(Row::Item(text, String::new(), Cmd::MoreWalls));
     }

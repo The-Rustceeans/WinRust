@@ -15,8 +15,8 @@ fn parse(text: &str) -> Option<PathBuf> {
 
 pub(crate) fn folder_program_label(on: Option<&Path>) -> String {
     match on.and_then(Path::file_stem) {
-        Some(name) => tf!("Открывать папки в {}", "Open folders with {}", ar: "فتح المجلدات باستخدام {}", ja: "フォルダーを {} で開く", pt: "Abrir pastas com {}", zh: "使用 {} 打开文件夹", es: "Abrir carpetas con {}", de: "Ordner mit {} öffnen", fr: "Ouvrir les dossiers avec {}", tr: "Klasörleri {} ile aç", tw: "使用 {} 開啟資料夾", ko: "{}(으)로 폴더 열기", uk: "Відкривати теки в {}", name.to_string_lossy()),
-        None => t!("Открывать папки в другой программе…", "Open folders with another program…", ar: "فتح المجلدات ببرنامج آخر…", ja: "フォルダーを別のプログラムで開く…", pt: "Abrir pastas com outro programa…", zh: "使用其他程序打开文件夹…", es: "Abrir carpetas con otro programa…", de: "Ordner mit einem anderen Programm öffnen…", fr: "Ouvrir les dossiers avec un autre programme…", tr: "Klasörleri başka bir programla aç…", tw: "使用其他程式開啟資料夾…", ko: "다른 프로그램으로 폴더 열기…", uk: "Відкривати теки в іншій програмі…").into(),
+        Some(name) => tf!("Открывать папки в {}", "Open folders with {}", ar: "فتح المجلدات باستخدام {}", ja: "フォルダーを {} で開く", pt: "Abrir pastas com {}", zh: "使用 {} 打开文件夹", es: "Abrir carpetas con {}", de: "Ordner mit {} öffnen", fr: "Ouvrir les dossiers avec {}", tr: "Klasörleri {} ile aç", tw: "使用 {} 開啟資料夾", ko: "{}(으)로 폴더 열기", uk: "Відкривати теки в {}", it: "Apri le cartelle con {}", name.to_string_lossy()),
+        None => t!("Открывать папки в другой программе…", "Open folders with another program…", ar: "فتح المجلدات ببرنامج آخر…", ja: "フォルダーを別のプログラムで開く…", pt: "Abrir pastas com outro programa…", zh: "使用其他程序打开文件夹…", es: "Abrir carpetas con otro programa…", de: "Ordner mit einem anderen Programm öffnen…", fr: "Ouvrir les dossiers avec un autre programme…", tr: "Klasörleri başka bir programla aç…", tw: "使用其他程式開啟資料夾…", ko: "다른 프로그램으로 폴더 열기…", uk: "Відкривати теки в іншій програмі…", it: "Apri le cartelle con un altro programma…").into(),
     }
 }
 

@@ -5,7 +5,7 @@ use super::*;
 
 pub(super) fn auth_name(a: i32) -> &'static str {
     match a {
-        1 => t!("Открытая", "Open", ar: "فتح", ja: "オープン", pt: "Aberta", zh: "开放", es: "Abierta", de: "Offen", fr: "Ouvert", tr: "Açık", tw: "開放", uk: "Відкрита"),
+        1 => t!("Открытая", "Open", ar: "فتح", ja: "オープン", pt: "Aberta", zh: "开放", es: "Abierta", de: "Offen", fr: "Ouvert", tr: "Açık", tw: "開放", uk: "Відкрита", it: "Aperta"),
         2 => "WEP",
         3 => "WPA",
         4 => "WPA‑Personal",
@@ -13,7 +13,7 @@ pub(super) fn auth_name(a: i32) -> &'static str {
         7 => "WPA2‑Personal",
         8 => "WPA3",
         9 => "WPA3‑Personal",
-        _ => t!("Защищено", "Secured", ar: "مؤمّنة", ja: "保護あり", pt: "Protegida", zh: "已加密", es: "Protegida", de: "Gesichert", fr: "Sécurisé", tr: "Güvenli", tw: "已加密", uk: "Захищено"),
+        _ => t!("Защищено", "Secured", ar: "مؤمّنة", ja: "保護あり", pt: "Protegida", zh: "已加密", es: "Protegida", de: "Gesichert", fr: "Sécurisé", tr: "Güvenli", tw: "已加密", uk: "Захищено", it: "Protetta"),
     }
 }
 

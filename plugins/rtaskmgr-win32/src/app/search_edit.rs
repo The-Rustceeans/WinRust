@@ -24,6 +24,7 @@ pub(crate) fn search_placeholder_for(l: Lang) -> &'static str {
         Lang::Ko => "이름, 게시자 또는 PID를 입력하여 검색",
         Lang::Uk => "Введіть назву, видавця або PID для пошуку",
         Lang::Ar => "اكتب اسمًا أو ناشرًا أو PID للبحث",
+        Lang::It => "Cerca per nome, autore o PID",
     }
 }
 
@@ -43,6 +44,7 @@ pub(crate) fn search_short_placeholder_for(l: Lang) -> &'static str {
         Lang::Ko => "검색…",
         Lang::Uk => "Пошук…",
         Lang::Ar => "بحث…",
+        Lang::It => "Cerca…",
     }
 }
 
@@ -90,11 +92,6 @@ mod tests {
     use winapi::shared::windef::RECT;
     use winapi::um::wingdi::{CreateBitmap, CreateCompatibleDC, DeleteDC, DeleteObject, SelectObject};
 
-    const ALL_LANGS: [Lang; 13] = [
-        Lang::En, Lang::Ru, Lang::Ja, Lang::Pt, Lang::Zh, Lang::Cs, Lang::Es,
-        Lang::De, Lang::Fr, Lang::Tr, Lang::ZhTw, Lang::Ko, Lang::Uk,
-    ];
-
     #[test]
     fn search_edit_has_no_frame_and_keeps_native_editing() {
         unsafe {
@@ -139,7 +136,7 @@ mod tests {
                 let old = SelectObject(dc, bmp as _);
                 let g = G { dc, seen: std::ptr::null_mut(), s: scale, th: theme(true), fonts: &fonts };
                 let pad = (SEARCH_PAD_LOGICAL * scale).round() as i32;
-                for l in ALL_LANGS {
+                for l in Lang::ALL {
                     let full = search_placeholder_for(l);
                     let short = search_short_placeholder_for(l);
                     let fw = g.text_w(full, Font::Ui);
