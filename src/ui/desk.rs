@@ -49,7 +49,7 @@ impl State {
             let stale = STALE[i].load(Relaxed);
             l.faded = !stale;
             l.on = if stale { PICK[i].load(Relaxed) } else { installed };
-            if installed && PLUGINS[i].bulk {
+            if installed && PLUGINS[i].group != CLEANUP {
                 l.word = Some((if !stale { t!("Актуально", "Up to date", ar: "محدّث", ja: "最新です", pt: "Atualizado", zh: "已是最新", es: "Al día", de: "Aktuell", fr: "À jour", tr: "Güncel", tw: "已是最新版本", ko: "최신 상태입니다", uk: "Актуально") } else if l.on { t!("Будет обновлён", "Will be updated", ar: "سيُحدّث", ja: "更新されます", pt: "Será atualizado", zh: "将被更新", es: "Se actualizarán", tw: "將會更新", uk: "Буде оновлено") } else { t!("Не меняется", "Left as it is", ar: "تُرك كما هو", ja: "変更なし", pt: "Fica como está", zh: "保持不变", es: "Se deja como está", tw: "保持不變", uk: "Не змінюється") }, false));
             }
         } else {

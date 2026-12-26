@@ -55,9 +55,9 @@ pub(crate) fn drag(memory: Dragged, i: usize, link: Option<(usize, bool)>, ticke
     }
 }
 
-/// Which installed plugins `update all` refreshes: bulk components only, never extras (debloat/purge would re-apply).
+/// Which installed plugins `update all` refreshes: non-cleanup components only (debloat/purge would re-apply).
 pub(crate) fn updatable_all(plugins: impl IntoIterator<Item = (usize, bool, bool, bool)>) -> Vec<usize> {
-    plugins.into_iter().filter(|&(_, has_actions, bulk, installed)| has_actions && bulk && installed).map(|(i, ..)| i).collect()
+    plugins.into_iter().filter(|&(_, has_actions, updatable, installed)| has_actions && updatable && installed).map(|(i, ..)| i).collect()
 }
 
 /// Whether `update <plugin>` must require `--yes` and print the plugin's warning first.
@@ -168,13 +168,13 @@ mod tests {
     }
 
     #[test]
-    fn update_all_skips_non_bulk_extras_and_single_extra_needs_yes() {
-        // (index, has_actions, bulk, installed)
+    fn update_all_skips_cleanup_extras_and_single_extra_needs_yes() {
+        // (index, has_actions, updatable, installed)
         let plugins = [
-            (0, true, true, true),    // bulk installed -> updated
-            (1, true, true, false),   // bulk not installed -> skipped
+            (0, true, true, true),    // installed non-cleanup plugin (including wintools / rust-explorer-app) -> updated
+            (1, true, true, false),   // not installed -> skipped
             (2, false, true, true),   // stub -> skipped
-            (3, true, false, true),   // debloat / purge installed -> skipped by `update all`
+            (3, true, false, true),   // cleanup (debloat / purge) installed -> skipped by `update all`
         ];
         assert_eq!(updatable_all(plugins), vec![0]);
         assert!(!update_needs_yes(true));
