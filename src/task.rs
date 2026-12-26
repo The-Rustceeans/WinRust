@@ -81,6 +81,14 @@ fn root() -> Result<ITaskFolder, String> {
     }
 }
 
+/// A logon task can survive the program it starts. Match the command as well as the task name.
+pub fn launches(name: &str, exe: &Path) -> bool {
+    let Ok(folder) = root() else { return false };
+    let xml = unsafe { folder.GetTask(&BSTR::from(name)).and_then(|t| t.Xml()) };
+    let command = format!("<Command>{}</Command>", esc(&exe.to_string_lossy()));
+    xml.is_ok_and(|s| s.to_string().to_lowercase().contains(&command.to_lowercase()))
+}
+
 /// Starts a registered task now.
 pub fn run(name: &str) -> Result<(), String> {
     unsafe { root()?.GetTask(&BSTR::from(name)).and_then(|t| t.Run(&VARIANT::default())) }.map(|_| ()).map_err(|e| format!("task {name}: {e}"))

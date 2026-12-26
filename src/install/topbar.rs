@@ -157,7 +157,14 @@ pub(crate) fn bar_uninstall() -> Result<(), String> {
     if let (Some(exe), Some(la), Some(ra)) = (vbs_exe(), user_local_appdata(), user_roaming_appdata()) {
         winrust_common::launch::as_user(|| {
             lyrics::remove(&ra.join(r"WinRust\mods"));
-            let _ = fs::remove_dir_all(exe.parent().unwrap());
+            let dir = exe.parent().unwrap();
+            if super::owned::plain_dir(dir) == Ok(true) {
+                let mut files = crate::update::target_files(&exe);
+                if !files.is_empty() {
+                    files.extend(["settings.ini", "settings.ini.novo", "errors.log"].map(|n| dir.join(n)).into_iter().filter(|p| p.is_file()));
+                }
+                let _ = super::owned::remove(dir, &files);
+            }
             let _ = fs::remove_file(ra.join(r"WinRust\mods\view-bar-spotify.txt"));
             let _ = fs::remove_file(la.join(r"Microsoft\WindowsApps\viewbar.cmd"));
         });
@@ -174,7 +181,7 @@ pub(crate) fn bar_uninstall() -> Result<(), String> {
         winrust_common::settings::ensure_explorer_shell(); // with rust-explorer still there, rs-shell keeps the session
     }
     if r.is_ok() {
-        let _ = fs::remove_dir_all(bar_dir()); // a failed restore keeps the exe, so the uninstall can be repeated
+        tool_remove("topbar"); // a failed restore keeps the exe, so the uninstall can be repeated
     }
     cleaner_release(tm_dir().join("rtaskmgr-win32.exe").is_file());
     r

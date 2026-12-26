@@ -4,6 +4,7 @@ use crate::*;
 mod explorer;
 mod journal;
 mod lyrics;
+mod owned;
 mod put;
 mod search;
 mod session;
@@ -186,22 +187,29 @@ pub(crate) fn uninstall_plugin(i: usize) -> Result<String, String> {
     Ok(tf!("{} удалён.{note}", "{} removed.{note}", ar: "أُزيل {}.{note}", ja: "{} を削除しました。{note}", pt: "{} removido.{note}", zh: "{} 已移除。{note}", es: "{} quitado.{note}", de: "{} entfernt.{note}", fr: "{} supprimé.{note}", tr: "{} kaldırıldı.{note}", tw: "{} 已移除。{note}", uk: "{} видалено.{note}", p.name))
 }
 
+fn starts_at_logon(name: &str, exe: &Path, args: &str) -> bool {
+    i18n::reg::get_text(RUN_KEY, name).is_some_and(|s| s.eq_ignore_ascii_case(&format!("\"{}\"{args}", exe.display())))
+}
+
 /// Something of the plugin is still there although its main exe is gone (an antivirus took it): it must stay removable.
 pub(crate) fn leftovers(name: &str) -> bool {
-    let dir = match name {
-        // its uninstall replays the journal; a folder alone proves nothing
-        "rust-search" => return program_files().join(r"WinRust\journal\rust-search.txt").is_file(),
-        "topbar" => bar_dir(),
-        "wiztree" => wz_dir(),
-        "photoview" => pv_dir(),
-        "rust-settings" => st_dir(),
-        "rust-shortcuts" => ks_dir(),
-        "rust-explorer-app" => files_dir(),
-        "wintools" => wt_dir(), // Notepad and the rest are still redirected to the exe that is gone
-        "purge" => pu_dir(),
-        _ => return false,
-    };
-    dir.is_dir()
+    match name {
+        "rust-search" => program_files().join(r"WinRust\journal\rust-search.txt").is_file(),
+        "topbar" | "wiztree" | "photoview" | "rust-settings" | "rust-shortcuts" | "rust-explorer-app" | "wintools" | "purge" => {
+            tool_files(name).is_ok_and(|files| !files.is_empty()) || tool_link(name).is_some() || match name {
+                "topbar" => ["topbar", "reshell"].iter().any(|n| {
+                    let exe = bar_dir().join(format!("{n}.exe"));
+                    starts_at_logon(n, &exe, "") || crate::task::launches(n, &exe)
+                }),
+                "rust-settings" => starts_at_logon("WinRustWallpaper", &st_dir().join("rs-wallpaper.exe"), "")
+                    || starts_at_logon("WinRustNightLight", &st_dir().join("rust-settings.exe"), " --nightlight"),
+                "wintools" => wt_leftovers(),
+                "photoview" => i18n::reg::exists(r"HKLM\SOFTWARE\WinRust\PhotoView\Capabilities", Some("ApplicationName")),
+                _ => false,
+            }
+        }
+        _ => false,
+    }
 }
 
 pub(crate) fn rollback() -> Result<String, String> {

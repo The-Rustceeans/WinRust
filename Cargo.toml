@@ -10,6 +10,10 @@ path = "src/main.rs"
 test = false # the embedded manifest demands admin: a test exe could not start from a normal shell
 
 [[test]]
+name = "install-owned"
+path = "src/install/owned.rs"
+
+[[test]]
 name = "wintools-links"
 path = "src/install/wintools_links.rs"
 

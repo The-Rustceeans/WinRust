@@ -39,6 +39,13 @@ fn olds(dst: &Path) -> Vec<(u64, PathBuf)> {
     v
 }
 
+/// Uninstall must remove backups before the live exe, or the next sweep could bring it back.
+pub(crate) fn target_files(t: &Path) -> Vec<PathBuf> {
+    let mut files: Vec<_> = olds(t).into_iter().map(|(_, p)| p).collect();
+    files.extend([with_ext(t, "new"), t.to_owned()].into_iter().filter(|p| p.is_file()));
+    files
+}
+
 /// A swap cut between its two renames leaves no exe, only `.old*` and `.new`: puts the version it had just moved aside back.
 pub(crate) fn recover(t: &Path) {
     if t.try_exists().is_ok_and(|e| !e) && let Some((_, old)) = olds(t).pop() {
@@ -223,6 +230,19 @@ mod tests {
         for name in ["update-", "update-0", "update-+123", "update-00123", "update-4294967296", "update-self-123"] {
             assert!(!is_staging_dir(name), "{name}");
         }
+    }
+
+    #[test]
+    fn uninstall_includes_only_our_swap_files_before_the_live_exe() {
+        let d = dir("uninstall");
+        let t = d.join("app.exe");
+        for n in ["app.exe.old01", "app.exe.old.notes", "other.exe.new"] { fs::write(d.join(n), n).unwrap(); }
+        assert!(target_files(&t).is_empty());
+        let files = ["app.exe.old", "app.exe.old123", "app.exe.new", "app.exe"].map(|n| d.join(n));
+        for p in &files[..3] { fs::write(p, b"backup").unwrap(); }
+        assert_eq!(target_files(&t), files[..3]);
+        fs::write(&t, b"installed").unwrap();
+        assert_eq!(target_files(&t), files);
     }
 
     #[test]
