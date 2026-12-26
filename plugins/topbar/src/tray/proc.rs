@@ -1,71 +1,10 @@
 //! topbar: tray host window procedure, appbar queries, and icon geometry.
 
 use super::*;
+pub(super) use super::appbar::appbar_answer;
+#[cfg(test)]
+pub(super) use super::appbar::{appbar_request, taskbar_strip};
 use super::msg::{TRAY_DATA, tray_msg};
-
-/// WM_COPYDATA (dwData 0) from SHAppBarMessage: dwMessage at 0x28, then the handle to shell32's shared copy of the caller's
-/// APPBARDATA and the caller's pid: 8-byte handle at 0x30 + pid at 0x38 on x64 (0x40 bytes), WoW64 0x38 bytes with the
-/// handle at 0x2C and the pid at 0x30.
-pub(super) fn appbar_request(d: &[u8]) -> Option<(u32, usize, u32)> {
-    if d.len() < 0x34 {
-        return None;
-    }
-    let u = |o: usize| u32::from_le_bytes(d[o..o + 4].try_into().unwrap());
-    if d.len() >= 0x40 {
-        Some((u(0x28), u64::from_le_bytes(d[0x30..0x38].try_into().unwrap()) as usize, u(0x38)))
-    } else {
-        Some((u(0x28), u(0x2C) as usize, u(0x30)))
-    }
-}
-
-/// The taskbar strip the bar itself occupies on its monitor, for ABM_GETTASKBARPOS.
-pub(super) unsafe fn taskbar_strip() -> (u32, RECT) {
-    let [l, t, r, b] = crate::barmon::rect();
-    let (cx, cy, h) = (r - l, b - t, bar_h());
-    if vert() {
-        if i18n::style::side() == i18n::style::Side::Left {
-            (ABE_LEFT, RECT { left: l, top: t, right: l + h, bottom: t + cy })
-        } else {
-            (ABE_RIGHT, RECT { left: l + cx - h, top: t, right: l + cx, bottom: t + cy })
-        }
-    } else if at_top() {
-        (ABE_TOP, RECT { left: l, top: t, right: l + cx, bottom: t + h })
-    } else {
-        let bottom = t + cy - dock_gap();
-        (ABE_BOTTOM, RECT { left: l, top: bottom - h, right: l + cx, bottom })
-    }
-}
-
-/// Answers SHAppBarMessage(ABM_GETTASKBARPOS) when explorer's taskbar is not there (rs-shell). Apps that only add their
-/// tray icon when a taskbar exists (walk's NotifyIcon: Tailscale, #471) otherwise never call NIM_ADD. The reply goes into
-/// shell32's shared copy of the caller's APPBARDATA: uEdge at 0x0C, rc at 0x10. SHLockShared/SHUnlockShared map it.
-pub(super) unsafe fn appbar_answer(d: &[u8]) -> LRESULT {
-    let Some((msg, h, pid)) = appbar_request(d) else { return 0 };
-    if msg != ABM_GETTASKBARPOS || h == 0 || pid == 0 {
-        return 0;
-    }
-    let lib = LoadLibraryW(wide("shlwapi.dll").as_ptr());
-    if lib.is_null() {
-        return 0;
-    }
-    let (Some(lock), Some(unlock)) = (GetProcAddress(lib, c"SHLockShared".as_ptr().cast()), GetProcAddress(lib, c"SHUnlockShared".as_ptr().cast())) else {
-        return 0;
-    };
-    let lock: unsafe extern "system" fn(HANDLE, u32) -> *mut core::ffi::c_void = std::mem::transmute(lock);
-    let unlock: unsafe extern "system" fn(*mut core::ffi::c_void) -> i32 = std::mem::transmute(unlock);
-    let p = lock(h as HANDLE, pid);
-    if p.is_null() {
-        return 0;
-    }
-    let (edge, rc) = taskbar_strip();
-    let base = p as *mut u8;
-    base.add(0x0C).cast::<u32>().write_unaligned(edge);
-    for (i, v) in [rc.left, rc.top, rc.right, rc.bottom].into_iter().enumerate() {
-        base.add(0x10 + i * 4).cast::<i32>().write_unaligned(v);
-    }
-    unlock(p);
-    1
-}
 
 /// WM_COPYDATA (dwData 3) from Shell_NotifyIconGetRect: u32 magic, u32 op, size, pad, hWnd@16 uID@20 guid@24.
 /// Op 1 wants the icon's left / top, op 2 its width / height, packed in one LRESULT.

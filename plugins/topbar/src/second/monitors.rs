@@ -93,11 +93,7 @@ pub(super) unsafe fn monitors() -> Vec<Monitor> {
 
 /// The strip of the monitor `m` its bar `b` reserves on `edge`, the gap under a dock too.
 fn strip(m: [i32; 4], b: [i32; 4], edge: workarea::Edge) -> i32 {
-    if i18n::style::autohide() || (crate::mac_dock() && i18n::style::glass_cfg().fill) {
-        0
-    } else {
-        workarea::strip_on_edge(m, b, edge)
-    }
+    if i18n::style::autohide() || (crate::mac_dock() && i18n::style::glass_cfg().fill) { 0 } else { workarea::strip_on_edge(m, b, edge) }
 }
 
 /// True when the bar has to place itself again: some other monitor's work area is not what its bar reserves (#601).
@@ -106,17 +102,17 @@ pub(crate) unsafe fn drifted(primary: Option<([i32; 4], [i32; 4])>) -> bool {
     per_monitor(|| {
         let edge = current_edge();
         let all = monitors();
-        if all.is_empty() { return workarea::drifted_edge(primary, &[], edge); }
+        if all.is_empty() { return workarea::pairs_drifted(primary, &[]); }
         let list = hidden();
         let on = enabled();
         let barred: Vec<[i32; 4]> = all.iter().filter(|(.., d)| on && !hidden_display(&list, d)).map(|&(m, ..)| m).collect();
         let taskbars = taskbar_monitors();
         let others: Vec<_> = all.into_iter().filter_map(|(m, w, _)| {
-            if barred.contains(&m) { Some((m, w, strip(m, real_bar(m), edge))) }
-            else if workarea::free_monitor(m, &barred, &taskbars) { Some((m, w, 0)) }
+            if barred.contains(&m) { Some((tray::appbar::work_for(m, work_edge(m, strip(m, real_bar(m), edge), edge)), w)) }
+            else if workarea::free_monitor(m, &barred, &taskbars) { Some((tray::appbar::work_for(m, m), w)) }
             else { None }
         }).collect();
-        workarea::drifted_edge(primary, &others, edge)
+        workarea::pairs_drifted(primary, &others)
     })
 }
 
@@ -126,17 +122,14 @@ pub(crate) unsafe fn repair_work_areas() {
         let edge = current_edge();
         let list = if enabled() { with_bar() } else { Vec::new() };
         let barred: Vec<_> = list.iter().map(|b| b.0).collect();
-        if bars().iter().map(|b| b.1).ne(barred.iter().copied()) {
-            sync();
-            return;
-        }
+        if bars().iter().map(|b| b.1).ne(barred.iter().copied()) { sync(); return; }
         for (m, current) in list {
-            let b = real_bar(m);
-            let want = work_edge(m, strip(m, b, edge), edge);
+            let want = tray::appbar::work_for(m, work_edge(m, strip(m, real_bar(m), edge), edge));
             if current != want { set_work_area(rect(want)); }
         }
         for (m, current) in free_work_areas(&barred) {
-            if current != m { set_work_area(rect(m)); }
+            let want = tray::appbar::work_for(m, m);
+            if current != want { set_work_area(rect(want)); }
         }
     });
 }
@@ -174,28 +167,31 @@ pub(crate) unsafe fn sync() {
             let b = real_bar(m);
             let (px, py) = if crate::mac_dock() { dock_anim::sync_home(w, b, m[3], IsWindowVisible(w) != 0) } else { (b[0], b[1]) };
             SetWindowPos(w, HWND_TOPMOST, px, py, b[2] - b[0], b[3] - b[1], SWP_NOACTIVATE);
-            set_work_area(rect(work_edge(m, strip(m, b, edge), edge)));
+            set_work_area(rect(tray::appbar::work_for(m, work_edge(m, strip(m, b, edge), edge))));
             InvalidateRect(w, null(), 0);
         }
         // Monitors without a WinRust bar and without a visible Explorer taskbar (the primary with the main bar on another
         // monitor and "A bar on every monitor" off, or a display set to have no taskbar): give them their whole area back.
         for (m, _) in free_work_areas(&want) {
-            set_work_area(rect(m));
+            set_work_area(rect(tray::appbar::work_for(m, m)));
         }
         update(BAR.load(Relaxed) as HWND);
     });
 }
 
-/// The work area reserved by a secondary bar, if the monitor has one.
-pub(crate) unsafe fn reserved_work_area(m: [i32; 4]) -> Option<[i32; 4]> {
+/// The work area reserved by a secondary bar alone (before third-party AppBars), if `m` has one.
+pub(crate) unsafe fn own_work_area(m: [i32; 4]) -> Option<[i32; 4]> {
     per_monitor(|| {
-        if i18n::style::autohide() || !bars().iter().any(|b| b.1 == m) {
-            return None;
-        }
+        if i18n::style::autohide() || !bars().iter().any(|b| b.1 == m) { return None; }
         let edge = current_edge();
-        let b = real_bar(m);
-        Some(work_edge(m, strip(m, b, edge), edge))
+        Some(work_edge(m, strip(m, real_bar(m), edge), edge))
     })
+}
+
+/// The effective work area reserved on monitor `m` (secondary bar + any third-party AppBars), if smaller than `m`.
+pub(crate) unsafe fn reserved_work_area(m: [i32; 4]) -> Option<[i32; 4]> {
+    let w = tray::appbar::work_for(m, own_work_area(m).unwrap_or(m));
+    (w != m).then_some(w)
 }
 
 thread_local! {
@@ -212,9 +208,7 @@ pub(crate) unsafe fn keep_bar_awake(bar: HWND) {
 /// Hidden under a fullscreen window of its monitor, and with auto-hide once the pointer and popups have been gone for the hide delay.
 pub(crate) unsafe fn update(main: HWND) {
     let list = bars();
-    if list.is_empty() {
-        return;
-    }
+    if list.is_empty() { return; }
     per_monitor(|| {
         let covered = fullscreen_monitors(main);
         let mut pt = POINT { x: 0, y: 0 };
@@ -262,16 +256,12 @@ pub(crate) unsafe fn update(main: HWND) {
 }
 
 pub(crate) unsafe fn invalidate() {
-    for (w, _) in bars() {
-        InvalidateRect(w, null(), 0);
-    }
+    for (w, _) in bars() { InvalidateRect(w, null(), 0); }
 }
 
 /// A widget's text changed: the bars and docks that show them are painted again.
 pub(crate) unsafe fn invalidate_widgets() {
-    if crate::opt(crate::Opt::SecondNoWidgets) == 0 {
-        invalidate();
-    }
+    if crate::opt(crate::Opt::SecondNoWidgets) == 0 { invalidate(); }
 }
 
 /// Removes the bars and gives their strips back.
@@ -290,11 +280,7 @@ pub(crate) unsafe fn release() {
 
 /// Also for `--restore`: a killed bar's strips are still reserved.
 pub(crate) unsafe fn restore_work_areas() {
-    per_monitor(|| {
-        for m in others() {
-            set_work_area(rect(m));
-        }
-    });
+    per_monitor(|| for m in others() { set_work_area(rect(tray::appbar::work_for(m, m))); });
 }
 
 #[cfg(test)]

@@ -5,6 +5,7 @@ use super::*;
 
 thread_local! {
     pub(super) static BAR_WORK: Cell<(i32, i32, i32, i32)> = const { Cell::new((-1, -1, -1, -1)) }; // last work area reserved by place()
+    pub(super) static BAR_OWN_WORK: Cell<(i32, i32, i32, i32)> = const { Cell::new((-1, -1, -1, -1)) }; // same, with only topbar's own strip
     pub(super) static BAR_SCREEN: Cell<[i32; 4]> = const { Cell::new([0, 0, 0, 0]) }; // bar monitor when BAR_WORK was computed
     pub(super) static LAST_APPBAR: Cell<(u32, i32, i32, i32, i32)> = const { Cell::new((u32::MAX, 0, 0, 0, 0)) }; // last (edge, rect) sent via ABM_SETPOS
     pub(super) static DISPLAY_AT: Cell<u64> = const { Cell::new(0) }; // timestamp of last WM_DISPLAYCHANGE
@@ -19,8 +20,10 @@ pub(super) unsafe fn place(hwnd: HWND) {
     // the bar has left another monitor: that monitor gets its whole work area back before the new one is reserved (one that
     // is unplugged or has another size now does not: its old size would go to the windows of the nearest monitor)
     let old = BAR_SCREEN.get();
+    let old_own = BAR_OWN_WORK.get();
     if old[2] > old[0] && old != [mx, my, mr, mb] && barmon::all().iter().any(|m| m.1 == old) {
-        set_work_area(RECT { left: old[0], top: old[1], right: old[2], bottom: old[3] });
+        let r = tray::appbar::work_for(old, old);
+        set_work_area(RECT { left: r[0], top: r[1], right: r[2], bottom: r[3] });
     }
     let mut ab: APPBARDATA = zeroed();
     ab.cbSize = size_of::<APPBARDATA>() as u32;
@@ -59,8 +62,13 @@ pub(super) unsafe fn place(hwnd: HWND) {
     // No explorer (rs-shell / rust-explorer): nobody handles appbars, so set the work area ourselves. Without it maximized
     // windows slide under the bar and, covering the whole monitor, count as "fullscreen" and hide the bar.
     // Also with Explorer: it does not always honour the appbar when its own taskbar is hidden (#89).
-    let work = if vert() { if ab.uEdge == ABE_LEFT { RECT { left: ab.rc.right, top: my, right: mx + cx, bottom: my + cy } } else { RECT { left: mx, top: my, right: ab.rc.left, bottom: my + cy } } } else if at_top() { RECT { left: mx, top: ab.rc.bottom, right: mx + cx, bottom: my + cy } } else { RECT { left: mx, top: my, right: mx + cx, bottom: ab.rc.top } };
-    BAR_SCREEN.set([mx, my, mr, mb]);
+    let own_work = if vert() { if ab.uEdge == ABE_LEFT { RECT { left: ab.rc.right, top: my, right: mx + cx, bottom: my + cy } } else { RECT { left: mx, top: my, right: ab.rc.left, bottom: my + cy } } } else if at_top() { RECT { left: mx, top: ab.rc.bottom, right: mx + cx, bottom: my + cy } } else { RECT { left: mx, top: my, right: mx + cx, bottom: ab.rc.top } };
+    let mon = [mx, my, mr, mb];
+    let own = [own_work.left, own_work.top, own_work.right, own_work.bottom];
+    let eff = tray::appbar::work_for(mon, own);
+    let work = RECT { left: eff[0], top: eff[1], right: eff[2], bottom: eff[3] };
+    BAR_SCREEN.set(mon);
+    BAR_OWN_WORK.set((own[0], own[1], own[2], own[3]));
     BAR_WORK.set((work.left, work.top, work.right, work.bottom));
     set_work_area(work);
     let (x, w) = bar_x_w();
@@ -82,6 +90,28 @@ pub(super) unsafe fn place(hwnd: HWND) {
     }
     InvalidateRect(hwnd, null(), 0);
     second::sync();
+    if old != mon || old_own != (own[0], own[1], own[2], own[3]) {
+        tray::appbar::notify_all();
+    }
+}
+
+/// Base work area on `mon` with only WinRust's own bar strip subtracted (before third-party AppBars).
+pub(crate) unsafe fn own_work_for(mon: [i32; 4]) -> [i32; 4] {
+    if mon == BAR_SCREEN.get() {
+        if let Some(w) = cached_work(BAR_OWN_WORK.get()) {
+            return [w.left, w.top, w.right, w.bottom];
+        }
+    }
+    second::own_work_area(mon).unwrap_or(mon)
+}
+
+/// Recomputes and applies `mon`'s work area after a third-party AppBar changes or exits.
+pub(crate) unsafe fn apply_appbar_work(mon: [i32; 4]) {
+    let eff = tray::appbar::work_for(mon, own_work_for(mon));
+    if mon == BAR_SCREEN.get() {
+        BAR_WORK.set((eff[0], eff[1], eff[2], eff[3]));
+    }
+    set_work_area(RECT { left: eff[0], top: eff[1], right: eff[2], bottom: eff[3] });
 }
 
 /// The macOS style's frosted glass and hairline border on a bar or panel window, or neither in the other styles.

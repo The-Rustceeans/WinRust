@@ -131,7 +131,7 @@ pub(crate) fn bars() -> Vec<(HWND, [i32; 4])> {
 }
 
 /// Whether `w` is the bar window of one of the other monitors.
-pub(super) fn is_bar(w: HWND) -> bool {
+pub(crate) fn is_bar(w: HWND) -> bool {
     BARS.with_borrow(|b| b.iter().any(|&(h, _)| h == w))
 }
 
@@ -230,7 +230,7 @@ mod second_tests;
 
 pub use monitors::others;
 pub(crate) use layout::{button_at_cursor, tray_icon_rects};
-pub(crate) use monitors::{drifted, invalidate, invalidate_widgets, keep_bar_awake, release, repair_work_areas, reserved_work_area, restore_work_areas, sync, update};
+pub(crate) use monitors::{drifted, invalidate, invalidate_widgets, keep_bar_awake, own_work_area, release, repair_work_areas, reserved_work_area, restore_work_areas, sync, update};
 
 pub(crate) unsafe fn raise() {
     for (w, _) in bars() {

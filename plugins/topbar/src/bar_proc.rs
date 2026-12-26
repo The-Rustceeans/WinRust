@@ -241,7 +241,7 @@ pub(super) unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, l
             ab.cbSize = size_of::<APPBARDATA>() as u32;
             ab.hWnd = hwnd;
             SHAppBarMessage(ABM_REMOVE, &mut ab);
-            let [l, t, r, b] = barmon::rect();
+            let [l, t, r, b] = tray::appbar::on_bar_destroy(barmon::rect());
             set_work_area(RECT { left: l, top: t, right: r, bottom: b }); // ours: give the strip back
             second::release();
             release_host(hwnd); touchpad::give_back(); system_theme::restore();

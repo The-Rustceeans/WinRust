@@ -70,6 +70,7 @@ pub(crate) fn work(m: [i32; 4], strip: i32, top: bool) -> [i32; 4] {
 
 /// True when a monitor's work area is not what the bar reserves on `edge`: its strip was lost (a fullscreen app or a
 /// display change can reset it).
+#[cfg(test)]
 pub(crate) fn work_area_lost_edge(monitor: [i32; 4], work_area: [i32; 4], strip: i32, edge: Edge) -> bool {
     work_area != work_edge(monitor, strip, edge)
 }
@@ -80,9 +81,16 @@ pub(crate) fn work_area_lost(monitor: [i32; 4], work_area: [i32; 4], strip: i32,
     work_area_lost_edge(monitor, work_area, strip, Edge::from_top(top))
 }
 
+/// True when the bar has to place itself again: the main bar monitor's reserved area changed, or another monitor's
+/// current work area does not match its expected work area (own strip + any third-party AppBars).
+pub(crate) fn pairs_drifted(primary: Option<([i32; 4], [i32; 4])>, others: &[([i32; 4], [i32; 4])]) -> bool {
+    primary.is_some_and(|(want, now)| want != now) || others.iter().any(|&(want, now)| want != now)
+}
+
 /// True when the bar has to place itself again: the main bar monitor's reserved area changed, or another monitor lost
 /// its strip on `edge`. `primary` is (reserved, current) on the main bar's monitor, `None` when it could not be read.
 /// Each entry in `others` is (monitor, current work area, reserved strip thickness for that monitor's DPI).
+#[cfg(test)]
 pub(crate) fn drifted_edge(primary: Option<([i32; 4], [i32; 4])>, others: &[([i32; 4], [i32; 4], i32)], edge: Edge) -> bool {
     primary.is_some_and(|(want, now)| want != now) || others.iter().any(|&(monitor, work_area, strip)| work_area_lost_edge(monitor, work_area, strip, edge))
 }
@@ -254,5 +262,13 @@ mod tests {
         let main = Some(([718, -1080, 2638, -48], [718, -1080, 2638, -48]));
         assert!(!drifted(main, &[([0, 0, 3440, 1440], [0, 0, 3440, 1440], 0)], false));
         assert!(drifted(main, &[([0, 0, 3440, 1440], [0, 0, 1920, 1080], 0)], false));
+    }
+
+    #[test]
+    fn pairs_drifted_respects_third_party_appbar_work_areas() {
+        let primary = Some(([0, 50, 3840, 2070], [0, 50, 3840, 2070]));
+        let side_expected = [1920, 40, 3840, 1240];
+        assert!(!pairs_drifted(primary, &[(side_expected, side_expected)]));
+        assert!(pairs_drifted(primary, &[(side_expected, [1920, 0, 3840, 1240])]));
     }
 }

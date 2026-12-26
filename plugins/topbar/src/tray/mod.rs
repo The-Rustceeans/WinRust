@@ -1,10 +1,13 @@
 //! topbar: tray (split out of main.rs; shares its items through `super::*`).
 use super::*;
 
+pub(crate) mod appbar;
 pub(super) mod hover;
 mod msg;
 mod proc;
 mod order;
+#[cfg(test)]
+mod appbar_tests;
 #[cfg(test)]
 mod tray_tests;
 
@@ -100,6 +103,7 @@ pub(super) unsafe fn explorer_gone(bar: HWND) {
     NOTIFY.set(null_mut());
     HOST_RECT.set(None);
     NOTIFY_RECT.set(None);
+    appbar::clear();
     if !winrust_common::settings::explorer_comes() {
         create_host();
         announce();
@@ -141,6 +145,7 @@ pub(super) unsafe fn release_host(bar: HWND) {
     NOTIFY.set(null_mut());
     HOST_RECT.set(None);
     NOTIFY_RECT.set(None);
+    appbar::clear();
 }
 
 /// Restores our Shell_TrayWnd host after a failed or timed-out Explorer handoff.
