@@ -182,7 +182,7 @@ pub(crate) unsafe fn hit(hwnd: HWND, x: i32, y: i32) -> i32 {
         }
         let (lw, ww, vw) = (sc(lang_slot()), sc(net_slot()), sc(vol_slot()));
         let vol_end = lw + ww + vw;
-        let bat_end = vol_end + if BAT.get().0 >= 0 { sc(SYS_BAT) } else { 0 };
+        let bat_end = vol_end + sc(bat_slot());
         let devs = !vert() && !devbat::list().is_empty();
         return if d < lw { LANG } else if ww > 0 && d < lw + ww { WIFI_I } else if vw > 0 && d < vol_end { VOL_I } else if BAT.get().0 >= 0 && (d < bat_end || !devs) { BAT_I } else if devs { DEV_I } else { NONE };
     }

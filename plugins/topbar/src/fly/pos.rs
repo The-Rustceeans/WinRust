@@ -215,7 +215,7 @@ unsafe fn settle(k: Kind, x: i32, y: i32, w: i32, h: i32) {
     let rise = if glass { 0 } else { ((1.0 - opening_opacity(now_ms())) * sc(14) as f32) as i32 }; // where the slide-in is now
     SetWindowPos(hw, null_mut(), x, y + rise, w, h, SWP_NOZORDER | SWP_NOACTIVATE);
     if !glass {
-        let rgn = if k == Kind::Start && crate::start_win7() { start_region(w, h) } else { CreateRoundRectRgn(0, 0, w + 1, h + 1, rr(16), rr(16)) };
+        let rgn = if k == Kind::Start && crate::start_win7() { start_region(w, h) } else { CreateRoundRectRgn(0, 0, w + 1, h + 1, rr(winrust_common::style::MENU_CORNER_D), rr(winrust_common::style::MENU_CORNER_D)) };
         SetWindowRgn(hw, rgn, 1);
     }
     InvalidateRect(hw, null(), 0);
@@ -254,7 +254,7 @@ pub(super) unsafe fn resize_state_panel(hw: HWND, k: Kind) {
     let offset = if glass || !winrust_common::motion::enabled() { 0 } else { ((1.0 - opening_opacity(now_ms())) * sc(14) as f32) as i32 };
     SetWindowPos(hw, null_mut(), x, y + offset, w, h, SWP_NOZORDER | SWP_NOACTIVATE);
     if !glass {
-        SetWindowRgn(hw, CreateRoundRectRgn(0, 0, w + 1, h + 1, rr(16), rr(16)), 1);
+        SetWindowRgn(hw, CreateRoundRectRgn(0, 0, w + 1, h + 1, rr(winrust_common::style::MENU_CORNER_D), rr(winrust_common::style::MENU_CORNER_D)), 1);
     }
 }
 

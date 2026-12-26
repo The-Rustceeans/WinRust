@@ -42,6 +42,7 @@ mod fade; // the glass going over from one look to the next, pure
 mod quick;
 mod surface;
 mod tray;
+mod tray_grid; // unified system status icon grid and ink-bound glyph fitting
 mod tray_icon; // the NIF_ICON rule, testable without Windows
 mod link; // the network icon's state: which connection is in use (pure, tested on the host)
 mod status;

@@ -137,7 +137,7 @@ thread_local! {
     pub(super) static MKEYS: RefCell<(String, Vec<&'static str>)> = const { RefCell::new((String::new(), Vec::new())) };
 }
 const MW: i32 = 272; // menu width
-const MROW: i32 = 38;
+const MROW: i32 = winrust_common::style::MENU_ROW_H;
 pub(super) const MSUB: i32 = 14; // how much taller a row of two lines is
 pub(super) const MHEAD_H: i32 = 58;
 

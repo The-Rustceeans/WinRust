@@ -201,3 +201,12 @@ pub fn premultiplied_scope(enabled: bool) -> PremultipliedGuard {
 pub(super) fn is_premultiplied() -> bool {
     PREMULTIPLIED.get()
 }
+
+/// Drops cached DirectWrite text formats on the current thread (call after a theme or UI font change).
+pub fn invalidate_formats() {
+    ENGINE.with_borrow_mut(|kept| {
+        if let Some(eng) = kept.0.as_mut() {
+            eng.formats.clear();
+        }
+    });
+}
