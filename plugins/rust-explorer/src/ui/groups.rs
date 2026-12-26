@@ -103,7 +103,7 @@ pub(crate) fn heading_rows(mut found: Vec<(usize, i32, bool, i32)>, right: i32, 
 
 /// Number of the group whose heading is at client point (x, y) of the grouped icon list, if any.
 pub(crate) unsafe fn heading_at(list: HWND, x: i32, y: i32) -> Option<usize> {
-    icon_heading_bands(list).into_iter().find(|(_, band, _)| y >= band.top && y < band.bottom && x < band.right).map(|(b, _, _)| b)
+    icon_heading_bands(list).into_iter().find(|(_, band, _)| y >= band.top && y < band.bottom && x >= band.left && x < band.right).map(|(b, _, _)| b)
 }
 
 /// Paints a group heading in one style for both views: a chevron (folded / unfolded), the title in the accent colour,

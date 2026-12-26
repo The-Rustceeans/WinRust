@@ -50,7 +50,7 @@ pub unsafe fn forward_margin_press(h: HWND, wp: WPARAM, lp: LPARAM) -> bool {
     let right_margin = pt.x >= columns_right(cr.right) && pt.x < cr.right;
     if !left_margin && !right_margin { return false; }
     let l = (((pt.y & 0xFFFF) as isize) << 16) | ((pt.x & 0xFFFF) as isize);
-    SendMessageW(list, WM_LBUTTONDOWN, wp | 1, l);
+    grouped_margin_press(list, wp, l, pt);
     true
 }
 

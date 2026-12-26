@@ -90,11 +90,43 @@ pub(crate) fn is_pin(i: usize) -> bool {
     (FIRST_PIN..FIRST_PIN + PIN_COUNT.get()).contains(&i)
 }
 
+/// The contiguous range of visible "Favorites" rows in `NAV`, if any.
+pub(crate) fn fav_range() -> Option<std::ops::Range<usize>> {
+    NAV.with_borrow(|n| {
+        let start = n.iter().position(|it| it.glyph == FAVORITE_GLYPH)?;
+        let count = n[start..].iter().take_while(|it| it.glyph == FAVORITE_GLYPH).count();
+        Some(start..start + count)
+    })
+}
+
+/// The reorderable section (Quick access pins or Favorites) that row `i` belongs to when it has at least two items.
+pub(crate) fn drag_range(i: usize) -> Option<std::ops::Range<usize>> {
+    if is_pin(i) && PIN_COUNT.get() > 1 { return Some(FIRST_PIN..FIRST_PIN + PIN_COUNT.get()); }
+    fav_range().filter(|r| r.len() > 1 && r.contains(&i))
+}
+
 /// The rows were read again (another window changed the pins, a drive came or went): a drag's row index means nothing now.
 pub(crate) fn cancel_nav_drag() {
     if NAVDRAG.take().is_some() {
         NAVGAP.set(None);
         unsafe { ReleaseCapture() };
+    }
+}
+
+/// Finishes a press or drag of a pin or favorite in the left pane: opens it on click, or reorders it into the chosen gap.
+pub(crate) unsafe fn finish_nav_drag(h: HWND, x: i32, y: i32, i: usize, moving: bool) {
+    let gap = NAVGAP.take().filter(|_| in_pane(h, x));
+    ReleaseCapture();
+    InvalidateRect(h, ptr::null(), 0);
+    if !moving {
+        // a click: the pin or favorite opens, as other rows do on the press
+        if nav_hit(y) == Some(i) { PostMessageW(GetParent(h), crate::wm::WM_UI, 20, i as isize); }
+    } else if let (Some(gap), Some(sec), Some(path)) = (gap, drag_range(i), nav_path(i)) {
+        let (from, to) = (i - sec.start, pins::drop_place(i - sec.start, gap));
+        if to != from {
+            if is_pin(i) { crate::move_pin(GetParent(h), &path, to); }
+            else { labels::move_item(GetParent(h), &path, to); }
+        }
     }
 }
 
@@ -105,14 +137,14 @@ pub(crate) unsafe fn in_pane(h: HWND, x: i32) -> bool {
     x >= 0 && x < cr.right
 }
 
-/// The gap between the pins nearest to height `y`: 0 above the first pin, PIN_COUNT below the last.
-pub(crate) fn pin_gap(y: i32) -> usize {
+/// The gap inside `range` nearest to height `y`: 0 above its first row, `range.len()` below its last.
+pub(crate) fn drag_gap(y: i32, range: std::ops::Range<usize>) -> usize {
     let mut top = sc(8) - NAVSCROLL.get();
     NAV.with_borrow(|n| {
         let mut gap = 0;
-        for (i, it) in n.iter().enumerate().take(FIRST_PIN + PIN_COUNT.get()) {
+        for (i, it) in n.iter().enumerate().take(range.end) {
             let hgt = nav_h(it);
-            if is_pin(i) && y >= top + hgt / 2 { gap += 1; }
+            if range.contains(&i) && y >= top + hgt / 2 { gap += 1; }
             top += hgt;
         }
         gap
