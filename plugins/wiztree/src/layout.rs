@@ -13,6 +13,8 @@ pub(crate) struct Tree {
     pub(crate) recs: HashMap<u32, Rec>,
     pub(crate) tot: HashMap<u32, u64>,
     pub(crate) kids: HashMap<u32, Vec<u32>>,
+    // First hidden child -> bytes in Other. Each child belongs to just one folder.
+    hidden: HashMap<u32, u64>,
 }
 
 pub(crate) fn build(recs: HashMap<u32, Rec>) -> Tree {
@@ -23,18 +25,31 @@ pub(crate) fn build(recs: HashMap<u32, Rec>) -> Tree {
             kids.entry(r.parent).or_default().push(id);
         }
     }
-    // Look up each size once per sort. Reuse the keys across folders and keep only ids in the tree.
+    // Look up each size once per sort. Reuse the keys across folders.
     let mut keys = Vec::new();
+    let mut hidden = HashMap::new();
     for ids in kids.values_mut() {
         if ids.len() < 2 { continue; }
         keys.clear();
         keys.extend(ids.iter().map(|&id| (std::cmp::Reverse(tot[&id]), id)));
         keys.sort_unstable();
+        // Cache one suffix per page before dropping the contiguous sort keys.
+        if keys.len() > MAX_CELLS {
+            let mut bytes = 0u64;
+            for chunk in keys.chunks(MAX_CELLS - 1).skip(1).rev() {
+                let sum = chunk.iter().try_fold(bytes, |n, &(std::cmp::Reverse(size), _)| {
+                    n.checked_add(size)
+                });
+                let Some(sum) = sum else { break }; // Keep the original sum path on overflow.
+                bytes = sum;
+                hidden.insert(chunk[0].1, bytes);
+            }
+        }
         for (slot, &(_, id)) in ids.iter_mut().zip(&keys) {
             *slot = id;
         }
     }
-    Tree { recs, tot, kids }
+    Tree { recs, tot, kids, hidden }
 }
 
 // ROOT never occurs in kids, so it can represent the remaining siblings within a layout.
@@ -51,7 +66,8 @@ pub(crate) fn page(t: &Tree, dir: u32, offset: usize) -> Page {
     let ids = t.kids.get(&dir).and_then(|v| v.get(offset..)).unwrap_or_default();
     let (shown, rest) = ids.split_at(if ids.len() > MAX_CELLS { MAX_CELLS - 1 } else { ids.len() });
     let mut items: Vec<_> = shown.iter().map(|&id| (id, t.tot[&id])).collect();
-    let bytes = rest.iter().map(|id| t.tot[id]).sum();
+    let bytes = rest.first().and_then(|id| t.hidden.get(id)).copied()
+        .unwrap_or_else(|| rest.iter().map(|id| t.tot[id]).sum());
     if !rest.is_empty() {
         let at = items.partition_point(|&(_, size)| size >= bytes);
         items.insert(at, (OTHER, bytes));
@@ -187,6 +203,23 @@ pub(crate) fn color(name: &str, dir: bool) -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn other_totals_stay_local_to_the_folder_and_offset() {
+        let tree = build((100..1300).map(|id| (id, Rec {
+            parent: if id < 700 { ROOT } else { 100 }, name: id.to_string(),
+            dir: id == 100, alloc: u64::from(id), logical: 0,
+        })).collect());
+        for dir in [ROOT, 100] {
+            let ids = &tree.kids[&dir];
+            for offset in [0, 1, MAX_CELLS - 1] {
+                let tail = &ids[offset + MAX_CELLS - 1..];
+                let bytes: u64 = tail.iter().map(|id| tree.tot[id]).sum();
+                assert_eq!(page(&tree, dir, offset).rest, bytes);
+                if offset != 1 { assert_eq!(tree.hidden.get(&tail[0]), Some(&bytes)); }
+            }
+        }
+    }
 
     #[test]
     fn equal_sizes_keep_id_order_across_pages() {
