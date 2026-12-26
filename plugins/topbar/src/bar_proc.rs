@@ -145,6 +145,7 @@ pub(super) unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, l
         ALT_UP if wp == 2 => alt_close(SW.with_borrow(|(_, i)| *i)), ALT_UP => alt_done(wp == 1),
         VOLUME_READ => { take_volume(); repaint_if_changed(hwnd, false); if matches!(fly::open_kind(), Some(fly::Kind::Volume | fly::Kind::Quick)) { fly::invalidate(); } }
         BRIGHTNESS_READ => popups::brightness_osd_read(hwnd, wp, lp),
+        BRIGHTNESS_SET => bar_wheel::on_brightness_set(hwnd, wp as i32),
         TOAST => {
             let fresh: Vec<notif::Note> = notif::FRESH.lock().unwrap().drain(..).collect();
             if !fly::any_open() {

@@ -58,7 +58,7 @@ pub(crate) use panel::{move_over_pill, preview_type, toggle_month, typed};
 pub(crate) use pos::{move_menu, move_to_bar};
 pub use state::{MItem, sleep_now};
 pub(crate) use state::{active_hwnd, menu_row_h, menu_width};
-pub(crate) use sync::{bt_changed, radios_changed, wifi_changed};
+pub(crate) use sync::{brightness_changed, bt_changed, radios_changed, wifi_changed};
 use reads::ReadSlot;
 pub(crate) use appicons::*;
 pub(crate) use start::*;

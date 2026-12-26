@@ -158,6 +158,24 @@ pub(crate) fn note(app: &str, text: &str) {
     announce(G_BELL, &line, 4000);
 }
 
+/// Shows a brightness level in the Dynamic Island HUD when alerts are enabled.
+pub(crate) fn brightness(level: i32) {
+    if !alerting() {
+        return;
+    }
+    let level = level.clamp(0, 100);
+    let h = ST.with_borrow_mut(|s| {
+        if !s.hwnd.is_null() && !(s.hover || s.pinned) {
+            s.bright = Some(level);
+            s.answer(G_SUN, String::new(), level, 1600);
+        }
+        s.hwnd
+    });
+    if !h.is_null() {
+        unsafe { SetTimer(h, TIMER, FRAME_MS, None) };
+    }
+}
+
 /// From the keyboard hook's thread: a volume key (0) or a lock key went down.
 pub(crate) fn keys(kind: usize) {
     let h = HWND_ISL.load(Relaxed) as HWND;

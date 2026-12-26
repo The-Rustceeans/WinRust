@@ -176,7 +176,7 @@ pub(crate) unsafe fn show_vol_osd(bar: HWND) -> bool {
     true
 }
 
-pub(super) unsafe fn show_brightness_osd(bar: HWND, level: i32) -> bool {
+pub(crate) unsafe fn show_brightness_osd(bar: HWND, level: i32) -> bool {
     let tw = TIPWND.get();
     if tw.is_null() || osd_blocked(osd_suppressed(), crate::island::alerting()) {
         return false;

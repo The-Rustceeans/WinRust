@@ -169,7 +169,7 @@ pub(super) unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: 
         WM_TIMER if wp == dock_anim::ANIM_TIMER => dock_anim::step(hwnd),
         WM_SETTINGCHANGE if wp == 0x14 && crate::mac_dock() => _ = SetTimer(hwnd, dock::WALL_TIMER, 700, None), // the wallpaper, once it is on screen
         WM_DISPLAYCHANGE if crate::mac_dock() => dock::refresh(hwnd),
-        WM_MOUSEWHEEL if crate::mac_dock() => dock_mouse::wheel(hwnd, wp),
+        WM_MOUSEWHEEL if crate::mac_dock() => dock_mouse::wheel(hwnd, wp, lp),
         WM_LBUTTONUP if crate::mac_dock() => dock_mouse::release_at(hwnd, x),
         WM_LBUTTONDOWN | WM_MBUTTONDOWN if crate::mac_dock() => dock_mouse::press_at(hwnd, x, msg, wp),
         WM_RBUTTONDOWN if crate::mac_dock() => dock_mouse::right_click(hwnd, x),
@@ -228,11 +228,35 @@ pub(super) unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: 
             press_button(hwnd, h, msg, wp);
             InvalidateRect(hwnd, null(), 0);
         }
-        WM_MOUSEWHEEL if crate::opt(crate::Opt::WheelWindow) != 0 => {
+        WM_MOUSEWHEEL => {
             let h = if HOT.get().0 == hwnd { HOT.get().1 } else { NONE };
-            let wins = if h > 0 { wins_here(hwnd, h) } else { Vec::new() };
-            let steps = crate::bar_input::wheel_notches(if wins.is_empty() { NONE } else { h }, wp);
-            crate::wheel_window(&wins, steps);
+            let wins = if h > 0 && crate::opt(crate::Opt::WheelWindow) != 0 { wins_here(hwnd, h) } else { Vec::new() };
+            let split = crate::opt(crate::Opt::WheelBright) != 0;
+            if wins.is_empty() && !split {
+                return 0;
+            }
+            let mut r: RECT = zeroed();
+            GetWindowRect(hwnd, &mut r);
+            let target = crate::bar_wheel::wheel_target(x, y, r, vert(), split);
+            let key = if !wins.is_empty() {
+                h
+            } else if target == crate::bar_wheel::WheelTarget::Brightness {
+                crate::bar_wheel::WHEEL_BRIGHT_KEY
+            } else {
+                NONE
+            };
+            let steps = crate::bar_input::wheel_notches(key, wp);
+            if steps == 0 {
+                return 0;
+            }
+            if !wins.is_empty() {
+                crate::wheel_window(&wins, steps);
+            } else if target == crate::bar_wheel::WheelTarget::Brightness {
+                crate::bar_wheel::add_brightness(hwnd, steps);
+            } else if crate::bar_input::wheel_sets_volume(h, crate::opt(crate::Opt::WheelVolIcon) != 0) {
+                crate::status::add_volume(2 * steps);
+                crate::popups::show_vol_osd(BAR.load(Relaxed) as HWND);
+            }
         }
         WM_RBUTTONDOWN => {
             clear_toggle();

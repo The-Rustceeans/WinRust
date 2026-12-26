@@ -123,6 +123,7 @@ mod bar_click;
 mod bar_proc;
 mod bar_timer;
 mod bar_input;
+mod bar_wheel;
 mod startup;
 mod start_program; // the program Start opens instead of ours
 #[cfg(test)]
