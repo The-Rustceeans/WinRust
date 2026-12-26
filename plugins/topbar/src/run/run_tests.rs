@@ -511,3 +511,21 @@ fn bar_toggle_shortcut_is_unbound_by_default_and_matches_custom_binding() {
     custom[Action::BarToggle as usize] = NONE;
     assert!(!matches_bar_toggle(&custom, MOD_CONTROL | MOD_ALT, b'B' as u32));
 }
+
+#[test]
+fn panel_keys_include_game_bar_and_yield_to_explorer_and_remaps() {
+    use super::hook_match::panel_key;
+    use crate::i18n::shortcuts::{self as sc, Action, Shortcut};
+    let mut table = sc::ALL.map(|a| a.default());
+    for key in [0x41, 0x47, 0x4E, 0x50] {
+        assert!(panel_key(&table, sc::MOD_WIN, key, false), "key {key:#x} should match without Explorer");
+        assert!(!panel_key(&table, sc::MOD_WIN, key, true), "key {key:#x} should yield to Explorer");
+        assert!(!panel_key(&table, sc::MOD_WIN | sc::MOD_SHIFT, key, false));
+        assert!(!panel_key(&table, sc::MOD_WIN | sc::MOD_ALT, key, false));
+        assert!(!panel_key(&table, sc::MOD_WIN | sc::MOD_CONTROL, key, false));
+    }
+    table[Action::BarClip as usize] = Shortcut::new(sc::MOD_WIN, 0x41);
+    assert!(!panel_key(&table, sc::MOD_WIN, 0x41, false));
+    table[Action::BarEmoji as usize] = Shortcut::new(sc::MOD_WIN, 0x47);
+    assert!(!panel_key(&table, sc::MOD_WIN, 0x47, false));
+}

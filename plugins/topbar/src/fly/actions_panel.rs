@@ -2,6 +2,18 @@
 
 use super::*;
 
+/// Hands off foreground permission, destroys the Start flyout immediately (no fading `WS_EX_TOPMOST` ghost
+/// whose delayed `DestroyWindow` shifts focus and dismisses overlays like Xbox Game Bar, #3194), then opens `path`.
+pub(in crate::fly) unsafe fn launch_from_start(path: &[u16]) {
+    launch_after_dismiss(|| { AllowSetForegroundWindow(u32::MAX); }, close_now, || open(path));
+}
+
+pub(super) fn launch_after_dismiss(allow_fg: impl FnOnce(), dismiss: impl FnOnce(), launch: impl FnOnce()) {
+    allow_fg();
+    dismiss();
+    launch();
+}
+
 pub(super) fn needs_start_power_confirm(confirm_on: bool, mac: bool, armed: i32, p: u8) -> bool {
     if !confirm_on {
         return false;
@@ -117,9 +129,7 @@ pub(super) unsafe fn run_panel_act(a: Act, rect: RECT, x: i32) {
             }
         }
         Act::App(i) => {
-            if launch(i) {
-                close();
-            }
+            _ = launch(i);
         }
         Act::LetterHeader(_) => {
             toggle_start_letters();
@@ -132,8 +142,7 @@ pub(super) unsafe fn run_panel_act(a: Act, rect: RECT, x: i32) {
             if app.is_store {
                 bump_name(&app.name);
             }
-            open(&app.path);
-            close();
+            launch_from_start(&app.path);
         }
         Act::PinGroupBackdrop | Act::PinGroupCard => {
             close_pin_group(FH.get(), true);
@@ -149,7 +158,6 @@ pub(super) unsafe fn run_panel_act(a: Act, rect: RECT, x: i32) {
                 match item {
                     Some(crate::start_pins::StartItem::App(path)) => {
                         launch_path(&path);
-                        close();
                     }
                     Some(crate::start_pins::StartItem::Group { .. }) => {
                         POWER_MENU.set(false);

@@ -73,7 +73,7 @@ pub(super) unsafe fn launch(i: usize) -> bool {
     if app.is_store {
         bump_name(&app.name); // open() counts only .lnk files
     }
-    open(&app.path);
+    launch_from_start(&app.path);
     true
 }
 

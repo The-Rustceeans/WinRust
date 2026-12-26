@@ -30,6 +30,7 @@ fn detach_active() -> HWND {
     START_HW.store(0, Release);
     FLY_HW.store(0, Release);
     READ_TARGET.store(0, Relaxed);
+    RECLAIM_TRIES.set(0);
     h
 }
 
@@ -88,10 +89,9 @@ pub(super) fn detach_for_replace() -> HWND {
     }
 }
 
-/// Closes without the fade (another flyout replaces it, or a fullscreen app needs the screen).
+/// Closes without the fade (another flyout replaces it, an app is launched from Start, or a fullscreen app needs the screen).
 pub fn close_now() {
-    close();
-    unsafe { kill_ghost() };
+    close_with(true, false);
 }
 
 pub(super) unsafe fn kill_ghost() {

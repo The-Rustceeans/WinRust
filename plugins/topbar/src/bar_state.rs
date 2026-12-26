@@ -80,7 +80,7 @@ pub(crate) const TILE_WINDOWS: u32 = WM_APP + 19; // posted by the keyboard hook
 pub(crate) const TILER: u32 = WM_APP + 77; // posted by the keyboard hook: a tiler shortcut (wp = tiler::Command)
 pub(crate) const HDR_DONE: u32 = WM_APP + 45; // posted by quick::hdr_key: how switching HDR went (wp, see hdr_text)
 pub(crate) const VOLKEY: u32 = WM_APP + 14; // posted by the keyboard hook: a volume key (wp 0 up, 1 down, 2 mute)
-pub(crate) const WIN_PANEL: u32 = WM_APP + 39; // Win+A / N / P without Explorer
+pub(crate) const WIN_PANEL: u32 = WM_APP + 39; // Win+A / G / N / P without Explorer
 pub(crate) const WIN_V: u32 = WM_APP + 18; // posted by the keyboard hook: Win+V with no explorer (our clipboard history, #171)
 pub(crate) const WIN_ARROW: u32 = WM_APP + 26; // posted by the keyboard hook: Win+arrow with no explorer (wp 0 left, 1 right, 2 up, 3 down; lp 1 = Shift)
 pub(crate) const WIN_MIN: u32 = WM_APP + 25; // posted by the keyboard hook with no explorer: wp 0 Win+M, 1 Win+Shift+M, 2 Win+Home

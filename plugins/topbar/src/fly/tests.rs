@@ -333,6 +333,40 @@ mod fly_tests {
     }
 
     #[test]
+    fn start_launch_destroys_flyout_without_ghost_before_launching() {
+        use super::*;
+        let _guard = START_PANEL_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        unsafe {
+            let class = crate::wide("STATIC");
+            let hw = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, class.as_ptr(), null(), WS_POPUP, -32000, -32000, 10, 10, null_mut(), null_mut(), GetModuleHandleW(null()), null());
+            assert!(!hw.is_null() && IsWindow(hw) != 0);
+            FH.set(hw);
+            FLY.set(Some(Kind::Start));
+            RECLAIM_TRIES.set(5);
+            let steps = RefCell::new(Vec::new());
+            actions_panel::launch_after_dismiss(
+                || {
+                    assert_ne!(IsWindow(hw), 0, "foreground grant must run while Start is still alive");
+                    steps.borrow_mut().push("allow_fg");
+                },
+                || {
+                    close_now();
+                    steps.borrow_mut().push("dismiss");
+                },
+                || {
+                    assert_eq!(IsWindow(hw), 0, "Start window must be destroyed before launching");
+                    assert!(GHOST.get().0.is_null(), "no fading ghost window may linger across launch");
+                    assert!(FH.get().is_null() && FLY.get().is_none());
+                    assert_eq!(RECLAIM_TRIES.get(), 0);
+                    steps.borrow_mut().push("launch");
+                },
+            );
+            assert_eq!(steps.into_inner(), vec!["allow_fg", "dismiss", "launch"]);
+            close_now();
+        }
+    }
+
+    #[test]
     fn toggle_click_never_blocks_closing_a_live_open_panel() {
         // Stale DEACT within 400ms must not block closing a live open Start panel.
         assert!(!should_suppress_toggle_click(Some(Kind::Start), true, (Some(Kind::Start), 1_000), Kind::Start, false, 1_100));

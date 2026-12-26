@@ -133,6 +133,7 @@ pub(super) unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, l
         }
         WIN_PANEL => match wp {
             0x41 => { fly::toggle(fly::Kind::Quick); dim::wake(hwnd); }
+            0x47 => open_game_bar(),
             0x4E => { fly::toggle(fly::Kind::Cal); dim::wake(hwnd); }
             0x50 => fly::project(),
             _ => {}

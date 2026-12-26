@@ -1,5 +1,12 @@
 use crate::*;
 
+/// Packaged overlay apps (such as Xbox Game Bar) auto-dismiss if a topmost launcher window finishes
+/// fading out and hides itself after activation (#3194).
+pub(crate) fn is_overlay_app(p: &str) -> bool {
+    winrust_common::apps::id_of(p)
+        .is_some_and(|id| id.to_ascii_lowercase().starts_with("microsoft.xboxgamingoverlay_"))
+}
+
 pub(crate) unsafe fn open(h: HWND, reveal: bool) {
     if st(|s| s.run) {
         let Some(line) = st(|s| s.results.get(s.sel).cloned()) else { return };
@@ -8,6 +15,12 @@ pub(crate) unsafe fn open(h: HWND, reveal: bool) {
     let Some(p) = st(|s| if s.rename.is_some() { None } else { s.results.get(s.sel).cloned() }) else { return };
     AllowSetForegroundWindow(u32::MAX); // while we are still in front: what opens may come to the front (#272)
     hide(h);
+    if is_overlay_app(&p) {
+        st(|s| s.alpha = 0.0);
+        ShowWindow(h, SW_HIDE);
+        KillTimer(h, T_ANIM);
+        KillTimer(h, T_CARET);
+    }
     if let Some((.., act)) = quick::split(&p) {
         return quick_act(h, act);
     }
@@ -160,6 +173,14 @@ pub(crate) fn not_found(file: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn overlay_app_detects_xbox_game_bar_only() {
+        assert!(is_overlay_app(r"shell:AppsFolder\Microsoft.XboxGamingOverlay_8wekyb3d8bbwe!App"));
+        assert!(is_overlay_app(r"SHELL:APPSFOLDER\microsoft.xboxgamingoverlay_8wekyb3d8bbwe!app"));
+        assert!(!is_overlay_app(r"shell:AppsFolder\Microsoft.WindowsCalculator_8wekyb3d8bbwe!App"));
+        assert!(!is_overlay_app(r"C:\Windows\notepad.exe"));
+    }
 
     #[test]
     fn com_sta_guard_uninit_decision_matches_hresult() {

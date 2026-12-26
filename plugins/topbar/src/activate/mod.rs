@@ -10,10 +10,10 @@ mod launch;
 mod wheel;
 
 pub(crate) use focus::{force_fg, clear_toggle, toggle_window, minimize, note_minimize, bring, bring_fast, restore_card, bring_group, click_group, key_input, tap_e8, masked_release};
-pub(crate) use launch::{close_window, shift_click, launch_instance, open, activate_request, activate_here};
+pub(crate) use launch::{close_window, shift_click, launch_instance, open, open_game_bar, activate_request, activate_here};
 pub(crate) use wheel::wheel_window;
 #[cfg(test)]
-use launch::{instance_click, direct_app, packaged, shortcut_target_id};
+use launch::{GAME_BAR_AUMID, GAME_BAR_URI, instance_click, direct_app, packaged, run_game_bar, shortcut_target_id};
 
 #[cfg(test)]
 mod tests {
@@ -96,6 +96,25 @@ mod tests {
         assert_eq!(shortcut_target_id(CODEX, "", &[], &[]), None);
         assert_eq!(shortcut_target_id(r"c:\program files\app\app.exe", "", &names(&["app"]), &codex()), None);
         assert_eq!(shortcut_target_id("", "", &[], &codex()), None);
+    }
+
+    #[test]
+    fn game_bar_activates_package_first_and_falls_back_to_uri() {
+        let log = RefCell::new(Vec::new());
+        assert!(run_game_bar(
+            |id| { log.borrow_mut().push(format!("act:{id}")); true },
+            |uri| { log.borrow_mut().push(format!("uri:{uri}")); true },
+        ));
+        assert_eq!(*log.borrow(), vec![format!("act:{GAME_BAR_AUMID}")]);
+
+        log.borrow_mut().clear();
+        assert!(run_game_bar(
+            |id| { log.borrow_mut().push(format!("act:{id}")); false },
+            |uri| { log.borrow_mut().push(format!("uri:{uri}")); true },
+        ));
+        assert_eq!(*log.borrow(), vec![format!("act:{GAME_BAR_AUMID}"), format!("uri:{GAME_BAR_URI}")]);
+
+        assert!(!run_game_bar(|_| false, |_| false));
     }
 
     #[test]

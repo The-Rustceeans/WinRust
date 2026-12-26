@@ -14,7 +14,6 @@ pub(in crate::fly) unsafe fn finish_pin_drag(hw: HWND, d: PinDrag, x: i32, y: i3
         match d.src {
             PinDragSrc::Top(idx) => {
                 if activate_pin_item(w, idx) {
-                    close();
                     return;
                 }
             }
@@ -25,7 +24,6 @@ pub(in crate::fly) unsafe fn finish_pin_drag(hw: HWND, d: PinDrag, x: i32, y: i3
                 });
                 if let Some(path) = path {
                     launch_path(&path);
-                    close();
                     return;
                 }
             }

@@ -224,12 +224,10 @@ pub(super) unsafe fn on_key(hw: HWND, msg: u32, wp: WPARAM, lp: LPARAM, k: Kind)
                         close_start_letters(); // Enter closes the letter grid without launching an app behind it
                     } else if !crate::start_mac() && OPEN_PIN_GROUP.get().is_some() {
                         if activate_pin_group_sel() {
-                            close();
                             return 0;
                         }
                     } else if !crate::start_mac() {
                         if activate_start_sel(size(Kind::Start).0) {
-                            close();
                             return 0;
                         }
                     } else {

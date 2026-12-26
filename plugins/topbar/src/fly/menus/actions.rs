@@ -69,7 +69,6 @@ unsafe fn app_menu_path_inner(hw: HWND, path: &str, app_idx: Option<usize>, x: i
                 run_act(Act::Fav(ai), zeroed(), 0); // opens it and closes Start
             } else {
                 launch_path(path);
-                close();
             }
             return;
         }

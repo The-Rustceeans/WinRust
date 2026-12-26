@@ -41,6 +41,7 @@ mod wnd_mouse;
 mod tests;
 use actions::*;
 use actions::launch; // ours, not the bar's of the same name
+use actions_panel::launch_from_start;
 use hover::*;
 use layout::*;
 use open::*;
@@ -294,6 +295,6 @@ pub fn note(s: &str) {
 
 /// Shared by the projection tile and Win+P.
 pub(super) unsafe fn project() {
-    close();
+    AllowSetForegroundWindow(u32::MAX); close_now();
     let _ = std::process::Command::new("DisplaySwitch.exe").spawn();
 }

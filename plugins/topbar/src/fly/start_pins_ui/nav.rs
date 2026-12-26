@@ -110,7 +110,7 @@ pub(in crate::fly) unsafe fn launch_path(path: &str) {
     if let Some(name) = store_name {
         bump_name(&name);
     }
-    open(&wide(path));
+    launch_from_start(&wide(path));
 }
 
 pub(super) unsafe fn activate_pin_item(w: i32, idx: usize) -> bool {
