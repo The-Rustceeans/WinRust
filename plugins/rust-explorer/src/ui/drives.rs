@@ -36,11 +36,11 @@ pub(crate) fn drive_inventory() -> Vec<Drive> {
             let root = format!("{letter}:\\");
             let path = w(&root);
             let (kind, icon) = match GetDriveTypeW(path.as_ptr()) {
-                2 => (t!("Съёмный диск", "Removable drive", ar: "محرك أقراص قابل للإزالة", ja: "リムーバブル ドライブ", pt: "Unidade removível", zh: "可移动驱动器", es: "Unidad extraíble", tw: "卸除式磁碟機", uk: "Знімний диск", fr: "Lecteur amovible", de: "Wechseldatenträger", tr: "Çıkarılabilir sürücü"), SIID_DRIVEREMOVE),
-                3 => (t!("Локальный диск", "Local disk", ar: "قرص محلي", ja: "ローカル ディスク", pt: "Disco local", zh: "本地磁盘", es: "Disco local", de: "Lokaler Datenträger", fr: "Disque local", tr: "Yerel disk", tw: "本機磁碟", uk: "Локальний диск"), SIID_DRIVEFIXED),
-                4 => (t!("Сетевой диск", "Network drive", ar: "محرك أقراص الشبكة", ja: "ネットワーク ドライブ", pt: "Unidade de rede", zh: "网络驱动器", es: "Unidad de red", tw: "網路磁碟機", uk: "Мережевий диск", fr: "Lecteur réseau", de: "Netzlaufwerk", tr: "Ağ sürücüsü"), SIID_DRIVENET),
-                5 => (t!("Оптический диск", "Optical drive", ar: "محرك الأقراص الضوئية", ja: "光学ドライブ", pt: "Unidade ótica", zh: "光驱", es: "Unidad óptica", tw: "光碟機", uk: "Оптичний дисковод", fr: "Lecteur optique", de: "Optisches Laufwerk", tr: "Optik sürücü"), SIID_DRIVECD),
-                6 => (t!("RAM-диск", "RAM disk", ar: "قرص RAM", ja: "RAM ディスク", pt: "Disco RAM", zh: "内存盘", es: "Disco RAM", tw: "RAM 磁碟", uk: "RAM-диск", fr: "Disque RAM", de: "RAM-Datenträger", tr: "RAM diski"), SIID_DRIVEFIXED),
+                2 => (t!("Съёмный диск", "Removable drive", ar: "محرك أقراص قابل للإزالة", ja: "リムーバブル ドライブ", pt: "Unidade removível", zh: "可移动驱动器", es: "Unidad extraíble", tw: "卸除式磁碟機", uk: "Знімний диск", fr: "Lecteur amovible", de: "Wechseldatenträger", tr: "Çıkarılabilir sürücü", pl: "Dysk wymienny"), SIID_DRIVEREMOVE),
+                3 => (t!("Локальный диск", "Local disk", ar: "قرص محلي", ja: "ローカル ディスク", pt: "Disco local", zh: "本地磁盘", es: "Disco local", de: "Lokaler Datenträger", fr: "Disque local", tr: "Yerel disk", tw: "本機磁碟", uk: "Локальний диск", pl: "Dysk lokalny"), SIID_DRIVEFIXED),
+                4 => (t!("Сетевой диск", "Network drive", ar: "محرك أقراص الشبكة", ja: "ネットワーク ドライブ", pt: "Unidade de rede", zh: "网络驱动器", es: "Unidad de red", tw: "網路磁碟機", uk: "Мережевий диск", fr: "Lecteur réseau", de: "Netzlaufwerk", tr: "Ağ sürücüsü", pl: "Dysk sieciowy"), SIID_DRIVENET),
+                5 => (t!("Оптический диск", "Optical drive", ar: "محرك الأقراص الضوئية", ja: "光学ドライブ", pt: "Unidade ótica", zh: "光驱", es: "Unidad óptica", tw: "光碟機", uk: "Оптичний дисковод", fr: "Lecteur optique", de: "Optisches Laufwerk", tr: "Optik sürücü", pl: "Napęd optyczny"), SIID_DRIVECD),
+                6 => (t!("RAM-диск", "RAM disk", ar: "قرص RAM", ja: "RAM ディスク", pt: "Disco RAM", zh: "内存盘", es: "Disco RAM", tw: "RAM 磁碟", uk: "RAM-диск", fr: "Disque RAM", de: "RAM-Datenträger", tr: "RAM diski", pl: "Dysk RAM"), SIID_DRIVEFIXED),
                 _ => continue,
             };
             // Do not query a network share's metadata: an unavailable share can stall the UI.

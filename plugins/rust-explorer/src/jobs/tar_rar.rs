@@ -121,7 +121,7 @@ pub(super) fn extract(archive: &Path, out: &Path, p: &Progress) -> Result<(), St
     let mut shown = 0;
     if unpack(archive, out, p, true, &mut shown)? { return Ok(()); }
     let _ = fs::remove_dir_all(out); // made just now; its names were not UTF-8: once more, in the system's code page
-    if unpack(archive, out, p, false, &mut shown)? { Ok(()) } else { Err(t!("Неверное имя", "bad name", ar: "اسم غير صالح", ja: "ファイル名が無効です", pt: "Nome inválido", zh: "文件名无效", cs: "Neplatný název", es: "Nombre no válido", de: "Ungültiger Name", fr: "Nom invalide", tr: "Geçersiz ad", tw: "檔名無效", ko: "잘못된 이름", uk: "Хибне ім’я").into()) }
+    if unpack(archive, out, p, false, &mut shown)? { Ok(()) } else { Err(t!("Неверное имя", "bad name", ar: "اسم غير صالح", ja: "ファイル名が無効です", pt: "Nome inválido", zh: "文件名无效", cs: "Neplatný název", es: "Nombre no válido", de: "Ungültiger Name", fr: "Nom invalide", tr: "Geçersiz ad", tw: "檔名無效", ko: "잘못된 이름", uk: "Хибне ім’я", pl: "błędna nazwa").into()) }
 }
 
 /// Ok(false): a name could not be read. `shown`: how much of the archive the progress has counted already.
@@ -173,7 +173,7 @@ fn unpack(archive: &Path, out: &Path, p: &Progress, utf8: bool, shown: &mut i64)
 }
 
 fn links_left_out(n: u32) -> String {
-    tf!("Символические ссылки не распакованы: {n}. Остальное распаковано.", "Symbolic links were left out: {n}. Everything else was unpacked.", ar: "تُركت الروابط الرمزية: {n}. فُكّ ضغط كل شيء آخر.", ja: "シンボリック リンクは展開されませんでした: {n}。それ以外は展開されました。", pt: "Links simbólicos não extraídos: {n}. Todo o resto foi extraído.", zh: "未解压符号链接：{n}。其余内容已解压。", cs: "Symbolické odkazy nebyly rozbaleny: {n}. Vše ostatní bylo rozbaleno.", es: "Enlaces simbólicos no extraídos: {n}. Todo lo demás se extrajo.", de: "Symbolische Links nicht entpackt: {n}. Alles andere wurde entpackt.", fr: "Liens symboliques non extraits : {n}. Tout le reste a été extrait.", tr: "Sembolik bağlantılar çıkarılmadı: {n}. Geri kalan her şey çıkarıldı.", tw: "未解壓縮符號連結：{n}。其餘內容已解壓縮。", ko: "기호화된 링크는 풀지 않았습니다: {n}. 나머지는 모두 풀었습니다.", uk: "Символічні посилання не розпаковано: {n}. Решту розпаковано.")
+    tf!("Символические ссылки не распакованы: {n}. Остальное распаковано.", "Symbolic links were left out: {n}. Everything else was unpacked.", ar: "تُركت الروابط الرمزية: {n}. فُكّ ضغط كل شيء آخر.", ja: "シンボリック リンクは展開されませんでした: {n}。それ以外は展開されました。", pt: "Links simbólicos não extraídos: {n}. Todo o resto foi extraído.", zh: "未解压符号链接：{n}。其余内容已解压。", cs: "Symbolické odkazy nebyly rozbaleny: {n}. Vše ostatní bylo rozbaleno.", es: "Enlaces simbólicos no extraídos: {n}. Todo lo demás se extrajo.", de: "Symbolische Links nicht entpackt: {n}. Alles andere wurde entpackt.", fr: "Liens symboliques non extraits : {n}. Tout le reste a été extrait.", tr: "Sembolik bağlantılar çıkarılmadı: {n}. Geri kalan her şey çıkarıldı.", tw: "未解壓縮符號連結：{n}。其餘內容已解壓縮。", ko: "기호화된 링크는 풀지 않았습니다: {n}. 나머지는 모두 풀었습니다.", uk: "Символічні посилання не розпаковано: {n}. Решту розпаковано.", pl: "Pominięto dowiązania symboliczne: {n}. Wszystko inne zostało wypakowane.")
 }
 
 #[cfg(test)]

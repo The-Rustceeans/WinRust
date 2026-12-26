@@ -218,9 +218,7 @@ pub(super) fn bt_toggle_conn(dev: BtDev, connect: bool) {
         let count = unsafe { bt_audio_ks(&dev.mac, &dev.name, connect) }.unwrap_or(0);
         if count == 0 {
             let msg = if connect {
-                tf!(
-                    "«{}» подключается сам, когда включён",
-                    "\"{}\" connects by itself when it is on", ar: "يتصل \"{}\" تلقائيًا عند تشغيله",
+                tf!("«{}» подключается сам, когда включён", "\"{}\" connects by itself when it is on", ar: "يتصل \"{}\" تلقائيًا عند تشغيله",
                     ja: "「{}」は電源が入っていると自動で接続されます",
                     pt: "\"{}\" conecta sozinho quando está ligado",
                     zh: "“{}”开启后会自行连接",
@@ -228,13 +226,11 @@ pub(super) fn bt_toggle_conn(dev: BtDev, connect: bool) {
                     de: "„{}“ verbindet sich selbst, wenn eingeschaltet",
                     fr: "« {} » se connecte seul lorsqu’il est allumé",
                     tr: "\"{}\" açıkken kendisi bağlanır",
-                    tw: "「{}」開啟後會自行連線", uk: "«{}» підключається автоматично, коли увімкнено",
+                    tw: "「{}」開啟後會自行連線", uk: "«{}» підключається автоматично, коли увімкнено", pl: "Urządzenie „{}” łączy się automatycznie, gdy jest włączone",
                     dev.name
                 )
             } else {
-                tf!(
-                    "Не удалось отключить «{}»",
-                    "Could not disconnect \"{}\"", ar: "تعذر قطع اتصال \"{}\"",
+                tf!("Не удалось отключить «{}»", "Could not disconnect \"{}\"", ar: "تعذر قطع اتصال \"{}\"",
                     ja: "「{}」を切断できませんでした",
                     pt: "Não foi possível desconectar \"{}\"",
                     zh: "无法断开“{}”",
@@ -242,7 +238,7 @@ pub(super) fn bt_toggle_conn(dev: BtDev, connect: bool) {
                     de: "„{}“ konnte nicht getrennt werden",
                     fr: "Impossible de déconnecter « {} »",
                     tr: "\"{}\" bağlantısı kesilemedi",
-                    tw: "無法中斷「{}」的連線", uk: "Не вдалося від'єднати «{}»",
+                    tw: "無法中斷「{}」的連線", uk: "Не вдалося від'єднати «{}»", pl: "Nie można rozłączyć z „{}”",
                     dev.name
                 )
             };

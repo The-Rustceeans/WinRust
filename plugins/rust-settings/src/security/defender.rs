@@ -105,11 +105,11 @@ pub(crate) fn open_uri(hwnd: HWND, uri: &str) {
 }
 
 pub(super) fn blocked_text() -> String {
-    t!("Заблокировано политикой или защитой от подделки", "Blocked by policy or Tamper Protection", ar: "محظور بواسطة النهج أو الحماية من العبث", ja: "ポリシーまたは改ざん防止でブロックされました", pt: "Bloqueado por política ou proteção contra violação", zh: "被策略或篡改防护阻止", es: "Bloqueado por directiva o protección contra alteraciones", de: "Durch Richtlinie oder Manipulationsschutz blockiert", fr: "Bloqué par une stratégie ou la protection contre les falsifications", tr: "İlke veya kurcalama koruması tarafından engellendi", tw: "已遭原則或竄改防護封鎖", ko: "정책 또는 변조 방지로 차단됨", uk: "Заблоковано політикою або захистом від підробки").into()
+    t!("Заблокировано политикой или защитой от подделки", "Blocked by policy or Tamper Protection", ar: "محظور بواسطة النهج أو الحماية من العبث", ja: "ポリシーまたは改ざん防止でブロックされました", pt: "Bloqueado por política ou proteção contra violação", zh: "被策略或篡改防护阻止", es: "Bloqueado por directiva o protección contra alteraciones", de: "Durch Richtlinie oder Manipulationsschutz blockiert", fr: "Bloqué par une stratégie ou la protection contre les falsifications", tr: "İlke veya kurcalama koruması tarafından engellendi", tw: "已遭原則或竄改防護封鎖", ko: "정책 또는 변조 방지로 차단됨", uk: "Заблоковано політикою або захистом від підробки", pl: "Zablokowane przez zasady lub ochronę przed naruszeniami").into()
 }
 
 pub(crate) fn toggle(op: Op) {
-    let applied = t!("Применено", "Applied", ar: "تم التطبيق", ja: "適用しました", pt: "Aplicado", zh: "已应用", es: "Aplicado", de: "Übernommen", fr: "Appliqué", tr: "Uygulandı", tw: "已套用", ko: "적용됨", uk: "Застосовано").to_string();
+    let applied = t!("Применено", "Applied", ar: "تم التطبيق", ja: "適用しました", pt: "Aplicado", zh: "已应用", es: "Aplicado", de: "Übernommen", fr: "Appliqué", tr: "Uygulandı", tw: "已套用", ko: "적용됨", uk: "Застосовано", pl: "Zastosowano").to_string();
     match op {
         Op::FwDomain => if let Some(on) = fw_domain() { dispatch_op(SecOp::Firewall { profile: 1, on: !on }, applied, blocked_text()); },
         Op::FwPrivate => if let Some(on) = fw_private() { dispatch_op(SecOp::Firewall { profile: 2, on: !on }, applied, blocked_text()); },
@@ -127,9 +127,9 @@ pub(crate) fn toggle(op: Op) {
             if let Some(on) = hvci_on() {
                 let target = !on;
                 let msg = if hvci_needs_restart(Some(target), hvci_running()) {
-                    t!("Применено — требуется перезагрузка", "Applied — restart required", ar: "تم التطبيق — يلزم إعادة التشغيل", ja: "適用しました — 再起動が必要です", pt: "Aplicado — reinicialização necessária", zh: "已应用 — 需要重启", es: "Aplicado — es necesario reiniciar", de: "Übernommen — Neustart erforderlich", fr: "Appliqué — redémarrage requis", tr: "Uygulandı — yeniden başlatma gerekiyor", tw: "已套用 — 需要重新啟動", ko: "적용됨 — 다시 시작 필요", uk: "Застосовано — потрібне перезавантаження").into()
+                    t!("Применено — требуется перезагрузка", "Applied — restart required", ar: "تم التطبيق — يلزم إعادة التشغيل", ja: "適用しました — 再起動が必要です", pt: "Aplicado — reinicialização necessária", zh: "已应用 — 需要重启", es: "Aplicado — es necesario reiniciar", de: "Übernommen — Neustart erforderlich", fr: "Appliqué — redémarrage requis", tr: "Uygulandı — yeniden başlatma gerekiyor", tw: "已套用 — 需要重新啟動", ko: "적용됨 — 다시 시작 필요", uk: "Застосовано — потрібне перезавантаження", pl: "Zastosowano — wymagane ponowne uruchomienie").into()
                 } else {
-                    t!("Применено — перезагрузка не требуется", "Applied — no restart needed", ar: "تم التطبيق — لا حاجة إلى إعادة التشغيل", ja: "適用しました — 再起動は不要です", pt: "Aplicado — não precisa reiniciar", zh: "已应用 — 无需重启", es: "Aplicado — no es necesario reiniciar", de: "Übernommen — kein Neustart nötig", fr: "Appliqué — aucun redémarrage requis", tr: "Uygulandı — yeniden başlatma gerekmiyor", tw: "已套用 — 無需重新啟動", ko: "적용됨 — 다시 시작 불필요", uk: "Застосовано — перезавантаження не потрібне").into()
+                    t!("Применено — перезагрузка не требуется", "Applied — no restart needed", ar: "تم التطبيق — لا حاجة إلى إعادة التشغيل", ja: "適用しました — 再起動は不要です", pt: "Aplicado — não precisa reiniciar", zh: "已应用 — 无需重启", es: "Aplicado — no es necesario reiniciar", de: "Übernommen — kein Neustart nötig", fr: "Appliqué — aucun redémarrage requis", tr: "Uygulandı — yeniden başlatma gerekmiyor", tw: "已套用 — 無需重新啟動", ko: "적용됨 — 다시 시작 불필요", uk: "Застосовано — перезавантаження не потрібне", pl: "Zastosowano — bez ponownego uruchamiania").into()
                 };
                 dispatch_op(SecOp::MemoryIntegrity(target), msg, blocked_text());
             }
@@ -159,10 +159,10 @@ pub(crate) fn toggle_defender(hwnd: HWND, kind: &str) {
         return open_uri(hwnd, "windowsdefender://threatsettings/");
     };
     if def.tamper {
-        note(t!("Защита от подделки включена: откройте Безопасность Windows", "Tamper Protection is on: change it in Windows Security", ar: "الحماية من العبث قيد التشغيل: غيّرها في أمان Windows", ja: "改ざん防止がオンです: Windows セキュリティで変更してください", pt: "Proteção contra violação ativa: altere no Segurança do Windows", zh: "篡改防护已开启：请在 Windows 安全中心中更改", es: "Protección contra alteraciones activada: cámbialo en Seguridad de Windows", de: "Manipulationsschutz ist aktiv: in Windows-Sicherheit ändern", fr: "Protection contre les falsifications active : modifiez-la dans Sécurité Windows", tr: "Kurcalama koruması açık: Windows Güvenliği'nde değiştir", tw: "竄改防護已開啟：請在 Windows 安全性中變更", ko: "변조 방지가 켜져 있음: Windows 보안에서 변경하세요", uk: "Захист від підробки увімкнено: відкрийте Безпеку Windows").into());
+        note(t!("Защита от подделки включена: откройте Безопасность Windows", "Tamper Protection is on: change it in Windows Security", ar: "الحماية من العبث قيد التشغيل: غيّرها في أمان Windows", ja: "改ざん防止がオンです: Windows セキュリティで変更してください", pt: "Proteção contra violação ativa: altere no Segurança do Windows", zh: "篡改防护已开启：请在 Windows 安全中心中更改", es: "Protección contra alteraciones activada: cámbialo en Seguridad de Windows", de: "Manipulationsschutz ist aktiv: in Windows-Sicherheit ändern", fr: "Protection contre les falsifications active : modifiez-la dans Sécurité Windows", tr: "Kurcalama koruması açık: Windows Güvenliği'nde değiştir", tw: "竄改防護已開啟：請在 Windows 安全性中變更", ko: "변조 방지가 켜져 있음: Windows 보안에서 변경하세요", uk: "Захист від підробки увімкнено: відкрийте Безпеку Windows", pl: "Ochrona przed naruszeniami jest włączona: zmień ją w Zabezpieczeniach systemu Windows").into());
         return open_uri(hwnd, "windowsdefender://threatsettings/");
     }
-    let applied = t!("Применено", "Applied", ar: "تم التطبيق", ja: "適用しました", pt: "Aplicado", zh: "已应用", es: "Aplicado", de: "Übernommen", fr: "Appliqué", tr: "Uygulandı", tw: "已套用", ko: "적용됨", uk: "Застосовано").to_string();
+    let applied = t!("Применено", "Applied", ar: "تم التطبيق", ja: "適用しました", pt: "Aplicado", zh: "已应用", es: "Aplicado", de: "Übernommen", fr: "Appliqué", tr: "Uygulandı", tw: "已套用", ko: "적용됨", uk: "Застосовано", pl: "Zastosowano").to_string();
     let op = match kind {
         "realtime" => def.realtime.map(|on| SecOp::MpBool { prop: "DisableRealtimeMonitoring", value: on }),
         "behavior" => def.behavior.map(|on| SecOp::MpBool { prop: "DisableBehaviorMonitoring", value: on }),
@@ -185,7 +185,7 @@ pub(crate) fn add_exclusion(path: String) {
     }
     dispatch_op(
         SecOp::AddExclusion(path),
-        t!("Исключение добавлено", "Exclusion added", ar: "أُضيف الاستثناء", ja: "除外を追加しました", pt: "Exclusão adicionada", zh: "已添加排除项", es: "Exclusión añadida", de: "Ausschluss hinzugefügt", fr: "Exclusion ajoutée", tr: "Dışlama eklendi", tw: "已新增排除項目", ko: "제외 항목이 추가됨", uk: "Виключення додано").into(),
+        t!("Исключение добавлено", "Exclusion added", ar: "أُضيف الاستثناء", ja: "除外を追加しました", pt: "Exclusão adicionada", zh: "已添加排除项", es: "Exclusión añadida", de: "Ausschluss hinzugefügt", fr: "Exclusion ajoutée", tr: "Dışlama eklendi", tw: "已新增排除項目", ko: "제외 항목이 추가됨", uk: "Виключення додано", pl: "Dodano wykluczenie").into(),
         blocked_text(),
     );
 }
@@ -196,7 +196,7 @@ pub(crate) fn remove_exclusion(path: String) {
     }
     dispatch_op(
         SecOp::RemoveExclusion(path),
-        t!("Исключение удалено", "Exclusion removed", ar: "أُزيل الاستثناء", ja: "除外を削除しました", pt: "Exclusão removida", zh: "已移除排除项", es: "Exclusión eliminada", de: "Ausschluss entfernt", fr: "Exclusion supprimée", tr: "Dışlama kaldırıldı", tw: "已移除排除項目", ko: "제외 항목이 제거됨", uk: "Виключення видалено").into(),
+        t!("Исключение удалено", "Exclusion removed", ar: "أُزيل الاستثناء", ja: "除外を削除しました", pt: "Exclusão removida", zh: "已移除排除项", es: "Exclusión eliminada", de: "Ausschluss entfernt", fr: "Exclusion supprimée", tr: "Dışlama kaldırıldı", tw: "已移除排除項目", ko: "제외 항목이 제거됨", uk: "Виключення видалено", pl: "Usunięto wykluczenie").into(),
         blocked_text(),
     );
 }
@@ -223,7 +223,7 @@ pub(crate) fn restore(path: String) {
             }
         }
         forget();
-        note(if std::path::Path::new(&path).is_file() { t!("Файл восстановлен", "File restored", ar: "استُعيد الملف", ja: "ファイルを復元しました", pt: "Arquivo restaurado", zh: "文件已还原", es: "Archivo restaurado", de: "Datei wiederhergestellt", fr: "Fichier restauré", tr: "Dosya geri yüklendi", tw: "檔案已還原", ko: "파일을 복원했습니다", uk: "Файл відновлено") } else { t!("Не восстановлено: отменено или файла уже нет в карантине", "Not restored: cancelled, or the file is no longer in quarantine", ar: "لم يُستعد: أُلغي، أو لم يعد الملف في العزل", ja: "復元できませんでした: キャンセルされたか、検疫にありません", pt: "Não restaurado: cancelado ou o arquivo não está mais na quarentena", zh: "未还原：已取消，或文件已不在隔离区", es: "No restaurado: cancelado o el archivo ya no está en cuarentena", de: "Nicht wiederhergestellt: abgebrochen oder nicht mehr in Quarantäne", fr: "Non restauré : annulé ou fichier absent de la quarantaine", tr: "Geri yüklenmedi: iptal edildi veya dosya artık karantinada değil", tw: "未還原：已取消，或檔案已不在隔離區", ko: "복원하지 못했습니다: 취소했거나 격리 저장소에 없습니다", uk: "Не відновлено: скасовано або файлу вже немає в карантині") }.into());
+        note(if std::path::Path::new(&path).is_file() { t!("Файл восстановлен", "File restored", ar: "استُعيد الملف", ja: "ファイルを復元しました", pt: "Arquivo restaurado", zh: "文件已还原", es: "Archivo restaurado", de: "Datei wiederhergestellt", fr: "Fichier restauré", tr: "Dosya geri yüklendi", tw: "檔案已還原", ko: "파일을 복원했습니다", uk: "Файл відновлено", pl: "Przywrócono plik") } else { t!("Не восстановлено: отменено или файла уже нет в карантине", "Not restored: cancelled, or the file is no longer in quarantine", ar: "لم يُستعد: أُلغي، أو لم يعد الملف في العزل", ja: "復元できませんでした: キャンセルされたか、検疫にありません", pt: "Não restaurado: cancelado ou o arquivo não está mais na quarentena", zh: "未还原：已取消，或文件已不在隔离区", es: "No restaurado: cancelado o el archivo ya no está en cuarentena", de: "Nicht wiederhergestellt: abgebrochen oder nicht mehr in Quarantäne", fr: "Non restauré : annulé ou fichier absent de la quarantaine", tr: "Geri yüklenmedi: iptal edildi veya dosya artık karantinada değil", tw: "未還原：已取消，或檔案已不在隔離區", ko: "복원하지 못했습니다: 취소했거나 격리 저장소에 없습니다", uk: "Не відновлено: скасовано або файлу вже немає в карантині", pl: "Nie przywrócono: anulowano lub plik nie jest już w kwarantannie") }.into());
     });
 }
 
@@ -239,9 +239,9 @@ pub(crate) fn defender(args: Vec<String>) {
         BUSY.store(false, SeqCst);
         forget();
         note(match (ok, args[0].as_str()) {
-            (true, "-Scan") => t!("Готово: угроз не найдено", "Done: no threats found", ar: "تم: لم يُعثر على مخاطر", ja: "完了: 脅威は見つかりませんでした", pt: "Concluído: nenhuma ameaça encontrada", zh: "完成：未发现威胁", es: "Listo: no se encontraron amenazas", de: "Fertig: keine Bedrohungen gefunden", fr: "Terminé : aucune menace détectée", tr: "Tamamlandı: tehdit bulunamadı", tw: "完成：未發現威脅", ko: "완료: 위협이 없습니다", uk: "Готово: загроз не виявлено"),
-            (true, _) => t!("Вирусные базы обновлены", "Virus definitions updated", ar: "حُدّثت تعريفات الفيروسات", ja: "ウイルス定義を更新しました", pt: "Definições de vírus atualizadas", zh: "病毒定义已更新", es: "Definiciones de virus actualizadas", de: "Virendefinitionen aktualisiert", fr: "Définitions de virus à jour", tr: "Virüs tanımları güncellendi", tw: "病毒定義已更新", ko: "바이러스 정의를 업데이트했습니다", uk: "Вірусні бази оновлено"),
-            (false, _) => t!("Не получилось или найдены угрозы: откройте окно защиты", "Failed or threats found: open the protection window", ar: "فشل أو عُثر على مخاطر: افتح نافذة الحماية", ja: "失敗したか脅威が見つかりました: 保護の画面を開いてください", pt: "Falhou ou há ameaças: abra a janela de proteção", zh: "失败或发现威胁：请打开保护窗口", es: "Error o amenazas: abre la ventana de protección", de: "Fehlgeschlagen oder Bedrohungen gefunden: Schutzfenster öffnen", fr: "Échec ou menaces détectées : ouvrez la fenêtre de protection", tr: "Başarısız ya da tehdit bulundu: koruma penceresini açın", tw: "失敗或發現威脅：請開啟保護視窗", ko: "실패했거나 위협이 있습니다: 보호 창을 여세요", uk: "Не вдалося або знайдено загрози: відкрийте вікно захисту"),
+            (true, "-Scan") => t!("Готово: угроз не найдено", "Done: no threats found", ar: "تم: لم يُعثر على مخاطر", ja: "完了: 脅威は見つかりませんでした", pt: "Concluído: nenhuma ameaça encontrada", zh: "完成：未发现威胁", es: "Listo: no se encontraron amenazas", de: "Fertig: keine Bedrohungen gefunden", fr: "Terminé : aucune menace détectée", tr: "Tamamlandı: tehdit bulunamadı", tw: "完成：未發現威脅", ko: "완료: 위협이 없습니다", uk: "Готово: загроз не виявлено", pl: "Gotowe: nie znaleziono zagrożeń"),
+            (true, _) => t!("Вирусные базы обновлены", "Virus definitions updated", ar: "حُدّثت تعريفات الفيروسات", ja: "ウイルス定義を更新しました", pt: "Definições de vírus atualizadas", zh: "病毒定义已更新", es: "Definiciones de virus actualizadas", de: "Virendefinitionen aktualisiert", fr: "Définitions de virus à jour", tr: "Virüs tanımları güncellendi", tw: "病毒定義已更新", ko: "바이러스 정의를 업데이트했습니다", uk: "Вірусні бази оновлено", pl: "Zaktualizowano definicje wirusów"),
+            (false, _) => t!("Не получилось или найдены угрозы: откройте окно защиты", "Failed or threats found: open the protection window", ar: "فشل أو عُثر على مخاطر: افتح نافذة الحماية", ja: "失敗したか脅威が見つかりました: 保護の画面を開いてください", pt: "Falhou ou há ameaças: abra a janela de proteção", zh: "失败或发现威胁：请打开保护窗口", es: "Error o amenazas: abre la ventana de protección", de: "Fehlgeschlagen oder Bedrohungen gefunden: Schutzfenster öffnen", fr: "Échec ou menaces détectées : ouvrez la fenêtre de protection", tr: "Başarısız ya da tehdit bulundu: koruma penceresini açın", tw: "失敗或發現威脅：請開啟保護視窗", ko: "실패했거나 위협이 있습니다: 보호 창을 여세요", uk: "Не вдалося або знайдено загрози: відкрийте вікно захисту", pl: "Błąd lub znaleziono zagrożenia: otwórz okno ochrony"),
         }
         .into());
     });

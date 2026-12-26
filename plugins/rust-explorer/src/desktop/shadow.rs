@@ -43,9 +43,7 @@ pub(crate) fn changed_msg() -> u32 {
 }
 
 pub(crate) fn label() -> &'static str {
-    t!(
-        "Тени подписей значков",
-        "Icon label drop shadows",
+    t!("Тени подписей значков", "Icon label drop shadows",
         ja: "アイコン名のドロップ シャドウ",
         pt: "Sombras nos rótulos dos ícones",
         zh: "图标标签阴影",
@@ -56,8 +54,7 @@ pub(crate) fn label() -> &'static str {
         tr: "Simge etiketi gölgeleri",
         tw: "圖示標籤陰影",
         ko: "아이콘 레이블 그림자",
-        uk: "Тіні підписів значків"
-    )
+        uk: "Тіні підписів значків", pl: "Cienie podpisów ikon")
 }
 
 /// Applies `LVS_EX_TRANSPARENTSHADOWTEXT` according to the cached setting and invalidates `list`.

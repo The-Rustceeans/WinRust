@@ -148,7 +148,7 @@ pub(crate) unsafe fn on_lbuttonup(hwnd: HWND) -> LRESULT {
                 let others: Vec<_> = mons.iter().enumerate().filter(|(j, _)| *j != d.idx).map(|(_, m)| *m).collect();
                 let (x, y) = display::snap(d.cur.0, d.cur.1, m.w, m.h, &others);
                 if (x, y) != (m.x, m.y) && !display::move_monitor(d.idx, x, y) {
-                    APP.with_borrow_mut(|a| a.msg = Some(t!("Windows не приняла такое расположение", "Windows did not accept that arrangement", ar: "لم يقبل Windows هذا الترتيب", ja: "Windows がその配置を受け付けませんでした", pt: "O Windows não aceitou essa disposição", zh: "Windows 未接受该排列", es: "Windows no aceptó esa disposición", de: "Windows hat diese Anordnung nicht akzeptiert", fr: "Windows n’a pas accepté cette disposition", tr: "Windows bu ekran düzenini kabul etmedi", tw: "Windows 未接受該排列方式", uk: "Windows не прийняла таке розташування").into()));
+                    APP.with_borrow_mut(|a| a.msg = Some(t!("Windows не приняла такое расположение", "Windows did not accept that arrangement", ar: "لم يقبل Windows هذا الترتيب", ja: "Windows がその配置を受け付けませんでした", pt: "O Windows não aceitou essa disposição", zh: "Windows 未接受该排列", es: "Windows no aceptó esa disposición", de: "Windows hat diese Anordnung nicht akzeptiert", fr: "Windows n’a pas accepté cette disposition", tr: "Windows bu ekran düzenini kabul etmedi", tw: "Windows 未接受該排列方式", uk: "Windows не прийняла таке розташування", pl: "System Windows nie zaakceptował tego układu").into()));
                 }
             } else {
                 if APP.with_borrow(|a| a.pending == 0) { display::select_monitor(d.idx); bright::refresh(ping); } // a click picks the display the rows below act on

@@ -69,7 +69,7 @@ fn clear_folder_binding(sid: &str, verb: &str) -> Result<(), String> {
     let key = i18n::reg::for_user(verb, sid);
     run("reg", &["delete", &key, "/f"])?;
     if folder_verb_exists(sid, verb)? {
-        return Err(tf!("{key}: не удалось удалить текущую привязку", "{key}: could not remove the current binding", ar: "{key}: تعذر إزالة الربط الحالي", ja: "{key}: 現在の関連付けを削除できませんでした", pt: "{key}: não foi possível remover a associação atual", zh: "{key}：无法删除当前关联", es: "{key}: no se pudo quitar la asociación actual", de: "{key}: Die aktuelle Zuordnung konnte nicht entfernt werden", fr: "{key} : impossible de supprimer l’association actuelle", tr: "{key}: mevcut bağlamayı kaldıramadı", tw: "{key}：無法移除目前的關聯", uk: "{key}: не вдалося видалити поточну прив'язку"));
+        return Err(tf!("{key}: не удалось удалить текущую привязку", "{key}: could not remove the current binding", ar: "{key}: تعذر إزالة الربط الحالي", ja: "{key}: 現在の関連付けを削除できませんでした", pt: "{key}: não foi possível remover a associação atual", zh: "{key}：无法删除当前关联", es: "{key}: no se pudo quitar la asociación actual", de: "{key}: Die aktuelle Zuordnung konnte nicht entfernt werden", fr: "{key} : impossible de supprimer l’association actuelle", tr: "{key}: mevcut bağlamayı kaldıramadı", tw: "{key}：無法移除目前的關聯", uk: "{key}: не вдалося видалити поточну прив'язку", pl: "{key}: nie można usunąć bieżącego powiązania"));
     }
     Ok(())
 }
@@ -120,7 +120,7 @@ fn restore_folder_binding(sid: &str, verb: &str, backup: &Path) -> Result<(), St
         |()| {
             run("reg", &["import", &staging.display().to_string()])?;
             if !folder_verb_exists(sid, verb)? {
-                return Err(tf!("{verb}: привязка не найдена после импорта", "{verb}: binding missing after import", ar: "{verb}: الربط مفقود بعد الاستيراد", ja: "{verb}: インポート後に関連付けが見つかりませんでした", pt: "{verb}: associação ausente após a importação", zh: "{verb}：导入后未找到关联", es: "{verb}: falta la asociación después de importar", de: "{verb}: Zuordnung nach dem Import nicht gefunden", fr: "{verb} : association manquante après l’importation", tr: "{verb}: bağlamadan sonra içeri aktarma kayıp", tw: "{verb}：匯入後找不到關聯", uk: "{verb}: прив'язку не знайдено після імпорту"));
+                return Err(tf!("{verb}: привязка не найдена после импорта", "{verb}: binding missing after import", ar: "{verb}: الربط مفقود بعد الاستيراد", ja: "{verb}: インポート後に関連付けが見つかりませんでした", pt: "{verb}: associação ausente após a importação", zh: "{verb}：导入后未找到关联", es: "{verb}: falta la asociación después de importar", de: "{verb}: Zuordnung nach dem Import nicht gefunden", fr: "{verb} : association manquante après l’importation", tr: "{verb}: bağlamadan sonra içeri aktarma kayıp", tw: "{verb}：匯入後找不到關聯", uk: "{verb}: прив'язку не знайдено після імпорту", pl: "{verb}: brak powiązania po imporcie"));
             }
             Ok(())
         },

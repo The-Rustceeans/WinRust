@@ -81,7 +81,7 @@ pub(super) fn gone(id: &str) -> bool {
 }
 
 pub(super) fn label() -> &'static str {
-    t!("Удалить", "Uninstall", ar: "إلغاء التثبيت", ja: "アンインストール", pt: "Desinstalar", zh: "卸载", cs: "Odinstalovat", es: "Desinstalar", de: "Deinstallieren", fr: "Désinstaller", tr: "Kaldır", tw: "解除安裝", ko: "제거", uk: "Видалити")
+    t!("Удалить", "Uninstall", ar: "إلغاء التثبيت", ja: "アンインストール", pt: "Desinstalar", zh: "卸载", cs: "Odinstalovat", es: "Desinstalar", de: "Deinstallieren", fr: "Désinstaller", tr: "Kaldır", tw: "解除安裝", ko: "제거", uk: "Видалити", pl: "Odinstaluj")
 }
 
 /// Asks first (Cancel has the focus), then removes the package of `path` for this user in the background.
@@ -89,7 +89,7 @@ pub(super) unsafe fn ask(path: &str) {
     let Some(family) = family_of(path) else { return };
     let id = path.strip_prefix(r"shell:AppsFolder\").unwrap_or(path);
     let name = APP_NAMES.lock().unwrap().as_ref().map_or_else(|| vec![family.clone()], |(_, ids)| names_of(ids, id)).join(", ");
-    let question = tf!("Удалить «{}»?\nПриложение и его данные будут удалены для вашей учётной записи.", "Uninstall \"{}\"?\nThe app and its data will be removed for your account.", ar: "إلغاء تثبيت \"{}\"؟\nستتم إزالة التطبيق وبياناته لحسابك.", ja: "「{}」をアンインストールしますか?\nアプリとそのデータがこのアカウントから削除されます。", pt: "Desinstalar \"{}\"?\nO app e os dados dele serão removidos da sua conta.", zh: "要卸载“{}”吗？\n将从你的帐户中删除该应用及其数据。", cs: "Odinstalovat „{}“?\nAplikace a její data budou odebrány z vašeho účtu.", es: "¿Desinstalar «{}»?\nLa aplicación y sus datos se quitarán de tu cuenta.", de: "„{}“ deinstallieren?\nDie App und ihre Daten werden für Ihr Konto entfernt.", fr: "Désinstaller « {} » ?\nL’application et ses données seront supprimées pour votre compte.", tr: "\"{}\" kaldırılsın mı?\nUygulama ve verileri hesabınızdan kaldırılacak.", tw: "要解除安裝「{}」嗎？\n應用程式及其資料將從您的帳戶中移除。", ko: "\"{}\"을(를) 제거할까요?\n앱과 앱 데이터가 이 계정에서 제거됩니다.", uk: "Видалити «{}»?\nПрограму та її дані буде видалено для вашого облікового запису.", name);
+    let question = tf!("Удалить «{}»?\nПриложение и его данные будут удалены для вашей учётной записи.", "Uninstall \"{}\"?\nThe app and its data will be removed for your account.", ar: "إلغاء تثبيت \"{}\"؟\nستتم إزالة التطبيق وبياناته لحسابك.", ja: "「{}」をアンインストールしますか?\nアプリとそのデータがこのアカウントから削除されます。", pt: "Desinstalar \"{}\"?\nO app e os dados dele serão removidos da sua conta.", zh: "要卸载“{}”吗？\n将从你的帐户中删除该应用及其数据。", cs: "Odinstalovat „{}“?\nAplikace a její data budou odebrány z vašeho účtu.", es: "¿Desinstalar «{}»?\nLa aplicación y sus datos se quitarán de tu cuenta.", de: "„{}“ deinstallieren?\nDie App und ihre Daten werden für Ihr Konto entfernt.", fr: "Désinstaller « {} » ?\nL’application et ses données seront supprimées pour votre compte.", tr: "\"{}\" kaldırılsın mı?\nUygulama ve verileri hesabınızdan kaldırılacak.", tw: "要解除安裝「{}」嗎？\n應用程式及其資料將從您的帳戶中移除。", ko: "\"{}\"을(를) 제거할까요?\n앱과 앱 데이터가 이 계정에서 제거됩니다.", uk: "Видалити «{}»?\nПрограму та її дані буде видалено для вашого облікового запису.", pl: "Odinstalować „{}”?\nAplikacja i jej dane zostaną usunięte dla Twojego konta.", name);
     if !crate::confirm("\u{E74D}", question, label(), true) {
         return;
     }
@@ -127,7 +127,7 @@ fn forget(family: String) {
 }
 
 fn failed(name: &str, why: &str) {
-    let text = tf!("Не удалось удалить «{}».\n\n{}", "Could not uninstall \"{}\".\n\n{}", ar: "تعذّر إلغاء تثبيت \"{}\".\n\n{}", ja: "「{}」をアンインストールできませんでした。\n\n{}", pt: "Não foi possível desinstalar \"{}\".\n\n{}", zh: "无法卸载“{}”。\n\n{}", cs: "„{}“ se nepodařilo odinstalovat.\n\n{}", es: "No se pudo desinstalar «{}».\n\n{}", de: "„{}“ konnte nicht deinstalliert werden.\n\n{}", fr: "Impossible de désinstaller « {} ».\n\n{}", tr: "\"{}\" kaldırılamadı.\n\n{}", tw: "無法解除安裝「{}」。\n\n{}", ko: "\"{}\"을(를) 제거하지 못했습니다.\n\n{}", uk: "Не вдалося видалити «{}».\n\n{}", name, why);
+    let text = tf!("Не удалось удалить «{}».\n\n{}", "Could not uninstall \"{}\".\n\n{}", ar: "تعذّر إلغاء تثبيت \"{}\".\n\n{}", ja: "「{}」をアンインストールできませんでした。\n\n{}", pt: "Não foi possível desinstalar \"{}\".\n\n{}", zh: "无法卸载“{}”。\n\n{}", cs: "„{}“ se nepodařilo odinstalovat.\n\n{}", es: "No se pudo desinstalar «{}».\n\n{}", de: "„{}“ konnte nicht deinstalliert werden.\n\n{}", fr: "Impossible de désinstaller « {} ».\n\n{}", tr: "\"{}\" kaldırılamadı.\n\n{}", tw: "無法解除安裝「{}」。\n\n{}", ko: "\"{}\"을(를) 제거하지 못했습니다.\n\n{}", uk: "Не вдалося видалити «{}».\n\n{}", pl: "Nie można odinstalować „{}”.\n\n{}", name, why);
     unsafe { MessageBoxW(null_mut(), wide(&text).as_ptr(), wide("WinRust").as_ptr(), MB_OK | MB_ICONWARNING | MB_TOPMOST | MB_SETFOREGROUND) };
 }
 

@@ -230,7 +230,7 @@ pub(super) unsafe extern "system" fn proc(h: HWND, msg: u32, wp: WPARAM, lp: LPA
                 if let Some(p) = open_file(h, "*.srt|*.srt|") {
                     load_subs(h, &p);
                     if SUBS.with_borrow(Vec::is_empty) {
-                        info(h, t!("В файле нет субтитров", "No subtitles in that file", ar: "لا توجد ترجمة مرئية في هذا الملف", tw: "該檔案中沒有字幕", uk: "У файлі немає субтитрів", es: "Ese archivo no tiene subtítulos", fr: "Ce fichier ne contient aucun sous-titre", de: "Keine Untertitel in dieser Datei", tr: "Bu dosyada altyazı yok"));
+                        info(h, t!("В файле нет субтитров", "No subtitles in that file", ar: "لا توجد ترجمة مرئية في هذا الملف", tw: "該檔案中沒有字幕", uk: "У файлі немає субтитрів", es: "Ese archivo no tiene subtítulos", fr: "Ce fichier ne contient aucun sous-titre", de: "Keine Untertitel in dieser Datei", tr: "Bu dosyada altyazı yok", pl: "Brak napisów w tym pliku"));
                     }
                 }
             }

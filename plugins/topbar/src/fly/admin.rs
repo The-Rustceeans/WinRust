@@ -25,9 +25,7 @@ impl LaunchVerb {
 }
 
 pub(crate) fn diff_user_label() -> &'static str {
-    t!(
-        "Запуск от имени другого пользователя",
-        "Run as different user", ar: "تشغيل كمستخدم مختلف",
+    t!("Запуск от имени другого пользователя", "Run as different user", ar: "تشغيل كمستخدم مختلف",
         ja: "別のユーザーとして実行",
         pt: "Executar como outro usuário",
         zh: "以其他用户身份运行",
@@ -38,8 +36,7 @@ pub(crate) fn diff_user_label() -> &'static str {
         tr: "Farklı kullanıcı olarak çalıştır",
         tw: "以其他使用者身分執行",
         ko: "다른 사용자로 실행",
-        uk: "Запуск від імені іншого користувача"
-    )
+        uk: "Запуск від імені іншого користувача", pl: "Uruchom jako inny użytkownik")
 }
 
 pub(crate) enum Launcher {

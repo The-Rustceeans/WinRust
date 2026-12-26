@@ -73,7 +73,7 @@ pub(crate) unsafe fn click_settings_panel(hwnd: HWND, i: usize, id: usize) {
         switch_windows_search(hwnd);
     } else if id == ID_SWITCH {
         if let Err(e) = set_od_hidden(!od_hidden()) {
-            *MSG.lock().unwrap() = (tf!("Ошибка: {e}", "Error: {e}", ja: "エラー: {e}", pt: "Erro: {e}", zh: "错误：{e}", es: "Error: {e}", de: "Fehler: {e}", fr: "Erreur\u{00a0}: {e}", tr: "Hata: {e}", tw: "錯誤：{e}", uk: "Помилка: {e}"), false);
+            *MSG.lock().unwrap() = (tf!("Ошибка: {e}", "Error: {e}", ja: "エラー: {e}", pt: "Erro: {e}", zh: "错误：{e}", es: "Error: {e}", de: "Fehler: {e}", fr: "Erreur\u{00a0}: {e}", tr: "Hata: {e}", tw: "錯誤：{e}", uk: "Помилка: {e}", pl: "Błąd: {e}"), false);
         }
     } else if id == ID_CANCEL {
         SETTINGS.set(None);
@@ -123,9 +123,7 @@ pub(crate) fn wt_hover_desc(default_desc: &str) -> String {
     }
     let list = sel.tools().into_iter().map(WtTool::label).collect::<Vec<_>>().join(", ");
     let n = sel.count();
-    tf!(
-        "Выбрано ({n} из 8): {list}. Нажмите на кнопку выбора на карточке, чтобы изменить список.",
-        "Selected ({n} of 8): {list}. Click the pill or gear on the card to change the apps.",
+    tf!("Выбрано ({n} из 8): {list}. Нажмите на кнопку выбора на карточке, чтобы изменить список.", "Selected ({n} of 8): {list}. Click the pill or gear on the card to change the apps.",
         ja: "選択中 ({n} / 8): {list}。カードのボタンまたは歯車をクリックして変更できます。",
         pt: "Selecionados ({n} de 8): {list}. Clique no botão ou na engrenagem do cartão para alterar.",
         zh: "已选择（{n} / 8）：{list}。点击卡片上的按钮或齿轮即可修改。",
@@ -136,7 +134,7 @@ pub(crate) fn wt_hover_desc(default_desc: &str) -> String {
         tr: "Seçili ({n} / 8): {list}. Listeyi değiştirmek için karttaki düğmeye veya dişliye tıklayın.",
         tw: "已選取（{n} / 8）：{list}。點選卡片上的按鈕或齒輪即可變更應用程式。",
         ko: "선택됨 ({n} / 8): {list}. 카드의 버튼이나 톱니바퀴를 클릭해 앱을 변경할 수 있습니다.",
-        uk: "Вибрано ({n} із 8): {list}. Натисніть кнопку або шестерню на картці, щоб змінити список."
+        uk: "Вибрано ({n} із 8): {list}. Натисніть кнопку або шестерню на картці, щоб змінити список.", pl: "Wybrano ({n} z 8): {list}. Kliknij pigułkę lub koło zębate na karcie, aby zmienić aplikacje."
     )
 }
 
@@ -145,11 +143,11 @@ pub(crate) unsafe fn paint_wt_pill(ui: &Ui, on: bool, hot: bool) {
     let sel = wt_selected();
     let count = sel.count();
     let label = if count == 0 {
-        t!("Выбрать приложения ▾", "Choose apps ▾", ja: "アプリを選択 ▾", pt: "Escolher apps ▾", zh: "选择应用 ▾", cs: "Vybrat aplikace ▾", es: "Elegir apps ▾", de: "Apps wählen ▾", fr: "Choisir les apps ▾", tr: "Uygulama seç ▾", tw: "選擇應用程式 ▾", ko: "앱 선택 ▾", uk: "Вибрати програми ▾").to_string()
+        t!("Выбрать приложения ▾", "Choose apps ▾", ja: "アプリを選択 ▾", pt: "Escolher apps ▾", zh: "选择应用 ▾", cs: "Vybrat aplikace ▾", es: "Elegir apps ▾", de: "Apps wählen ▾", fr: "Choisir les apps ▾", tr: "Uygulama seç ▾", tw: "選擇應用程式 ▾", ko: "앱 선택 ▾", uk: "Вибрати програми ▾", pl: "Wybierz aplikacje ▾").to_string()
     } else if count == WtTool::ALL.len() {
-        t!("Все 8 приложений ▾", "All 8 apps ▾", ja: "全 8 アプリ ▾", pt: "Todos os 8 apps ▾", zh: "全部 8 个应用 ▾", cs: "Všech 8 aplikací ▾", es: "Las 8 apps ▾", de: "Alle 8 Apps ▾", fr: "Les 8 apps ▾", tr: "8 uygulamanın tümü ▾", tw: "全部 8 個應用程式 ▾", ko: "모든 8개 앱 ▾", uk: "Усі 8 програм ▾").to_string()
+        t!("Все 8 приложений ▾", "All 8 apps ▾", ja: "全 8 アプリ ▾", pt: "Todos os 8 apps ▾", zh: "全部 8 个应用 ▾", cs: "Všech 8 aplikací ▾", es: "Las 8 apps ▾", de: "Alle 8 Apps ▾", fr: "Les 8 apps ▾", tr: "8 uygulamanın tümü ▾", tw: "全部 8 個應用程式 ▾", ko: "모든 8개 앱 ▾", uk: "Усі 8 програм ▾", pl: "Wszystkie 8 aplikacji ▾").to_string()
     } else {
-        tf!("{count} из 8 приложений ▾", "{count} of 8 apps ▾", ja: "{count} / 8 アプリ ▾", pt: "{count} de 8 apps ▾", zh: "已选 {count} / 8 项 ▾", cs: "{count} z 8 aplikací ▾", es: "{count} de 8 apps ▾", de: "{count} von 8 Apps ▾", fr: "{count} sur 8 apps ▾", tr: "{count} / 8 uygulama ▾", tw: "已選 {count} / 8 項 ▾", ko: "{count} / 8개 앱 ▾", uk: "{count} із 8 програм ▾")
+        tf!("{count} из 8 приложений ▾", "{count} of 8 apps ▾", ja: "{count} / 8 アプリ ▾", pt: "{count} de 8 apps ▾", zh: "已选 {count} / 8 项 ▾", cs: "{count} z 8 aplikací ▾", es: "{count} de 8 apps ▾", de: "{count} von 8 Apps ▾", fr: "{count} sur 8 apps ▾", tr: "{count} / 8 uygulama ▾", tw: "已選 {count} / 8 項 ▾", ko: "{count} / 8개 앱 ▾", uk: "{count} із 8 програм ▾", pl: "{count} z 8 aplikacji ▾")
     };
     let (fill, line, fg) = match (on, hot) {
         (true, true) => (rgb(66, 74, 82), ACCENT, ON_ACCENT),
@@ -169,9 +167,7 @@ pub(crate) unsafe fn paint_wt_panel(ui: &Ui, w: f32, i: usize, hover: Option<usi
     ui.round(d, 4.0, PANEL, BORDER);
     ui.shape([d[0], d[1], d[2], d[1] + 3.0], 0.0, argb(ACCENT, 255));
     ui.text(PLUGINS[i].title.get(), [d[0] + 24.0, d[1] + 20.0, d[2] - 24.0, d[1] + 48.0], 16.0, 600, TEXT, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
-    let sub = tf!(
-        "Выбрано: {count} из 8. Неотмеченные приложения не устанавливаются (или удаляются).",
-        "Selected: {count} of 8. Unchecked apps are skipped or removed.",
+    let sub = tf!("Выбрано: {count} из 8. Неотмеченные приложения не устанавливаются (или удаляются).", "Selected: {count} of 8. Unchecked apps are skipped or removed.",
         ja: "選択中: {count} / 8。チェックを外したアプリはインストールされません (または削除されます)。",
         pt: "Selecionados: {count} de 8. Apps desmarcados são ignorados ou removidos.",
         zh: "已选择：{count} / 8。未勾选的应用将被跳过或移除。",
@@ -182,13 +178,11 @@ pub(crate) unsafe fn paint_wt_panel(ui: &Ui, w: f32, i: usize, hover: Option<usi
         tr: "Seçili: {count} / 8. İşaretli olmayan uygulamalar atlanır veya kaldırılır.",
         tw: "已選取：{count} / 8。未勾選的應用程式將略過或移除。",
         ko: "선택됨: {count} / 8. 선택 해제된 앱은 건너뛰거나 제거됩니다.",
-        uk: "Вибрано: {count} із 8. Непозначені програми буде пропущено або видалено."
+        uk: "Вибрано: {count} із 8. Непозначені програми буде пропущено або видалено.", pl: "Wybrano: {count} z 8. Odznaczone aplikacje są pomijane lub usuwane."
     );
     ui.text(&sub, [d[0] + 24.0, d[1] + 50.0, d[2] - 24.0, d[1] + 72.0], 12.0, 400, DIM, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
 
-    let start_only = t!(
-        "Только ярлык в меню Пуск",
-        "Start menu shortcut only",
+    let start_only = t!("Только ярлык в меню Пуск", "Start menu shortcut only",
         ja: "スタート メニューのショートカットのみ",
         pt: "Apenas atalho no menu Iniciar",
         zh: "仅开始菜单快捷方式",
@@ -199,8 +193,7 @@ pub(crate) unsafe fn paint_wt_panel(ui: &Ui, w: f32, i: usize, hover: Option<usi
         tr: "Yalnızca Başlat menüsü kısayolu",
         tw: "僅開始功能表捷徑",
         ko: "시작 메뉴 바로 가기만 추가",
-        uk: "Лише ярлик у меню Пуск"
-    );
+        uk: "Лише ярлик у меню Пуск", pl: "Tylko skrót w menu Start");
 
     for (idx, tool) in WtTool::ALL.into_iter().enumerate() {
         let cell = wt_tool_box(w, idx);
@@ -226,10 +219,10 @@ pub(crate) unsafe fn paint_wt_panel(ui: &Ui, w: f32, i: usize, hover: Option<usi
     }
 
     let toggle_label = if sel.is_all() {
-        t!("Снять все", "Clear all", ja: "すべて解除", pt: "Desmarcar tudo", zh: "全部取消", cs: "Zrušit vše", es: "Quitar todo", de: "Alle abwählen", fr: "Tout décocher", tr: "Tümünü temizle", tw: "全部取消", ko: "모두 해제", uk: "Зняти все")
+        t!("Снять все", "Clear all", ja: "すべて解除", pt: "Desmarcar tudo", zh: "全部取消", cs: "Zrušit vše", es: "Quitar todo", de: "Alle abwählen", fr: "Tout décocher", tr: "Tümünü temizle", tw: "全部取消", ko: "모두 해제", uk: "Зняти все", pl: "Wyczyść wszystko")
     } else {
-        t!("Выбрать все", "Select all", ja: "すべて選択", pt: "Selecionar tudo", zh: "全选", cs: "Vybrat vše", es: "Seleccionar todo", de: "Alle auswählen", fr: "Tout sélectionner", tr: "Tümünü seç", tw: "全選", ko: "모두 선택", uk: "Вибрати все")
+        t!("Выбрать все", "Select all", ja: "すべて選択", pt: "Selecionar tudo", zh: "全选", cs: "Vybrat vše", es: "Seleccionar todo", de: "Alle auswählen", fr: "Tout sélectionner", tr: "Tümünü seç", tw: "全選", ko: "모두 선택", uk: "Вибрати все", pl: "Zaznacz wszystko")
     };
     button(ui, wt_toggle_all_box(w), toggle_label, 1, hot(ID_WT_TOGGLE_ALL));
-    button(ui, closeb, t!("Готово", "Done", ja: "完了", pt: "Concluído", zh: "完成", es: "Listo", de: "Fertig", fr: "Terminé", tr: "Tamamlandı", tw: "完成", uk: "Готово"), 0, hot(ID_CANCEL));
+    button(ui, closeb, t!("Готово", "Done", ja: "完了", pt: "Concluído", zh: "完成", es: "Listo", de: "Fertig", fr: "Terminé", tr: "Tamamlandı", tw: "完成", uk: "Готово", pl: "Gotowe"), 0, hot(ID_CANCEL));
 }

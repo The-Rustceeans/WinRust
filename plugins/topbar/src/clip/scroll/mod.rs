@@ -13,7 +13,7 @@ const AUTO_MS: u32 = 320;
 const MANUAL_MS: u32 = 140;
 
 pub(crate) fn label() -> &'static str {
-    t!("Прокр.", "Scroll", ar: "تمرير", zh: "长截屏", tw: "長截圖", ja: "スクロール", pt: "Rolagem", cs: "Posuv", es: "Desplazar", de: "Scrollen", fr: "Défiler", tr: "Kaydır", ko: "스크롤")
+    t!("Прокр.", "Scroll", ar: "تمرير", zh: "长截屏", tw: "長截圖", ja: "スクロール", pt: "Rolagem", cs: "Posuv", es: "Desplazar", de: "Scrollen", fr: "Défiler", tr: "Kaydır", ko: "스크롤", pl: "Przewiń")
 }
 
 // One reusable top-down surface. GDI never has to allocate a full-screen
@@ -125,21 +125,21 @@ pub(super) unsafe fn start(hw: HWND) {
     // Fixed redaction coordinates cannot be safely mapped to a live document
     // after it scrolls. Do not silently drop existing annotations.
     if marked {
-        hint(hw, t!("Сначала отмените пометки", "Undo annotations before scrolling", ar: "تراجع عن التعليقات التوضيحية قبل التمرير", zh: "长截屏前请先撤销标注", tw: "長截圖前請先復原標註", ja: "先に注釈を取り消してください", pt: "Desfaça as anotações antes de rolar", cs: "Nejprve vraťte poznámky", es: "Deshaz las anotaciones antes de desplazar", de: "Zuerst Markierungen rückgängig machen", fr: "Annulez les annotations avant de défiler", tr: "Önce açıklamaları geri alın", ko: "먼저 주석을 실행 취소하세요"));
+        hint(hw, t!("Сначала отмените пометки", "Undo annotations before scrolling", ar: "تراجع عن التعليقات التوضيحية قبل التمرير", zh: "长截屏前请先撤销标注", tw: "長截圖前請先復原標註", ja: "先に注釈を取り消してください", pt: "Desfaça as anotações antes de rolar", cs: "Nejprve vraťte poznámky", es: "Deshaz las anotaciones antes de desplazar", de: "Zuerst Markierungen rückgängig machen", fr: "Annulez les annotations avant de défiler", tr: "Önce açıklamaları geri alın", ko: "먼저 주석을 실행 취소하세요", pl: "Cofnij adnotacje przed przewijaniem"));
         return;
     }
     if area.w() < 32 || area.h() < 64 || !Stitch::fits(area.w() as usize, area.h() as usize) {
-        hint(hw, t!("Измените размер области прокрутки", "Resize the scrolling capture area", ar: "تغيير حجم منطقة لقطة التمرير", zh: "请调整长截屏选区大小", tw: "請調整長截圖選取範圍", ja: "スクロール領域の大きさを変更してください", pt: "Redimensione a área da captura", cs: "Změňte velikost oblasti snímku", es: "Ajusta el área de captura", de: "Aufnahmebereich anpassen", fr: "Ajustez la zone de capture", tr: "Yakalama alanını boyutlandırın", ko: "스크롤 캡처 영역 크기를 조정하세요"));
+        hint(hw, t!("Измените размер области прокрутки", "Resize the scrolling capture area", ar: "تغيير حجم منطقة لقطة التمرير", zh: "请调整长截屏选区大小", tw: "請調整長截圖選取範圍", ja: "スクロール領域の大きさを変更してください", pt: "Redimensione a área da captura", cs: "Změňte velikost oblasti snímku", es: "Ajusta el área de captura", de: "Aufnahmebereich anpassen", fr: "Ajustez la zone de capture", tr: "Yakalama alanını boyutlandırın", ko: "스크롤 캡처 영역 크기를 조정하세요", pl: "Zmień rozmiar obszaru zrzutu przewijanego"));
         return;
     }
     let rect = area.offset(vx, vy);
     let Some(view) = View::new(rect) else {
-        hint(hw, t!("Не удалось создать длинный снимок", "Could not create scrolling capture", ar: "تعذّر إنشاء لقطة تمرير", zh: "无法创建长截屏画布", tw: "無法建立長截圖畫布", ja: "スクロール画像を作成できません", pt: "Não foi possível criar a captura", cs: "Nelze vytvořit dlouhý snímek", es: "No se pudo crear la captura larga", de: "Scrollaufnahme konnte nicht erstellt werden", fr: "Création de la capture impossible", tr: "Uzun görüntü oluşturulamadı", ko: "스크롤 캡처를 만들 수 없습니다"));
+        hint(hw, t!("Не удалось создать длинный снимок", "Could not create scrolling capture", ar: "تعذّر إنشاء لقطة تمرير", zh: "无法创建长截屏画布", tw: "無法建立長截圖畫布", ja: "スクロール画像を作成できません", pt: "Não foi possível criar a captura", cs: "Nelze vytvořit dlouhý snímek", es: "No se pudo crear la captura larga", de: "Scrollaufnahme konnte nicht erstellt werden", fr: "Création de la capture impossible", tr: "Uzun görüntü oluşturulamadı", ko: "스크롤 캡처를 만들 수 없습니다", pl: "Nie udało się utworzyć zrzutu przewijanego"));
         return;
     };
     let panel = layout(area, bounds, scale);
     if !shape(hw, area, panel.bar, scale) {
-        hint(hw, t!("Оставьте место для панели за пределами области", "Leave space for the controls outside the selection", ar: "اترك مساحة لعناصر التحكم خارج التحديد", zh: "请在选区外留出控制条空间", tw: "請在選取範圍外預留控制列空間", ja: "選択範囲の外に操作バーのスペースを空けてください", pt: "Deixe espaço para os controles fora da seleção", cs: "Mimo výběr ponechte místo pro lištu", es: "Deja espacio para la barra fuera de la selección", de: "Außerhalb der Auswahl Platz für die Leiste lassen", fr: "Laissez de la place pour la barre hors de la sélection", tr: "Seçimin dışında denetimlere yer bırakın", ko: "선택 영역 밖에 도구 모음 공간을 남겨 두세요"));
+        hint(hw, t!("Оставьте место для панели за пределами области", "Leave space for the controls outside the selection", ar: "اترك مساحة لعناصر التحكم خارج التحديد", zh: "请在选区外留出控制条空间", tw: "請在選取範圍外預留控制列空間", ja: "選択範囲の外に操作バーのスペースを空けてください", pt: "Deixe espaço para os controles fora da seleção", cs: "Mimo výběr ponechte místo pro lištu", es: "Deja espacio para la barra fuera de la selección", de: "Außerhalb der Auswahl Platz für die Leiste lassen", fr: "Laissez de la place pour la barre hors de la sélection", tr: "Seçimin dışında denetimlere yer bırakın", ko: "선택 영역 밖에 도구 모음 공간을 남겨 두세요", pl: "Zostaw miejsce na kontrolki poza zaznaczeniem"));
         return;
     }
     KillTimer(hw, ANIM_TIMER);
@@ -182,7 +182,7 @@ impl Session {
         }
         let pt = center(self.view.rect);
         let Some(target) = self.target(pt).filter(|t|*t != hw) else {
-            self.set_phase(hw, Phase::Export, t!("Окно сменилось", "New window", ar: "نافذة جديدة", zh: "目标已切换", tw: "目標已切換", ja: "別のウィンドウ", pt: "Outra janela", cs: "Jiné okno", es: "Otra ventana", de: "Fensterwechsel", fr: "Autre fenêtre", tr: "Pencere değişti", ko: "대상 변경"));
+            self.set_phase(hw, Phase::Export, t!("Окно сменилось", "New window", ar: "نافذة جديدة", zh: "目标已切换", tw: "目標已切換", ja: "別のウィンドウ", pt: "Outra janela", cs: "Jiné okno", es: "Otra ventana", de: "Fensterwechsel", fr: "Autre fenêtre", tr: "Pencere değişti", ko: "대상 변경", pl: "Nowe okno"));
             return;
         };
         let first = self.image.frames == 0;
@@ -196,7 +196,7 @@ impl Session {
             Some(Change::Still) if !finish && self.phase == Phase::Auto => {
                 self.still += 1;
                 if self.still >= 2 {
-                    self.set_phase(hw, Phase::Paused, t!("Остановка", "Stopped", ar: "متوقف", zh: "滚动已停", tw: "捲動已停", ja: "停止", pt: "Parado", cs: "Zastaveno", es: "Detenido", de: "Gestoppt", fr: "Arrêt", tr: "Durdu", ko: "중지됨"));
+                    self.set_phase(hw, Phase::Paused, t!("Остановка", "Stopped", ar: "متوقف", zh: "滚动已停", tw: "捲動已停", ja: "停止", pt: "Parado", cs: "Zastaveno", es: "Detenido", de: "Gestoppt", fr: "Arrêt", tr: "Durdu", ko: "중지됨", pl: "Zatrzymano"));
                     return;
                 }
             }
@@ -207,7 +207,7 @@ impl Session {
                 }
             }
             Some(Change::NoOverlap) => {
-                status = t!("Нет стыка", "No overlap", ar: "لا يوجد تداخل", zh: "重叠不足", tw: "重疊不足", ja: "重なり不足", pt: "Sem encaixe", cs: "Bez překryvu", es: "Sin solape", de: "Keine Deckung", fr: "Sans raccord", tr: "Örtüşme yok", ko: "겹침 부족");
+                status = t!("Нет стыка", "No overlap", ar: "لا يوجد تداخل", zh: "重叠不足", tw: "重疊不足", ja: "重なり不足", pt: "Sem encaixe", cs: "Bez překryvu", es: "Sin solape", de: "Keine Deckung", fr: "Sans raccord", tr: "Örtüşme yok", ko: "겹침 부족", pl: "Brak nakładania");
                 if !finish {
                     if self.phase != Phase::Manual || self.status != status {
                         self.set_phase(hw, Phase::Manual, status);
@@ -216,11 +216,11 @@ impl Session {
                 }
             }
             Some(Change::Limit) => {
-                self.set_phase(hw, Phase::Export, t!("Лимит", "Limit reached", ar: "تم بلوغ الحد", zh: "已达上限", tw: "已達上限", ja: "上限到達", pt: "Limite", cs: "Dosažen limit", es: "Límite", de: "Limit erreicht", fr: "Limite atteinte", tr: "Sınır doldu", ko: "한도 도달"));
+                self.set_phase(hw, Phase::Export, t!("Лимит", "Limit reached", ar: "تم بلوغ الحد", zh: "已达上限", tw: "已達上限", ja: "上限到達", pt: "Limite", cs: "Dosažen limit", es: "Límite", de: "Limit erreicht", fr: "Limite atteinte", tr: "Sınır doldu", ko: "한도 도달", pl: "Osiągnięto limit"));
                 return;
             }
             None => {
-                self.set_phase(hw, Phase::Export, t!("Сбой захвата", "Capture failed", ar: "فشل الالتقاط", zh: "抓取失败", tw: "擷取失敗", ja: "取得失敗", pt: "Falha", cs: "Chyba snímku", es: "Error", de: "Fehler", fr: "Échec", tr: "Hata", ko: "캡처 실패"));
+                self.set_phase(hw, Phase::Export, t!("Сбой захвата", "Capture failed", ar: "فشل الالتقاط", zh: "抓取失败", tw: "擷取失敗", ja: "取得失敗", pt: "Falha", cs: "Chyba snímku", es: "Error", de: "Fehler", fr: "Échec", tr: "Hata", ko: "캡처 실패", pl: "Przechwytywanie nie powiodło się"));
                 return;
             }
         }
@@ -229,7 +229,7 @@ impl Session {
         } else if self.phase == Phase::Auto {
             let coords = ((pt.y as u16 as u32) << 16 | pt.x as u16 as u32) as isize;
             if PostMessageW(target, WM_MOUSEWHEEL, ((-120i32) as u16 as usize) << 16, coords) == 0 {
-                self.set_phase(hw, Phase::Manual, t!("Вручную", "Scroll manually", ar: "تمرير يدويًا", zh: "请手动滚动", tw: "請手動捲動", ja: "手動で操作", pt: "Role à mão", cs: "Posuňte ručně", es: "Modo manual", de: "Manuell", fr: "Manuel", tr: "Elle kaydırın", ko: "직접 스크롤"));
+                self.set_phase(hw, Phase::Manual, t!("Вручную", "Scroll manually", ar: "تمرير يدويًا", zh: "请手动滚动", tw: "請手動捲動", ja: "手動で操作", pt: "Role à mão", cs: "Posuňte ručně", es: "Modo manual", de: "Manuell", fr: "Manuel", tr: "Elle kaydırın", ko: "직접 스크롤", pl: "Przewijaj ręcznie"));
             } else if first {
                 SetTimer(hw, TICK, AUTO_MS, None);
             }

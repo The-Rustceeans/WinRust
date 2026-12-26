@@ -56,7 +56,7 @@ unsafe fn output(hw: HWND, kind: Output) {
         let s = slot.as_ref()?;
         Some((s.bitmap()?, s.view.rect, s.screen, s.image.height() as i32))
     }) else {
-        failed(hw, t!("Не удалось создать длинный снимок", "Could not create scrolling capture", ar: "تعذّر إنشاء لقطة تمرير", zh: "无法创建长截屏画布", tw: "無法建立長截圖畫布", ja: "スクロール画像を作成できません", pt: "Não foi possível criar a captura", cs: "Nelze vytvořit dlouhý snímek", es: "No se pudo crear la captura larga", de: "Scrollaufnahme konnte nicht erstellt werden", fr: "Création de la capture impossible", tr: "Uzun görüntü oluşturulamadı", ko: "스크롤 캡처를 만들 수 없습니다"));
+        failed(hw, t!("Не удалось создать длинный снимок", "Could not create scrolling capture", ar: "تعذّر إنشاء لقطة تمرير", zh: "无法创建长截屏画布", tw: "無法建立長截圖畫布", ja: "スクロール画像を作成できません", pt: "Não foi possível criar a captura", cs: "Nelze vytvořit dlouhý snímek", es: "No se pudo crear la captura larga", de: "Scrollaufnahme konnte nicht erstellt werden", fr: "Création de la capture impossible", tr: "Uzun görüntü oluşturulamadı", ko: "스크롤 캡처를 만들 수 없습니다", pl: "Nie udało się utworzyć zrzutu przewijanego"));
         return;
     };
     let ok = match kind {
@@ -75,7 +75,7 @@ unsafe fn output(hw: HWND, kind: Output) {
         DestroyWindow(hw);
         if !matches!(kind, Output::Pin) { crate::shot::success(path.as_deref().unwrap_or("")); }
     } else {
-        failed(hw, t!("Не удалось экспортировать длинный снимок. Повторите попытку.", "Could not export scrolling capture. Try again.", ar: "تعذّر تصدير لقطة التمرير. حاول مرة أخرى.", zh: "长截屏导出失败，请重试", tw: "長截圖匯出失敗，請重試", ja: "スクロール画像の出力に失敗しました。再試行してください", pt: "Falha ao exportar. Tente novamente.", cs: "Export snímku se nezdařil. Zkuste to znovu.", es: "Error al exportar. Inténtalo de nuevo.", de: "Export fehlgeschlagen. Erneut versuchen.", fr: "Échec de l’exportation. Réessayez.", tr: "Aktarılamadı, tekrar deneyin.", ko: "긴 캡처 내보내기 실패. 다시 시도하세요"));
+        failed(hw, t!("Не удалось экспортировать длинный снимок. Повторите попытку.", "Could not export scrolling capture. Try again.", ar: "تعذّر تصدير لقطة التمرير. حاول مرة أخرى.", zh: "长截屏导出失败，请重试", tw: "長截圖匯出失敗，請重試", ja: "スクロール画像の出力に失敗しました。再試行してください", pt: "Falha ao exportar. Tente novamente.", cs: "Export snímku se nezdařil. Zkuste to znovu.", es: "Error al exportar. Inténtalo de nuevo.", de: "Export fehlgeschlagen. Erneut versuchen.", fr: "Échec de l’exportation. Réessayez.", tr: "Aktarılamadı, tekrar deneyin.", ko: "긴 캡처 내보내기 실패. 다시 시도하세요", pl: "Nie udało się wyeksportować zrzutu przewijanego. Spróbuj ponownie."));
     }
 }
 
@@ -110,24 +110,24 @@ unsafe fn paint(hw: HWND) {
             SetTextColor(dc, col);
             DrawTextW(dc, crate::wide(txt).as_ptr(), -1, &mut to_win_rect(rect), DT_CENTER | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS);
         };
-        let mut info = format!("{} px · {} {}", s.image.height(), s.image.frames, t!("кадр.", "frames", ar: "إطارات", zh: "张", tw: "張", ja: "枚", pt: "quadros", cs: "snímků", es: "tomas", de: "Bilder", fr: "images", tr: "kare", ko: "장"));
+        let mut info = format!("{} px · {} {}", s.image.height(), s.image.frames, t!("кадр.", "frames", ar: "إطارات", zh: "张", tw: "張", ja: "枚", pt: "quadros", cs: "snímků", es: "tomas", de: "Bilder", fr: "images", tr: "kare", ko: "장", pl: "klatki"));
         if !s.status.is_empty() {
             info = format!("{} px · {}", s.image.height(), s.status);
         }
         draw(panel.counter, &info, p.text);
         let labels = if s.phase == Phase::Export {
             [
-                t!("Копировать", "Copy", ar: "نسخ", zh: "复制", tw: "複製", ja: "コピー", pt: "Copiar", cs: "Kopírovat", es: "Copiar", de: "Kopieren", fr: "Copier", tr: "Kopyala", ko: "복사"),
-                t!("В PNG", "Save PNG", ar: "حفظ PNG", zh: "另存为 PNG", tw: "另存為 PNG", ja: "PNG 保存", pt: "Salvar PNG", cs: "Uložit PNG", es: "Guardar PNG", de: "Als PNG", fr: "En PNG", tr: "PNG kaydet", ko: "PNG 저장"),
-                t!("Закрепить", "Pin", ar: "تثبيت", zh: "贴图", tw: "釘圖", ja: "ピン留め", pt: "Fixar", cs: "Připnout", es: "Fijar", de: "Anheften", fr: "Épingler", tr: "Sabitle", ko: "고정"),
-                t!("Отмена", "Cancel", ar: "إلغاء الأمر", zh: "取消", tw: "取消", ja: "キャンセル", pt: "Cancelar", cs: "Zrušit", es: "Cancelar", de: "Abbrechen", fr: "Annuler", tr: "İptal", ko: "취소"),
+                t!("Копировать", "Copy", ar: "نسخ", zh: "复制", tw: "複製", ja: "コピー", pt: "Copiar", cs: "Kopírovat", es: "Copiar", de: "Kopieren", fr: "Copier", tr: "Kopyala", ko: "복사", pl: "Kopiuj"),
+                t!("В PNG", "Save PNG", ar: "حفظ PNG", zh: "另存为 PNG", tw: "另存為 PNG", ja: "PNG 保存", pt: "Salvar PNG", cs: "Uložit PNG", es: "Guardar PNG", de: "Als PNG", fr: "En PNG", tr: "PNG kaydet", ko: "PNG 저장", pl: "Zapisz PNG"),
+                t!("Закрепить", "Pin", ar: "تثبيت", zh: "贴图", tw: "釘圖", ja: "ピン留め", pt: "Fixar", cs: "Připnout", es: "Fijar", de: "Anheften", fr: "Épingler", tr: "Sabitle", ko: "고정", pl: "Przypnij"),
+                t!("Отмена", "Cancel", ar: "إلغاء الأمر", zh: "取消", tw: "取消", ja: "キャンセル", pt: "Cancelar", cs: "Zrušit", es: "Cancelar", de: "Abbrechen", fr: "Annuler", tr: "İptal", ko: "취소", pl: "Anuluj"),
             ]
         } else {
             [
-                t!("Авто", "Auto scroll", ar: "تمرير تلقائي", zh: "自动滚动", tw: "自動捲動", ja: "自動", pt: "Automático", cs: "Auto", es: "Automático", de: "Automatisch", fr: "Auto", tr: "Otomatik", ko: "자동 스크롤"),
-                t!("Вручную", "Manual", ar: "يدوي", zh: "手动滚轮", tw: "手動滾輪", ja: "手動", pt: "Manual", cs: "Ručně", es: "Manual", de: "Manuell", fr: "Manuel", tr: "Elle", ko: "수동 스크롤"),
-                t!("Готово", "Finish", ar: "إنهاء", zh: "完成", tw: "完成", ja: "完了", pt: "Concluir", cs: "Hotovo", es: "Terminar", de: "Fertig", fr: "Terminer", tr: "Bitir", ko: "완료"),
-                t!("Отмена", "Cancel", ar: "إلغاء الأمر", zh: "取消", tw: "取消", ja: "キャンセル", pt: "Cancelar", cs: "Zrušit", es: "Cancelar", de: "Abbrechen", fr: "Annuler", tr: "İptal", ko: "취소"),
+                t!("Авто", "Auto scroll", ar: "تمرير تلقائي", zh: "自动滚动", tw: "自動捲動", ja: "自動", pt: "Automático", cs: "Auto", es: "Automático", de: "Automatisch", fr: "Auto", tr: "Otomatik", ko: "자동 스크롤", pl: "Auto przewijanie"),
+                t!("Вручную", "Manual", ar: "يدوي", zh: "手动滚轮", tw: "手動滾輪", ja: "手動", pt: "Manual", cs: "Ručně", es: "Manual", de: "Manuell", fr: "Manuel", tr: "Elle", ko: "수동 스크롤", pl: "Ręczne"),
+                t!("Готово", "Finish", ar: "إنهاء", zh: "完成", tw: "完成", ja: "完了", pt: "Concluir", cs: "Hotovo", es: "Terminar", de: "Fertig", fr: "Terminer", tr: "Bitir", ko: "완료", pl: "Zakończ"),
+                t!("Отмена", "Cancel", ar: "إلغاء الأمر", zh: "取消", tw: "取消", ja: "キャンセル", pt: "Cancelar", cs: "Zrušit", es: "Cancelar", de: "Abbrechen", fr: "Annuler", tr: "İptal", ko: "취소", pl: "Anuluj"),
             ]
         };
         let selected = match s.phase { Phase::Export | Phase::Auto => 0, Phase::Manual => 1, Phase::Paused => 2 };

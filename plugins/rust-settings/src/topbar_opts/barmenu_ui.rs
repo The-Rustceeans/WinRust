@@ -25,7 +25,7 @@ pub(super) fn rows() -> Vec<Row> {
     let op = st::bar_opacity();
     let shown = bm::shown(&entries, |_| true);
     let mut v = vec![
-        Row::Header(t!("Пункты меню", "Menu items", ar: "عناصر القائمة", zh: "菜单项", tw: "選單項目", es: "Elementos del menú", ja: "メニュー項目", pt: "Itens do menu", uk: "Пункти меню", fr: "Éléments du menu", de: "Menüeinträge", tr: "Menü öğeleri").into()),
+        Row::Header(t!("Пункты меню", "Menu items", ar: "عناصر القائمة", zh: "菜单项", tw: "選單項目", es: "Elementos del menú", ja: "メニュー項目", pt: "Itens do menu", uk: "Пункти меню", fr: "Éléments du menu", de: "Menüeinträge", tr: "Menü öğeleri", pl: "Elementy menu").into()),
     ];
     for (idx, (item, sep)) in shown.into_iter().enumerate() {
         v.push(Row::BarMenuItem(cat_index(item), sep, idx == 0));
@@ -34,15 +34,15 @@ pub(super) fn rows() -> Vec<Row> {
         .filter(|(_, i)| !entries.iter().any(|e| matches!(e, bm::Entry::Item(x) if x == i)))
         .collect();
     if !hidden.is_empty() {
-        v.push(Row::Header(t!("Скрытые пункты", "Hidden items", ar: "العناصر المخفية", zh: "已隐藏项", tw: "已隱藏項目", es: "Elementos ocultos", ja: "非表示の項目", pt: "Itens ocultos", uk: "Приховані пункти", fr: "Éléments masqués", de: "Ausgeblendete Elemente", tr: "Gizli öğeler").into()));
-        let show = t!("+ Показать", "+ Show", ar: "+ إظهار", zh: "+ 显示", tw: "+ 顯示", es: "+ Mostrar", ja: "+ 表示", pt: "+ Mostrar", uk: "+ Показати", fr: "+ Afficher", de: "+ Anzeigen", tr: "+ Göster");
+        v.push(Row::Header(t!("Скрытые пункты", "Hidden items", ar: "العناصر المخفية", zh: "已隐藏项", tw: "已隱藏項目", es: "Elementos ocultos", ja: "非表示の項目", pt: "Itens ocultos", uk: "Приховані пункти", fr: "Éléments masqués", de: "Ausgeblendete Elemente", tr: "Gizli öğeler", pl: "Ukryte elementy").into()));
+        let show = t!("+ Показать", "+ Show", ar: "+ إظهار", zh: "+ 显示", tw: "+ 顯示", es: "+ Mostrar", ja: "+ 表示", pt: "+ Mostrar", uk: "+ Показати", fr: "+ Afficher", de: "+ Anzeigen", tr: "+ Göster", pl: "+ Pokaż");
         for (ci, item) in hidden {
             v.push(Row::Item(bm::label(item, op), show.into(), Cmd::BarAction(30 + ci as u8)));
         }
     }
     v.extend([
-        Row::Header(t!("По умолчанию", "Defaults", ar: "الافتراضيات", ja: "既定値", pt: "Padrões", zh: "默认值", es: "Valores predeterminados", tw: "預設值", uk: "За замовчуванням", fr: "Valeurs par défaut", de: "Standardwerte", tr: "Varsayılanlar").into()),
-        Row::Item(t!("Сбросить меню к порядку Windows 10", "Reset bar menu to Windows 10 order", ar: "إعادة تعيين قائمة الشريط إلى ترتيب Windows 10", ja: "Windows 10 の順序に戻す", pt: "Restaurar menu do Windows 10", zh: "恢复 Windows 10 菜单顺序", es: "Restablecer menú a Windows 10", tw: "重設為 Windows 10 順序", uk: "Скинути меню до Windows 10", fr: "Remettre le menu dans l’ordre de Windows 10", de: "Leistenmenü auf Windows-10-Reihenfolge zurücksetzen", tr: "Çubuk menüsünü Windows 10 sırasına döndür").into(), String::new(), Cmd::BarAction(0)),
+        Row::Header(t!("По умолчанию", "Defaults", ar: "الافتراضيات", ja: "既定値", pt: "Padrões", zh: "默认值", es: "Valores predeterminados", tw: "預設值", uk: "За замовчуванням", fr: "Valeurs par défaut", de: "Standardwerte", tr: "Varsayılanlar", pl: "Domyślne").into()),
+        Row::Item(t!("Сбросить меню к порядку Windows 10", "Reset bar menu to Windows 10 order", ar: "إعادة تعيين قائمة الشريط إلى ترتيب Windows 10", ja: "Windows 10 の順序に戻す", pt: "Restaurar menu do Windows 10", zh: "恢复 Windows 10 菜单顺序", es: "Restablecer menú a Windows 10", tw: "重設為 Windows 10 順序", uk: "Скинути меню до Windows 10", fr: "Remettre le menu dans l’ordre de Windows 10", de: "Leistenmenü auf Windows-10-Reihenfolge zurücksetzen", tr: "Çubuk menüsünü Windows 10 sırasına döndür", pl: "Przywróć kolejność menu paska z Windows 10").into(), String::new(), Cmd::BarAction(0)),
     ]);
     v
 }

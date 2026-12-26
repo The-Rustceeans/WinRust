@@ -10,9 +10,9 @@ pub(crate) unsafe fn dismiss() {
 
 fn hint_label(saved: bool) -> &'static str {
     if saved {
-        t!("Снимок сохранён", "Screenshot saved", ar: "حُفظت لقطة الشاشة", ja: "スクリーンショットを保存しました", pt: "Captura de tela salva", zh: "截图已保存", cs: "Snímek obrazovky uložen", es: "Captura de pantalla guardada", de: "Screenshot gespeichert", fr: "Capture d’écran enregistrée", tr: "Ekran görüntüsü kaydedildi", tw: "已儲存螢幕擷取畫面", ko: "스크린샷을 저장했습니다")
+        t!("Снимок сохранён", "Screenshot saved", ar: "حُفظت لقطة الشاشة", ja: "スクリーンショットを保存しました", pt: "Captura de tela salva", zh: "截图已保存", cs: "Snímek obrazovky uložen", es: "Captura de pantalla guardada", de: "Screenshot gespeichert", fr: "Capture d’écran enregistrée", tr: "Ekran görüntüsü kaydedildi", tw: "已儲存螢幕擷取畫面", ko: "스크린샷을 저장했습니다", pl: "Zapisano zrzut ekranu")
     } else {
-        t!("Снимок скопирован", "Screenshot copied to clipboard", ar: "نُسخت لقطة الشاشة إلى الحافظة", ja: "スクリーンショットをクリップボードにコピーしました", pt: "Captura de tela copiada para a área de transferência", zh: "已截屏并复制到剪贴板", cs: "Snímek obrazovky zkopírován do schránky", es: "Captura de pantalla copiada al portapapeles", de: "Screenshot in die Zwischenablage kopiert", fr: "Capture d’écran copiée dans le presse-papiers", tr: "Ekran görüntüsü panoya kopyalandı", tw: "已將螢幕擷取畫面複製到剪貼簿", ko: "스크린샷을 클립보드에 복사했습니다")
+        t!("Снимок скопирован", "Screenshot copied to clipboard", ar: "نُسخت لقطة الشاشة إلى الحافظة", ja: "スクリーンショットをクリップボードにコピーしました", pt: "Captura de tela copiada para a área de transferência", zh: "已截屏并复制到剪贴板", cs: "Snímek obrazovky zkopírován do schránky", es: "Captura de pantalla copiada al portapapeles", de: "Screenshot in die Zwischenablage kopiert", fr: "Capture d’écran copiée dans le presse-papiers", tr: "Ekran görüntüsü panoya kopyalandı", tw: "已將螢幕擷取畫面複製到剪貼簿", ko: "스크린샷을 클립보드에 복사했습니다", pl: "Skopiowano zrzut ekranu do schowka")
     }
 }
 

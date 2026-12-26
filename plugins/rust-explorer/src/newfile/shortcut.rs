@@ -89,9 +89,9 @@ unsafe fn paint(win: HWND) {
     let old = SelectObject(dc, f_lbl);
     SetBkMode(dc, TRANSPARENT as i32);
     let labels = [
-        t!("Расположение файла или папки", "Location of the file or folder", ar: "موقع الملف أو المجلد", ja: "ファイルまたはフォルダーの場所", pt: "Local do arquivo ou da pasta", zh: "文件或文件夹的位置", es: "Ubicación del archivo o la carpeta", de: "Speicherort der Datei oder des Ordners", fr: "Emplacement du fichier ou du dossier", tr: "Dosyanın veya klasörün konumu", tw: "檔案或資料夾的位置", ko: "파일 또는 폴더의 위치", uk: "Розташування файлу або папки"),
-        t!("Аргументы (необязательно)", "Arguments (optional)", ar: "الوسائط (اختياري)", ja: "引数 (省略可)", pt: "Argumentos (opcional)", zh: "参数（可选）", es: "Argumentos (opcional)", de: "Argumente (optional)", fr: "Arguments (facultatif)", tr: "Bağımsız değişkenler (isteğe bağlı)", tw: "引數（選填）", ko: "인수(선택 사항)", uk: "Аргументи (необов'язково)"),
-        t!("Имя ярлыка (необязательно)", "Name of the shortcut (optional)", ar: "اسم الاختصار (اختياري)", ja: "ショートカットの名前 (省略可)", pt: "Nome do atalho (opcional)", zh: "快捷方式名称（可选）", es: "Nombre del acceso directo (opcional)", de: "Name der Verknüpfung (optional)", fr: "Nom du raccourci (facultatif)", tr: "Kısayolun adı (isteğe bağlı)", tw: "捷徑名稱（選填）", ko: "바로 가기 이름(선택 사항)", uk: "Назва ярлика (необов'язково)"),
+        t!("Расположение файла или папки", "Location of the file or folder", ar: "موقع الملف أو المجلد", ja: "ファイルまたはフォルダーの場所", pt: "Local do arquivo ou da pasta", zh: "文件或文件夹的位置", es: "Ubicación del archivo o la carpeta", de: "Speicherort der Datei oder des Ordners", fr: "Emplacement du fichier ou du dossier", tr: "Dosyanın veya klasörün konumu", tw: "檔案或資料夾的位置", ko: "파일 또는 폴더의 위치", uk: "Розташування файлу або папки", pl: "Lokalizacja pliku lub folderu"),
+        t!("Аргументы (необязательно)", "Arguments (optional)", ar: "الوسائط (اختياري)", ja: "引数 (省略可)", pt: "Argumentos (opcional)", zh: "参数（可选）", es: "Argumentos (opcional)", de: "Argumente (optional)", fr: "Arguments (facultatif)", tr: "Bağımsız değişkenler (isteğe bağlı)", tw: "引數（選填）", ko: "인수(선택 사항)", uk: "Аргументи (необов'язково)", pl: "Argumenty (opcjonalnie)"),
+        t!("Имя ярлыка (необязательно)", "Name of the shortcut (optional)", ar: "اسم الاختصار (اختياري)", ja: "ショートカットの名前 (省略可)", pt: "Nome do atalho (opcional)", zh: "快捷方式名称（可选）", es: "Nombre del acceso directo (opcional)", de: "Name der Verknüpfung (optional)", fr: "Nom du raccourci (facultatif)", tr: "Kısayolun adı (isteğe bağlı)", tw: "捷徑名稱（選填）", ko: "바로 가기 이름(선택 사항)", uk: "Назва ярлика (необов'язково)", pl: "Nazwa skrótu (opcjonalnie)"),
     ];
     let line = |top: i32| RECT { left: ui::sc(24), top, right: rc.right - ui::sc(24), bottom: top + ui::sc(20) };
     for (pill, label) in l.pills.iter().zip(labels) {
@@ -101,9 +101,9 @@ unsafe fn paint(win: HWND) {
     let (error, hot) = DLG.with_borrow(|d| d.as_ref().map_or((String::new(), 0), |d| (d.error.clone(), d.hot)));
     if !error.is_empty() { ui::text(dc, &error, line(l.pills[2].bottom + ui::sc(6)), ui::error_red(), DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS); }
     SelectObject(dc, f_btn);
-    button(dc, l.browse, t!("Обзор…", "Browse…", ar: "استعراض…", ja: "参照…", pt: "Procurar…", zh: "浏览…", es: "Examinar…", de: "Durchsuchen…", fr: "Parcourir…", tr: "Gözat…", tw: "瀏覽…", ko: "찾아보기…", uk: "Огляд…"), false, hot == BROWSE);
+    button(dc, l.browse, t!("Обзор…", "Browse…", ar: "استعراض…", ja: "参照…", pt: "Procurar…", zh: "浏览…", es: "Examinar…", de: "Durchsuchen…", fr: "Parcourir…", tr: "Gözat…", tw: "瀏覽…", ko: "찾아보기…", uk: "Огляд…", pl: "Przeglądaj…"), false, hot == BROWSE);
     button(dc, l.cancel, cancel_label(), false, hot == CANCEL);
-    button(dc, l.create, t!("Создать", "Create", ar: "إنشاء", ja: "作成", pt: "Criar", zh: "创建", es: "Crear", de: "Erstellen", fr: "Créer", tr: "Oluştur", tw: "建立", ko: "만들기", uk: "Створити"), true, hot == CREATE);
+    button(dc, l.create, t!("Создать", "Create", ar: "إنشاء", ja: "作成", pt: "Criar", zh: "创建", es: "Crear", de: "Erstellen", fr: "Créer", tr: "Oluştur", tw: "建立", ko: "만들기", uk: "Створити", pl: "Utwórz"), true, hot == CREATE);
     SelectObject(dc, old);
     DeleteObject(f_lbl as _);
     DeleteObject(f_btn as _);
@@ -125,7 +125,7 @@ unsafe fn submit() {
     let Some((win, edits, dir)) = DLG.with_borrow(|d| d.as_ref().filter(|d| !d.busy).map(|d| (d.win, d.edits, d.dir.clone()))) else { return };
     let [target, args, name] = edits.map(|e| text_of(e));
     let Some((target, more)) = parse_target(&target) else {
-        return fail(win, t!("Введите полный путь к файлу или папке", "Enter the full path of a file or folder", ar: "أدخل المسار الكامل لملف أو مجلد", ja: "ファイルまたはフォルダーの完全なパスを入力してください", pt: "Insira o caminho completo de um arquivo ou pasta", zh: "请输入文件或文件夹的完整路径", es: "Escribe la ruta completa de un archivo o una carpeta", de: "Geben Sie den vollständigen Pfad einer Datei oder eines Ordners ein", fr: "Entrez le chemin complet d’un fichier ou d’un dossier", tr: "Bir dosyanın veya klasörün tam yolunu girin", tw: "請輸入檔案或資料夾的完整路徑", ko: "파일 또는 폴더의 전체 경로를 입력하세요", uk: "Введіть повний шлях до файлу або папки").into());
+        return fail(win, t!("Введите полный путь к файлу или папке", "Enter the full path of a file or folder", ar: "أدخل المسار الكامل لملف أو مجلد", ja: "ファイルまたはフォルダーの完全なパスを入力してください", pt: "Insira o caminho completo de um arquivo ou pasta", zh: "请输入文件或文件夹的完整路径", es: "Escribe la ruta completa de un archivo o una carpeta", de: "Geben Sie den vollständigen Pfad einer Datei oder eines Ordners ein", fr: "Entrez le chemin complet d’un fichier ou d’un dossier", tr: "Bir dosyanın veya klasörün tam yolunu girin", tw: "請輸入檔案或資料夾的完整路徑", ko: "파일 또는 폴더의 전체 경로를 입력하세요", uk: "Введіть повний шлях до файлу або папки", pl: "Wpisz pełną ścieżkę pliku lub folderu").into());
     };
     let Some(name) = clean_name(&name).map(str::to_string) else { return warn(win, bad_name_text()) };
     let args = format!("{more} {}", args.trim()).trim().to_string();
@@ -139,7 +139,7 @@ unsafe fn submit() {
 
 /// "Browse…": a file. The name follows it while it is empty.
 unsafe fn browse(win: HWND) {
-    let label = t!("Все файлы", "All files", ar: "كل الملفات", ja: "すべてのファイル", pt: "Todos os arquivos", zh: "所有文件", es: "Todos los archivos", de: "Alle Dateien", fr: "Tous les fichiers", tr: "Tüm dosyalar", tw: "所有檔案", ko: "모든 파일", uk: "Усі файли");
+    let label = t!("Все файлы", "All files", ar: "كل الملفات", ja: "すべてのファイル", pt: "Todos os arquivos", zh: "所有文件", es: "Todos los archivos", de: "Alle Dateien", fr: "Tous les fichiers", tr: "Tüm dosyalar", tw: "所有檔案", ko: "모든 파일", uk: "Усі файли", pl: "Wszystkie pliki");
     let Some(path) = winrust_picker::choose(win, &format!("{label}|*.*|"), || openwith::native_file(win, label, "*.*", title())) else { return };
     let Some([target, _, name]) = DLG.with_borrow(|d| d.as_ref().map(|d| d.edits)) else { return };
     SetWindowTextW(target, w(&path.to_string_lossy()).as_ptr());
@@ -206,7 +206,7 @@ unsafe extern "system" fn proc(win: HWND, msg: u32, wp: usize, lp: isize) -> LRE
     }
 }
 
-fn title() -> &'static str { t!("Новый ярлык", "New shortcut", ar: "اختصار جديد", ja: "新しいショートカット", pt: "Novo atalho", zh: "新建快捷方式", es: "Nuevo acceso directo", de: "Neue Verknüpfung", fr: "Nouveau raccourci", tr: "Yeni kısayol", tw: "新增捷徑", ko: "새 바로 가기", uk: "Новий ярлик") }
+fn title() -> &'static str { t!("Новый ярлык", "New shortcut", ar: "اختصار جديد", ja: "新しいショートカット", pt: "Novo atalho", zh: "新建快捷方式", es: "Nuevo acceso directo", de: "Neue Verknüpfung", fr: "Nouveau raccourci", tr: "Yeni kısayol", tw: "新增捷徑", ko: "새 바로 가기", uk: "Новий ярлик", pl: "Nowy skrót") }
 
 /// Asks for a new shortcut in `dir` and makes it. Modal: `h` is disabled meanwhile. Returns the file made, None when cancelled.
 pub(super) unsafe fn ask(h: HWND, dir: &Path) -> Option<PathBuf> {

@@ -114,11 +114,11 @@ pub(crate) fn custom_prefill() -> String {
 
 fn target_if_index(ad: &Adapter, config: &DnsConfig) -> Result<u32, &'static str> {
     match config {
-        DnsConfig::StaticV4 { .. } => (ad.if_index > 0).then_some(ad.if_index).ok_or_else(|| t!("IPv4 отключён на этом адаптере", "IPv4 is disabled on this adapter", ar: "تم تعطيل IPv4 على هذا المحوّل", ja: "このアダプターでは IPv4 が無効です", pt: "O IPv4 está desativado neste adaptador", zh: "此适配器已禁用 IPv4", cs: "IPv4 je na tomto adaptéru zakázáno", es: "IPv4 está desactivado en este adaptador", de: "IPv4 ist für diesen Adapter deaktiviert", fr: "IPv4 est désactivé sur cette carte", tr: "Bu bağdaştırıcıda IPv4 devre dışı", tw: "此介面卡已停用 IPv4", ko: "이 어댑터에서 IPv4가 비활성화되어 있습니다", uk: "IPv4 вимкнено на цьому адаптері")),
-        DnsConfig::StaticV6 { .. } => (ad.ipv6_if_index > 0).then_some(ad.ipv6_if_index).ok_or_else(|| t!("IPv6 отключён на этом адаптере", "IPv6 is disabled on this adapter", ar: "تم تعطيل IPv6 على هذا المحوّل", ja: "このアダプターでは IPv6 が無効です", pt: "O IPv6 está desativado neste adaptador", zh: "此适配器已禁用 IPv6", cs: "IPv6 je na tomto adaptéru zakázáno", es: "IPv6 está desactivado en este adaptador", de: "IPv6 ist für diesen Adapter deaktiviert", fr: "IPv6 est désactivé sur cette carte", tr: "Bu bağdaştırıcıda IPv6 devre dışı", tw: "此介面卡已停用 IPv6", ko: "이 어댑터에서 IPv6가 비활성화되어 있습니다", uk: "IPv6 вимкнено на цьому адаптері")),
+        DnsConfig::StaticV4 { .. } => (ad.if_index > 0).then_some(ad.if_index).ok_or_else(|| t!("IPv4 отключён на этом адаптере", "IPv4 is disabled on this adapter", ar: "تم تعطيل IPv4 على هذا المحوّل", ja: "このアダプターでは IPv4 が無効です", pt: "O IPv4 está desativado neste adaptador", zh: "此适配器已禁用 IPv4", cs: "IPv4 je na tomto adaptéru zakázáno", es: "IPv4 está desactivado en este adaptador", de: "IPv4 ist für diesen Adapter deaktiviert", fr: "IPv4 est désactivé sur cette carte", tr: "Bu bağdaştırıcıda IPv4 devre dışı", tw: "此介面卡已停用 IPv4", ko: "이 어댑터에서 IPv4가 비활성화되어 있습니다", uk: "IPv4 вимкнено на цьому адаптері", pl: "Protokół IPv4 jest wyłączony na tej karcie")),
+        DnsConfig::StaticV6 { .. } => (ad.ipv6_if_index > 0).then_some(ad.ipv6_if_index).ok_or_else(|| t!("IPv6 отключён на этом адаптере", "IPv6 is disabled on this adapter", ar: "تم تعطيل IPv6 على هذا المحوّل", ja: "このアダプターでは IPv6 が無効です", pt: "O IPv6 está desativado neste adaptador", zh: "此适配器已禁用 IPv6", cs: "IPv6 je na tomto adaptéru zakázáno", es: "IPv6 está desactivado en este adaptador", de: "IPv6 ist für diesen Adapter deaktiviert", fr: "IPv6 est désactivé sur cette carte", tr: "Bu bağdaştırıcıda IPv6 devre dışı", tw: "此介面卡已停用 IPv6", ko: "이 어댑터에서 IPv6가 비활성화되어 있습니다", uk: "IPv6 вимкнено на цьому адаптері", pl: "Protokół IPv6 jest wyłączony na tej karcie")),
         DnsConfig::Dhcp => {
             let idx = if ad.if_index > 0 { ad.if_index } else { ad.ipv6_if_index };
-            (idx > 0).then_some(idx).ok_or_else(|| t!("Нет доступного сетевого адаптера", "No network adapter available", ar: "لا يوجد محوّل شبكة متاح", ja: "利用可能なネットワーク アダプターがありません", pt: "Nenhum adaptador de rede disponível", zh: "没有可用的网络适配器", cs: "Není dostupný žádný síťový adaptér", es: "No hay ningún adaptador de red disponible", de: "Kein Netzwerkadapter verfügbar", fr: "Aucune carte réseau disponible", tr: "Kullanılabilir ağ bağdaştırıcısı yok", tw: "沒有可用的網路介面卡", ko: "사용 가능한 네트워크 어댑터가 없습니다", uk: "Немає доступного мережевого адаптера"))
+            (idx > 0).then_some(idx).ok_or_else(|| t!("Нет доступного сетевого адаптера", "No network adapter available", ar: "لا يوجد محوّل شبكة متاح", ja: "利用可能なネットワーク アダプターがありません", pt: "Nenhum adaptador de rede disponível", zh: "没有可用的网络适配器", cs: "Není dostupný žádný síťový adaptér", es: "No hay ningún adaptador de red disponible", de: "Kein Netzwerkadapter verfügbar", fr: "Aucune carte réseau disponible", tr: "Kullanılabilir ağ bağdaştırıcısı yok", tw: "沒有可用的網路介面卡", ko: "사용 가능한 네트워크 어댑터가 없습니다", uk: "Немає доступного мережевого адаптера", pl: "Brak dostępnej karty sieciowej"))
         }
     }
 }
@@ -160,7 +160,7 @@ pub(crate) unsafe fn choose_preset(hwnd: HWND, i: usize) {
 /// Validates and applies the custom DNS prompt text. Returns an optional immediate status message or a validation error.
 pub(crate) fn submit_custom(input: &str) -> Result<Option<String>, String> {
     let config = parse_dns_input(input).map_err(|e| e.message().to_string())?;
-    let ad = current_adapter().ok_or_else(|| t!("Нет доступного сетевого адаптера", "No network adapter available", ar: "لا يوجد محوّل شبكة متاح", ja: "利用可能なネットワーク アダプターがありません", pt: "Nenhum adaptador de rede disponível", zh: "没有可用的网络适配器", cs: "Není dostupný žádný síťový adaptér", es: "No hay ningún adaptador de red disponible", de: "Kein Netzwerkadapter verfügbar", fr: "Aucune carte réseau disponible", tr: "Kullanılabilir ağ bağdaştırıcısı yok", tw: "沒有可用的網路介面卡", ko: "사용 가능한 네트워크 어댑터가 없습니다", uk: "Немає доступного мережевого адаптера").to_string())?;
+    let ad = current_adapter().ok_or_else(|| t!("Нет доступного сетевого адаптера", "No network adapter available", ar: "لا يوجد محوّل شبكة متاح", ja: "利用可能なネットワーク アダプターがありません", pt: "Nenhum adaptador de rede disponível", zh: "没有可用的网络适配器", cs: "Není dostupný žádný síťový adaptér", es: "No hay ningún adaptador de red disponible", de: "Kein Netzwerkadapter verfügbar", fr: "Aucune carte réseau disponible", tr: "Kullanılabilir ağ bağdaştırıcısı yok", tw: "沒有可用的網路介面卡", ko: "사용 가능한 네트워크 어댑터가 없습니다", uk: "Немає доступного мережевого адаптера", pl: "Brak dostępnej karty sieciowej").to_string())?;
     if already_matches(&ad, &config) {
         return Ok(None);
     }
@@ -170,7 +170,7 @@ pub(crate) fn submit_custom(input: &str) -> Result<Option<String>, String> {
 }
 
 fn applying_msg() -> &'static str {
-    t!("Применение DNS…", "Applying DNS…", ar: "جارٍ تطبيق DNS…", ja: "DNS を適用中…", pt: "Aplicando DNS…", zh: "正在应用 DNS…", cs: "Používání DNS…", es: "Aplicando DNS…", de: "DNS wird angewendet…", fr: "Application du DNS…", tr: "DNS uygulanıyor…", tw: "正在套用 DNS…", ko: "DNS 적용 중…", uk: "Застосування DNS…")
+    t!("Применение DNS…", "Applying DNS…", ar: "جارٍ تطبيق DNS…", ja: "DNS を適用中…", pt: "Aplicando DNS…", zh: "正在应用 DNS…", cs: "Používání DNS…", es: "Aplicando DNS…", de: "DNS wird angewendet…", fr: "Application du DNS…", tr: "DNS uygulanıyor…", tw: "正在套用 DNS…", ko: "DNS 적용 중…", uk: "Застосування DNS…", pl: "Stosowanie ustawień DNS…")
 }
 
 fn dispatch_apply(if_index: u32, adapter_name: String, config: DnsConfig) {
@@ -179,14 +179,14 @@ fn dispatch_apply(if_index: u32, adapter_name: String, config: DnsConfig) {
         let ok = if is_admin() { Some(apply_dns(if_index, &config)) } else { run_elevated(if_index, &config) };
         match ok {
             Some(true) => {
-                note(tf!("DNS обновлён ({})", "DNS updated ({})", ar: "تم تحديث DNS ({})", ja: "DNS を更新しました ({})", pt: "DNS atualizado ({})", zh: "DNS 已更新（{}）", cs: "DNS aktualizováno ({})", es: "DNS actualizado ({})", de: "DNS aktualisiert ({})", fr: "DNS mis à jour ({})", tr: "DNS güncellendi ({})", tw: "DNS 已更新（{}）", ko: "DNS가 업데이트되었습니다 ({})", uk: "DNS оновлено ({})", adapter_name));
+                note(tf!("DNS обновлён ({})", "DNS updated ({})", ar: "تم تحديث DNS ({})", ja: "DNS を更新しました ({})", pt: "DNS atualizado ({})", zh: "DNS 已更新（{}）", cs: "DNS aktualizováno ({})", es: "DNS actualizado ({})", de: "DNS aktualisiert ({})", fr: "DNS mis à jour ({})", tr: "DNS güncellendi ({})", tw: "DNS 已更新（{}）", ko: "DNS가 업데이트되었습니다 ({})", uk: "DNS оновлено ({})", pl: "Zaktualizowano DNS ({})", adapter_name));
                 if is_dhcp {
                     std::thread::sleep(Duration::from_millis(900));
                     netdata::read(); // DHCP re-populates the resolved DNS list slightly after netsh returns
                 }
             }
-            Some(false) => note(t!("Не удалось изменить DNS", "Could not change DNS", ar: "تعذّر تغيير DNS", ja: "DNS を変更できませんでした", pt: "Não foi possível alterar o DNS", zh: "无法更改 DNS", cs: "DNS se nepodařilo změnit", es: "No se pudo cambiar el DNS", de: "DNS konnte nicht geändert werden", fr: "Impossible de modifier le DNS", tr: "DNS değiştirilemedi", tw: "無法變更 DNS", ko: "DNS를 변경할 수 없습니다", uk: "Не вдалося змінити DNS").into()),
-            None => note(t!("Отменено", "Cancelled", ar: "أُلغي", ja: "キャンセルされました", pt: "Cancelado", zh: "已取消", cs: "Zrušeno", es: "Cancelado", de: "Abgebrochen", fr: "Annulé", tr: "İptal edildi", tw: "已取消", ko: "취소됨", uk: "Скасовано").into()),
+            Some(false) => note(t!("Не удалось изменить DNS", "Could not change DNS", ar: "تعذّر تغيير DNS", ja: "DNS を変更できませんでした", pt: "Não foi possível alterar o DNS", zh: "无法更改 DNS", cs: "DNS se nepodařilo změnit", es: "No se pudo cambiar el DNS", de: "DNS konnte nicht geändert werden", fr: "Impossible de modifier le DNS", tr: "DNS değiştirilemedi", tw: "無法變更 DNS", ko: "DNS를 변경할 수 없습니다", uk: "Не вдалося змінити DNS", pl: "Nie można zmienić serwera DNS").into()),
+            None => note(t!("Отменено", "Cancelled", ar: "أُلغي", ja: "キャンセルされました", pt: "Cancelado", zh: "已取消", cs: "Zrušeno", es: "Cancelado", de: "Abgebrochen", fr: "Annulé", tr: "İptal edildi", tw: "已取消", ko: "취소됨", uk: "Скасовано", pl: "Anulowano").into()),
         }
     });
 }
