@@ -24,7 +24,7 @@ pub(super) fn spawn_restart(hwnd: HWND, st: Arc<Mutex<State>>, all: bool) {
         s.has_error = false;
         s.prog_active = true;
         s.prog_pct = 10;
-        s.prog_label = t!("Перезапуск приложений…", "Restarting apps…", ar: "جارٍ إعادة تشغيل التطبيقات…", ja: "アプリを再起動中…", pt: "Reiniciando apps…", zh: "正在重启应用…", es: "Reiniciando aplicaciones…", de: "Apps werden neu gestartet…", fr: "Redémarrage des applications…", tr: "Uygulamalar yeniden başlatılıyor…", tw: "正在重新啟動應用程式…", ko: "앱 다시 시작 중…", uk: "Перезапуск програм…").into();
+        s.prog_label = t!("Перезапуск приложений…", "Restarting apps…", ar: "جارٍ إعادة تشغيل التطبيقات…", ja: "アプリを再起動中…", pt: "Reiniciando apps…", zh: "正在重启应用…", es: "Reiniciando aplicaciones…", de: "Apps werden neu gestartet…", fr: "Redémarrage des applications…", tr: "Uygulamalar yeniden başlatılıyor…", tw: "正在重新啟動應用程式…", ko: "앱 다시 시작 중…", uk: "Перезапуск програм…", pl: "Ponowne uruchamianie aplikacji…").into();
         s.status = s.prog_label.clone();
         for &(id, _) in &targets {
             s.row_state.insert(id, RowBadge::Waiting);
@@ -42,7 +42,7 @@ pub(super) fn spawn_restart(hwnd: HWND, st: Arc<Mutex<State>>, all: bool) {
                 {
                     let mut s = st.lock().unwrap();
                     s.row_state.insert(id, RowBadge::Updating);
-                    s.prog_label = tf!("Перезапуск: {label} ({} / {total})", "Restarting: {label}  ({} / {total})", ar: "جارٍ إعادة التشغيل: {label}  ({} / {total})", ja: "再起動中: {label} ({} / {total})", pt: "Reiniciando: {label} ({} / {total})", zh: "正在重启：{label} ({} / {total})", es: "Reiniciando: {label} ({} / {total})", de: "Wird neu gestartet: {label} ({} / {total})", fr: "Redémarrage : {label} ({} / {total})", tr: "Yeniden başlatılıyor: {label} ({} / {total})", tw: "正在重新啟動：{label} ({} / {total})", ko: "다시 시작 중: {label} ({} / {total})", uk: "Перезапуск: {label} ({} / {total})", idx + 1);
+                    s.prog_label = tf!("Перезапуск: {label} ({} / {total})", "Restarting: {label}  ({} / {total})", ar: "جارٍ إعادة التشغيل: {label}  ({} / {total})", ja: "再起動中: {label} ({} / {total})", pt: "Reiniciando: {label} ({} / {total})", zh: "正在重启：{label} ({} / {total})", es: "Reiniciando: {label} ({} / {total})", de: "Wird neu gestartet: {label} ({} / {total})", fr: "Redémarrage : {label} ({} / {total})", tr: "Yeniden başlatılıyor: {label} ({} / {total})", tw: "正在重新啟動：{label} ({} / {total})", ko: "다시 시작 중: {label} ({} / {total})", uk: "Перезапуск: {label} ({} / {total})", pl: "Ponowne uruchamianie: {label}  ({} / {total})", idx + 1);
                     s.prog_pct = (((idx * 100) + 50) / total).min(99) as u8;
                 }
                 post(h);
@@ -59,7 +59,7 @@ pub(super) fn spawn_restart(hwnd: HWND, st: Arc<Mutex<State>>, all: bool) {
             s.busy = false;
             s.prog_active = false;
             s.status = if s.restart_needed.is_empty() {
-                t!("Демо: все обновлённые приложения перезапущены.", "Demo: all updated apps restarted.", ar: "عرض تجريبي: أُعيد تشغيل كل التطبيقات المحدّثة.", tw: "示範：所有已更新的應用程式均已重新啟動。", uk: "Демо: усі оновлені програми перезапущено.", es: "Demostración: todas las aplicaciones actualizadas se reiniciaron.").into()
+                t!("Демо: все обновлённые приложения перезапущены.", "Demo: all updated apps restarted.", ar: "عرض تجريبي: أُعيد تشغيل كل التطبيقات المحدّثة.", tw: "示範：所有已更新的應用程式均已重新啟動。", uk: "Демо: усі оновлені програми перезапущено.", es: "Demostración: todas las aplicaciones actualizadas se reiniciaron.", pl: "Demo: wszystkie zaktualizowane aplikacje zostały uruchomione ponownie.").into()
             } else {
                 restart_banner(s.restart_needed.len())
             };
@@ -73,7 +73,7 @@ pub(super) fn spawn_restart(hwnd: HWND, st: Arc<Mutex<State>>, all: bool) {
             {
                 let mut s = st.lock().unwrap();
                 s.row_state.insert(id, RowBadge::Updating);
-                s.prog_label = tf!("Перезапуск: {label} ({} / {total})", "Restarting: {label}  ({} / {total})", ar: "جارٍ إعادة التشغيل: {label}  ({} / {total})", ja: "再起動中: {label} ({} / {total})", pt: "Reiniciando: {label} ({} / {total})", zh: "正在重启：{label} ({} / {total})", es: "Reiniciando: {label} ({} / {total})", de: "Wird neu gestartet: {label} ({} / {total})", fr: "Redémarrage : {label} ({} / {total})", tr: "Yeniden başlatılıyor: {label} ({} / {total})", tw: "正在重新啟動：{label} ({} / {total})", ko: "다시 시작 중: {label} ({} / {total})", uk: "Перезапуск: {label} ({} / {total})", idx + 1);
+                s.prog_label = tf!("Перезапуск: {label} ({} / {total})", "Restarting: {label}  ({} / {total})", ar: "جارٍ إعادة التشغيل: {label}  ({} / {total})", ja: "再起動中: {label} ({} / {total})", pt: "Reiniciando: {label} ({} / {total})", zh: "正在重启：{label} ({} / {total})", es: "Reiniciando: {label} ({} / {total})", de: "Wird neu gestartet: {label} ({} / {total})", fr: "Redémarrage : {label} ({} / {total})", tr: "Yeniden başlatılıyor: {label} ({} / {total})", tw: "正在重新啟動：{label} ({} / {total})", ko: "다시 시작 중: {label} ({} / {total})", uk: "Перезапуск: {label} ({} / {total})", pl: "Ponowne uruchamianie: {label}  ({} / {total})", idx + 1);
                 s.prog_pct = (((idx * 100) + 50) / total).min(99) as u8;
             }
             post(h);
@@ -104,9 +104,7 @@ pub(super) fn spawn_restart(hwnd: HWND, st: Arc<Mutex<State>>, all: bool) {
             s.status = restart_banner(s.restart_needed.len());
         } else {
             s.has_error = false;
-            s.status = tf!(
-                "Готово — все обновлённые приложения перезапущены ({}).",
-                "Done — all updated apps restarted and are now running {}.", ar: "تم — أُعيد تشغيل كل التطبيقات المحدّثة وهي تعمل الآن {}.",
+            s.status = tf!("Готово — все обновлённые приложения перезапущены ({}).", "Done — all updated apps restarted and are now running {}.", ar: "تم — أُعيد تشغيل كل التطبيقات المحدّثة وهي تعمل الآن {}.",
                 ja: "完了 — 更新されたアプリをすべて再起動しました ({})。",
                 pt: "Concluído — todos os apps atualizados foram reiniciados ({}).",
                 zh: "完成 — 所有已更新的应用已重启 ({})。",
@@ -115,7 +113,7 @@ pub(super) fn spawn_restart(hwnd: HWND, st: Arc<Mutex<State>>, all: bool) {
                 fr: "Terminé — toutes les applications mises à jour ont redémarré ({}).",
                 tr: "Tamamlandı — güncellenen tüm uygulamalar yeniden başlatıldı ({}).",
                 tw: "完成 — 所有已更新的應用程式均已重新啟動 ({})。",
-                ko: "완료 — 업데이트된 모든 앱을 다시 시작했습니다 ({}).", uk: "Готово — усі оновлені програми перезапущено ({}).",
+                ko: "완료 — 업데이트된 모든 앱을 다시 시작했습니다 ({}).", uk: "Готово — усі оновлені програми перезапущено ({}).", pl: "Gotowe — wszystkie zaktualizowane aplikacje zostały ponownie uruchomione i działają w wersji {}.",
                 update::tracked_version()
             );
         }

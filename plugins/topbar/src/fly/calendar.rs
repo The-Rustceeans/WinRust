@@ -4,18 +4,18 @@ use super::*;
 /// January..December in the UI language; Japanese and Chinese name the month by its number (see `month_title`).
 pub(super) fn month_name(m: i32) -> &'static str {
     [
-        t!("Январь", "January", ar: "يناير", ja: "1月", pt: "Janeiro", zh: "1月", es: "Enero", de: "Januar", fr: "Janvier", tr: "Ocak", tw: "1月", uk: "Січень"),
-        t!("Февраль", "February", ar: "فبراير", ja: "2月", pt: "Fevereiro", zh: "2月", es: "Febrero", de: "Februar", fr: "Février", tr: "Şubat", tw: "2月", uk: "Лютий"),
-        t!("Март", "March", ar: "مارس", ja: "3月", pt: "Março", zh: "3月", es: "Marzo", de: "März", fr: "Mars", tr: "Mart", tw: "3月", uk: "Березень"),
-        t!("Апрель", "April", ar: "أبريل", ja: "4月", pt: "Abril", zh: "4月", es: "Abril", fr: "Avril", tr: "Nisan", tw: "4月", uk: "Квітень"),
-        t!("Май", "May", ar: "مايو", ja: "5月", pt: "Maio", zh: "5月", es: "Mayo", de: "Mai", fr: "Mai", tr: "Mayıs", tw: "5月", uk: "Травень"),
-        t!("Июнь", "June", ar: "يونيو", ja: "6月", pt: "Junho", zh: "6月", es: "Junio", de: "Juni", fr: "Juin", tr: "Haziran", tw: "6月", uk: "Червень"),
-        t!("Июль", "July", ar: "يوليو", ja: "7月", pt: "Julho", zh: "7月", es: "Julio", de: "Juli", fr: "Juillet", tr: "Temmuz", tw: "7月", uk: "Липень"),
-        t!("Август", "August", ar: "أغسطس", ja: "8月", pt: "Agosto", zh: "8月", es: "Agosto", fr: "Août", tr: "Ağustos", tw: "8月", uk: "Серпень"),
-        t!("Сентябрь", "September", ar: "سبتمبر", ja: "9月", pt: "Setembro", zh: "9月", es: "Septiembre", fr: "Septembre", tr: "Eylül", tw: "9月", uk: "Вересень"),
-        t!("Октябрь", "October", ar: "أكتوبر", ja: "10月", pt: "Outubro", zh: "10月", es: "Octubre", de: "Oktober", fr: "Octobre", tr: "Ekim", tw: "10月", uk: "Жовтень"),
-        t!("Ноябрь", "November", ar: "نوفمبر", ja: "11月", pt: "Novembro", zh: "11月", es: "Noviembre", fr: "Novembre", tr: "Kasım", tw: "11月", uk: "Листопад"),
-        t!("Декабрь", "December", ar: "ديسمبر", ja: "12月", pt: "Dezembro", zh: "12月", es: "Diciembre", de: "Dezember", fr: "Décembre", tr: "Aralık", tw: "12月", uk: "Грудень"),
+        t!("Январь", "January", ar: "يناير", ja: "1月", pt: "Janeiro", zh: "1月", es: "Enero", de: "Januar", fr: "Janvier", tr: "Ocak", tw: "1月", uk: "Січень", pl: "Styczeń"),
+        t!("Февраль", "February", ar: "فبراير", ja: "2月", pt: "Fevereiro", zh: "2月", es: "Febrero", de: "Februar", fr: "Février", tr: "Şubat", tw: "2月", uk: "Лютий", pl: "Luty"),
+        t!("Март", "March", ar: "مارس", ja: "3月", pt: "Março", zh: "3月", es: "Marzo", de: "März", fr: "Mars", tr: "Mart", tw: "3月", uk: "Березень", pl: "Marzec"),
+        t!("Апрель", "April", ar: "أبريل", ja: "4月", pt: "Abril", zh: "4月", es: "Abril", fr: "Avril", tr: "Nisan", tw: "4月", uk: "Квітень", pl: "Kwiecień"),
+        t!("Май", "May", ar: "مايو", ja: "5月", pt: "Maio", zh: "5月", es: "Mayo", de: "Mai", fr: "Mai", tr: "Mayıs", tw: "5月", uk: "Травень", pl: "Maj"),
+        t!("Июнь", "June", ar: "يونيو", ja: "6月", pt: "Junho", zh: "6月", es: "Junio", de: "Juni", fr: "Juin", tr: "Haziran", tw: "6月", uk: "Червень", pl: "Czerwiec"),
+        t!("Июль", "July", ar: "يوليو", ja: "7月", pt: "Julho", zh: "7月", es: "Julio", de: "Juli", fr: "Juillet", tr: "Temmuz", tw: "7月", uk: "Липень", pl: "Lipiec"),
+        t!("Август", "August", ar: "أغسطس", ja: "8月", pt: "Agosto", zh: "8月", es: "Agosto", fr: "Août", tr: "Ağustos", tw: "8月", uk: "Серпень", pl: "Sierpień"),
+        t!("Сентябрь", "September", ar: "سبتمبر", ja: "9月", pt: "Setembro", zh: "9月", es: "Septiembre", fr: "Septembre", tr: "Eylül", tw: "9月", uk: "Вересень", pl: "Wrzesień"),
+        t!("Октябрь", "October", ar: "أكتوبر", ja: "10月", pt: "Outubro", zh: "10月", es: "Octubre", de: "Oktober", fr: "Octobre", tr: "Ekim", tw: "10月", uk: "Жовтень", pl: "Październik"),
+        t!("Ноябрь", "November", ar: "نوفمبر", ja: "11月", pt: "Novembro", zh: "11月", es: "Noviembre", fr: "Novembre", tr: "Kasım", tw: "11月", uk: "Листопад", pl: "Listopad"),
+        t!("Декабрь", "December", ar: "ديسمبر", ja: "12月", pt: "Dezembro", zh: "12月", es: "Diciembre", de: "Dezember", fr: "Décembre", tr: "Aralık", tw: "12月", uk: "Грудень", pl: "Grudzień"),
     ][(m.clamp(1, 12) - 1) as usize]
 }
 
@@ -30,13 +30,13 @@ pub(super) fn month_title(y: i32, m: i32) -> String {
 /// Weekday initials of the calendar's first row, Monday first.
 pub(super) fn weekday_initials() -> [&'static str; 7] {
     [
-        t!("Пн", "Mo", ar: "ا", ja: "月", pt: "seg", zh: "一", es: "Lu", fr: "Lu", tr: "Pt", tw: "一", uk: "Пн"),
-        t!("Вт", "Tu", ar: "ث", ja: "火", pt: "ter", zh: "二", es: "Ma", de: "Di", fr: "Ma", tr: "Sa", tw: "二", uk: "Вт"),
-        t!("Ср", "We", ar: "ر", ja: "水", pt: "qua", zh: "三", es: "Mi", de: "Mi", fr: "Me", tr: "Ça", tw: "三", uk: "Ср"),
-        t!("Чт", "Th", ar: "خ", ja: "木", pt: "qui", zh: "四", es: "Ju", de: "Do", fr: "Je", tr: "Pe", tw: "四", uk: "Чт"),
-        t!("Пт", "Fr", ar: "ج", ja: "金", pt: "sex", zh: "五", es: "Vi", fr: "Ve", tr: "Cu", tw: "五", uk: "Пт"),
-        t!("Сб", "Sa", ar: "س", ja: "土", pt: "sáb", zh: "六", es: "Sá", tr: "Ct", tw: "六", uk: "Сб"),
-        t!("Вс", "Su", ar: "أ", ja: "日", pt: "dom", zh: "日", es: "Do", de: "So", fr: "Di", tr: "Pz", tw: "日", uk: "Нд"),
+        t!("Пн", "Mo", ar: "ا", ja: "月", pt: "seg", zh: "一", es: "Lu", fr: "Lu", tr: "Pt", tw: "一", uk: "Пн", pl: "Pn"),
+        t!("Вт", "Tu", ar: "ث", ja: "火", pt: "ter", zh: "二", es: "Ma", de: "Di", fr: "Ma", tr: "Sa", tw: "二", uk: "Вт", pl: "Wt"),
+        t!("Ср", "We", ar: "ر", ja: "水", pt: "qua", zh: "三", es: "Mi", de: "Mi", fr: "Me", tr: "Ça", tw: "三", uk: "Ср", pl: "Śr"),
+        t!("Чт", "Th", ar: "خ", ja: "木", pt: "qui", zh: "四", es: "Ju", de: "Do", fr: "Je", tr: "Pe", tw: "四", uk: "Чт", pl: "Cz"),
+        t!("Пт", "Fr", ar: "ج", ja: "金", pt: "sex", zh: "五", es: "Vi", fr: "Ve", tr: "Cu", tw: "五", uk: "Пт", pl: "Pt"),
+        t!("Сб", "Sa", ar: "س", ja: "土", pt: "sáb", zh: "六", es: "Sá", tr: "Ct", tw: "六", uk: "Сб", pl: "So"),
+        t!("Вс", "Su", ar: "أ", ja: "日", pt: "dom", zh: "日", es: "Do", de: "So", fr: "Di", tr: "Pz", tw: "日", uk: "Нд", pl: "Nd"),
     ]
 }
 
@@ -74,11 +74,11 @@ pub(super) fn day_distance(today: (i32, i32, i32), picked: (i32, i32, i32)) -> O
         std::cmp::Ordering::Greater => Some(tf!("Дней до даты: {n}", "Days ahead: {n}", ar: "بعد أيام: {n}",
             ja: "あと{n}日", pt: "Dias restantes: {n}", zh: "距今天还有 {n} 天", tw: "距今天還有 {n} 天",
             cs: "Zbývá dní: {n}", es: "Días restantes: {n}", de: "Tage bis dahin: {n}", fr: "Jours restants : {n}",
-            tr: "Kalan gün: {n}", ko: "오늘부터 {n}일 후", uk: "Днів до дати: {n}")),
+            tr: "Kalan gün: {n}", ko: "오늘부터 {n}일 후", uk: "Днів до дати: {n}", pl: "Dni naprzód: {n}")),
         std::cmp::Ordering::Less => Some(tf!("Дней назад: {n}", "Days ago: {n}", ar: "قبل أيام: {n}",
             ja: "{n}日前", pt: "Dias atrás: {n}", zh: "距今天已过 {n} 天", tw: "距今天已過 {n} 天",
             cs: "Uplynulo dní: {n}", es: "Días transcurridos: {n}", de: "Tage zuvor: {n}", fr: "Jours écoulés : {n}",
-            tr: "Geçen gün: {n}", ko: "오늘부터 {n}일 전", uk: "Днів тому: {n}")),
+            tr: "Geçen gün: {n}", ko: "오늘부터 {n}일 전", uk: "Днів тому: {n}", pl: "Dni temu: {n}")),
     }
 }
 
@@ -112,12 +112,12 @@ pub(super) fn day_heading(picked: (i32, i32, i32), day: Option<&crate::days::Day
         _ => format!("{} {month}", picked.2),
     };
     let Some(day) = day else {
-        return format!("{} · {date}", t!("Напоминания", "Reminders", ar: "التذكيرات", ja: "リマインダー", pt: "Lembretes", zh: "提醒", es: "Recordatorios", tw: "提醒", uk: "Нагадування", fr: "Rappels", de: "Erinnerungen", tr: "Anımsatıcılar"));
+        return format!("{} · {date}", t!("Напоминания", "Reminders", ar: "التذكيرات", ja: "リマインダー", pt: "Lembretes", zh: "提醒", es: "Recordatorios", tw: "提醒", uk: "Нагадування", fr: "Rappels", de: "Erinnerungen", tr: "Anımsatıcılar", pl: "Przypomnienia"));
     };
     let kind = if day.off {
-        t!("Выходной", "Day off", ar: "يوم عطلة", ja: "休日", pt: "Dia de folga", zh: "休息日", es: "Día libre", de: "Freier Tag", fr: "Jour chômé", tr: "Tatil günü", tw: "休假日", ko: "쉬는 날", uk: "Вихідний")
+        t!("Выходной", "Day off", ar: "يوم عطلة", ja: "休日", pt: "Dia de folga", zh: "休息日", es: "Día libre", de: "Freier Tag", fr: "Jour chômé", tr: "Tatil günü", tw: "休假日", ko: "쉬는 날", uk: "Вихідний", pl: "Dzień wolny")
     } else {
-        t!("Рабочий день", "Working day", ar: "يوم عمل", ja: "出勤日", pt: "Dia útil", zh: "工作日", es: "Día laborable", de: "Arbeitstag", fr: "Jour travaillé", tr: "İş günü", tw: "上班日", ko: "근무일", uk: "Робочий день")
+        t!("Рабочий день", "Working day", ar: "يوم عمل", ja: "出勤日", pt: "Dia útil", zh: "工作日", es: "Día laborable", de: "Arbeitstag", fr: "Jour travaillé", tr: "İş günü", tw: "上班日", ko: "근무일", uk: "Робочий день", pl: "Dzień roboczy")
     };
     format!("{date} · {}", if day.label.is_empty() { kind } else { &day.label })
 }
@@ -136,9 +136,9 @@ pub(super) fn every_label(e: crate::rem::Every) -> &'static str {
     use crate::rem::Every;
     match e {
         Every::Once => "",
-        Every::Day => t!("Ежедневно", "Daily", ar: "يوميًا", ja: "毎日", pt: "Diário", zh: "每天", es: "Diario", de: "Täglich", fr: "Chaque jour", tr: "Her gün", tw: "每天", ko: "매일", uk: "Щодня"),
-        Every::Week => t!("Еженедельно", "Weekly", ar: "أسبوعيًا", ja: "毎週", pt: "Semanal", zh: "每周", es: "Semanal", de: "Wöchentlich", fr: "Chaque semaine", tr: "Her hafta", tw: "每週", ko: "매주", uk: "Щотижня"),
-        Every::Month(_) => t!("Ежемесячно", "Monthly", ar: "شهريًا", ja: "毎月", pt: "Mensal", zh: "每月", es: "Mensual", de: "Monatlich", fr: "Chaque mois", tr: "Her ay", tw: "每月", ko: "매월", uk: "Щомісяця"),
+        Every::Day => t!("Ежедневно", "Daily", ar: "يوميًا", ja: "毎日", pt: "Diário", zh: "每天", es: "Diario", de: "Täglich", fr: "Chaque jour", tr: "Her gün", tw: "每天", ko: "매일", uk: "Щодня", pl: "Codziennie"),
+        Every::Week => t!("Еженедельно", "Weekly", ar: "أسبوعيًا", ja: "毎週", pt: "Semanal", zh: "每周", es: "Semanal", de: "Wöchentlich", fr: "Chaque semaine", tr: "Her hafta", tw: "每週", ko: "매주", uk: "Щотижня", pl: "Co tydzień"),
+        Every::Month(_) => t!("Ежемесячно", "Monthly", ar: "شهريًا", ja: "毎月", pt: "Mensal", zh: "每月", es: "Mensual", de: "Monatlich", fr: "Chaque mois", tr: "Her ay", tw: "每月", ko: "매월", uk: "Щомісяця", pl: "Co miesiąc"),
     }
 }
 

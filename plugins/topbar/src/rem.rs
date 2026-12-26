@@ -79,7 +79,7 @@ fn save(v: &[Rem]) -> std::io::Result<()> {
 }
 
 fn word() -> &'static str {
-    t!("Напоминание", "Reminder", ar: "تذكير", ja: "リマインダー", pt: "Lembrete", zh: "提醒", es: "Recordatorio", de: "Erinnerung", fr: "Rappel", tr: "Anımsatıcı", tw: "提醒", ko: "알림", uk: "Нагадування")
+    t!("Напоминание", "Reminder", ar: "تذكير", ja: "リマインダー", pt: "Lembrete", zh: "提醒", es: "Recordatorio", de: "Erinnerung", fr: "Rappel", tr: "Anımsatıcı", tw: "提醒", ko: "알림", uk: "Нагадування", pl: "Przypomnienie")
 }
 
 /// "15:30 call mum" → 15:30 on `day`; without a time: 09:00, or an hour from now when the day is today. None: nothing, or a `bad_time`.
@@ -170,10 +170,10 @@ fn ask(due: &[Rem]) -> Option<Snooze> {
         lines.push(format!("+{}", due.len() - SHOWN));
     }
     let buttons = [
-        Button { id: 101, label: t!("Через 5 мин", "In 5 min", ar: "بعد 5 دقائق", ja: "5分後", pt: "Em 5 min", zh: "5 分钟后", es: "En 5 min", de: "In 5 Min.", fr: "Dans 5 min", tr: "5 dk sonra", tw: "5 分鐘後", ko: "5분 후", uk: "Через 5 хв"), color: None },
-        Button { id: 102, label: t!("Через 1 час", "In 1 hour", ar: "بعد ساعة واحدة", ja: "1時間後", pt: "Em 1 hora", zh: "1 小时后", es: "En 1 hora", de: "In 1 Std.", fr: "Dans 1 h", tr: "1 saat sonra", tw: "1 小時後", ko: "1시간 후", uk: "Через 1 годину"), color: None },
-        Button { id: 103, label: t!("Завтра", "Tomorrow", ar: "غدًا", ja: "明日", pt: "Amanhã", zh: "明天", es: "Mañana", de: "Morgen", fr: "Demain", tr: "Yarın", tw: "明天", ko: "내일", uk: "Завтра"), color: None },
-        Button { id: 104, label: t!("Готово", "Done", ar: "تم", ja: "完了", pt: "Concluído", zh: "完成", es: "Listo", de: "Erledigt", fr: "Terminé", tr: "Tamam", tw: "完成", ko: "완료", uk: "Готово"), color: Some((pal().accent, on_accent())) },
+        Button { id: 101, label: t!("Через 5 мин", "In 5 min", ar: "بعد 5 دقائق", ja: "5分後", pt: "Em 5 min", zh: "5 分钟后", es: "En 5 min", de: "In 5 Min.", fr: "Dans 5 min", tr: "5 dk sonra", tw: "5 分鐘後", ko: "5분 후", uk: "Через 5 хв", pl: "Za 5 min"), color: None },
+        Button { id: 102, label: t!("Через 1 час", "In 1 hour", ar: "بعد ساعة واحدة", ja: "1時間後", pt: "Em 1 hora", zh: "1 小时后", es: "En 1 hora", de: "In 1 Std.", fr: "Dans 1 h", tr: "1 saat sonra", tw: "1 小時後", ko: "1시간 후", uk: "Через 1 годину", pl: "Za 1 godzinę"), color: None },
+        Button { id: 103, label: t!("Завтра", "Tomorrow", ar: "غدًا", ja: "明日", pt: "Amanhã", zh: "明天", es: "Mañana", de: "Morgen", fr: "Demain", tr: "Yarın", tw: "明天", ko: "내일", uk: "Завтра", pl: "Jutro"), color: None },
+        Button { id: 104, label: t!("Готово", "Done", ar: "تم", ja: "完了", pt: "Concluído", zh: "完成", es: "Listo", de: "Erledigt", fr: "Terminé", tr: "Tamam", tw: "完成", ko: "완료", uk: "Готово", pl: "Gotowe"), color: Some((pal().accent, on_accent())) },
     ];
     let title = word();
     match unsafe { crate::ask_choice(std::ptr::null_mut(), ("\u{EA8F}", pal().accent), title, &lines.join("\n"), &buttons) } {
@@ -223,7 +223,7 @@ fn tell_missed(n: When) -> When {
         lines.drain(..more); // the latest ones
         lines.push(format!("+{more}"));
     }
-    let title = t!("Пропущенные напоминания", "Missed reminders", ar: "التذكيرات الفائتة", ja: "見逃したリマインダー", pt: "Lembretes perdidos", zh: "错过的提醒", es: "Recordatorios perdidos", de: "Verpasste Erinnerungen", fr: "Rappels manqués", tr: "Kaçırılan anımsatıcılar", tw: "錯過的提醒", ko: "놓친 알림", uk: "Пропущені нагадування");
+    let title = t!("Пропущенные напоминания", "Missed reminders", ar: "التذكيرات الفائتة", ja: "見逃したリマインダー", pt: "Lembretes perdidos", zh: "错过的提醒", es: "Recordatorios perdidos", de: "Verpasste Erinnerungen", fr: "Rappels manqués", tr: "Kaçırılan anımsatıcılar", tw: "錯過的提醒", ko: "놓친 알림", uk: "Пропущені нагадування", pl: "Pominięte przypomnienia");
     crate::notif::FRESH.lock().unwrap().push(crate::notif::Note { id: 0, aumid: String::new(), app: title.into(), text: lines.join("\n") });
     unsafe { windows_sys::Win32::UI::WindowsAndMessaging::PostMessageW(crate::BAR.load(Relaxed) as _, crate::TOAST, 0, 0) };
     n

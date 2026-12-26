@@ -44,7 +44,7 @@ pub fn layout(set: &Settings) -> (Vec<Item>, i32) {
             let show = o.key == "show";
             add(What::Set(o), ROW);
             if show {
-                add(What::Note(t!("Исполнитель и название песни отправляются на lrclib.net", "Artist and title of each song go to lrclib.net", ja: "曲のアーティストと曲名は lrclib.net に送信されます", pt: "O artista e o título de cada música vão para lrclib.net", zh: "每首歌的歌手和歌名会发送到 lrclib.net", cs: "Interpret a název každé skladby se posílají na lrclib.net", es: "El artista y el título de cada canción se envían a lrclib.net", de: "Interpret und Titel jedes Lieds gehen an lrclib.net", fr: "L’artiste et le titre de chaque chanson sont envoyés à lrclib.net", tr: "Her şarkının sanatçısı ve adı lrclib.net’e gönderilir", tw: "每首歌的歌手和歌名會傳送到 lrclib.net", ko: "각 노래의 아티스트와 제목이 lrclib.net으로 전송됩니다", uk: "Виконавець і назва кожної пісні надсилаються на lrclib.net")), NOTE);
+                add(What::Note(t!("Исполнитель и название песни отправляются на lrclib.net", "Artist and title of each song go to lrclib.net", ja: "曲のアーティストと曲名は lrclib.net に送信されます", pt: "O artista e o título de cada música vão para lrclib.net", zh: "每首歌的歌手和歌名会发送到 lrclib.net", cs: "Interpret a název každé skladby se posílají na lrclib.net", es: "El artista y el título de cada canción se envían a lrclib.net", de: "Interpret und Titel jedes Lieds gehen an lrclib.net", fr: "L’artiste et le titre de chaque chanson sont envoyés à lrclib.net", tr: "Her şarkının sanatçısı ve adı lrclib.net’e gönderilir", tw: "每首歌的歌手和歌名會傳送到 lrclib.net", ko: "각 노래의 아티스트와 제목이 lrclib.net으로 전송됩니다", uk: "Виконавець і назва кожної пісні надсилаються на lrclib.net", pl: "Wykonawca i tytuł każdego utworu są wysyłane do lrclib.net")), NOTE);
             }
         }
     }
@@ -107,9 +107,9 @@ impl Win {
                 What::File | What::Restore => {
                     c.frame(a, round, p.line, fill, 1.0);
                     let name = if matches!(item.what, What::File) {
-                        t!("Открыть файл", "Open the file", ja: "ファイルを開く", pt: "Abrir o arquivo", zh: "打开文件", cs: "Otevřít soubor", es: "Abrir el archivo", de: "Datei öffnen", fr: "Ouvrir le fichier", tr: "Dosyayı aç", tw: "開啟檔案", ko: "파일 열기", uk: "Відкрити файл")
+                        t!("Открыть файл", "Open the file", ja: "ファイルを開く", pt: "Abrir o arquivo", zh: "打开文件", cs: "Otevřít soubor", es: "Abrir el archivo", de: "Datei öffnen", fr: "Ouvrir le fichier", tr: "Dosyayı aç", tw: "開啟檔案", ko: "파일 열기", uk: "Відкрити файл", pl: "Otwórz plik")
                     } else {
-                        t!("Сбросить", "Restore defaults", ja: "既定に戻す", pt: "Restaurar padrões", zh: "恢复默认", cs: "Obnovit výchozí", es: "Restablecer valores", de: "Standard wiederherstellen", fr: "Rétablir par défaut", tr: "Varsayılana dön", tw: "還原預設值", ko: "기본값 복원", uk: "Скинути")
+                        t!("Сбросить", "Restore defaults", ja: "既定に戻す", pt: "Restaurar padrões", zh: "恢复默认", cs: "Obnovit výchozí", es: "Restablecer valores", de: "Standard wiederherstellen", fr: "Rétablir par défaut", tr: "Varsayılana dön", tw: "還原預設值", ko: "기본값 복원", uk: "Скинути", pl: "Przywróć domyślne")
                     };
                     let m = text(name, 13, 400, a);
                     c.put(&m, (a.x + (a.w - m.w) / 2) as f32, a.y as f32, p.text, |_, _| 1.0);

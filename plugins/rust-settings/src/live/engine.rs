@@ -203,13 +203,13 @@ pub fn open_engine() {
 /// With Wallpaper Engine: it plays everything, and its own window has the settings of each wallpaper.
 pub(super) fn engine_rows(mut rows: Vec<Row>, exe: &Path) -> Vec<Row> {
     if displays().len() > 1 {
-        rows.push(Row::Cycle(t!("Экран", "Display", ar: "العرض", ja: "ディスプレイ", pt: "Tela", zh: "显示器", es: "Pantalla", de: "Bildschirm", fr: "Écran", tr: "Ekran", tw: "顯示器", ko: "디스플레이", uk: "Екран").into(), screen_text, Op::LiveScreen));
+        rows.push(Row::Cycle(t!("Экран", "Display", ar: "العرض", ja: "ディスプレイ", pt: "Tela", zh: "显示器", es: "Pantalla", de: "Bildschirm", fr: "Écran", tr: "Ekran", tw: "顯示器", ko: "디스플레이", uk: "Екран", pl: "Ekran").into(), screen_text, Op::LiveScreen));
     }
-    rows.push(Row::Item(t!("Открыть Wallpaper Engine", "Open Wallpaper Engine", ar: "فتح Wallpaper Engine", ja: "Wallpaper Engine を開く", pt: "Abrir o Wallpaper Engine", zh: "打开 Wallpaper Engine", es: "Abrir Wallpaper Engine", de: "Wallpaper Engine öffnen", fr: "Ouvrir Wallpaper Engine", tr: "Wallpaper Engine'i aç", tw: "開啟 Wallpaper Engine", ko: "Wallpaper Engine 열기", uk: "Відкрити Wallpaper Engine").into(), String::new(), Cmd::Engine));
-    rows.push(Row::Item(t!("Выключить живые обои", "Turn live wallpaper off", ar: "إيقاف تشغيل الخلفية الحية", ja: "ライブ壁紙をオフにする", pt: "Desativar plano de fundo animado", zh: "关闭动态壁纸", es: "Desactivar el fondo animado", de: "Live-Hintergrund ausschalten", fr: "Désactiver le fond animé", tr: "Canlı duvar kâğıdını kapat", tw: "關閉動態桌布", ko: "라이브 배경 화면 끄기", uk: "Вимкнути живі шпалери").into(), String::new(), Cmd::LiveOff));
+    rows.push(Row::Item(t!("Открыть Wallpaper Engine", "Open Wallpaper Engine", ar: "فتح Wallpaper Engine", ja: "Wallpaper Engine を開く", pt: "Abrir o Wallpaper Engine", zh: "打开 Wallpaper Engine", es: "Abrir Wallpaper Engine", de: "Wallpaper Engine öffnen", fr: "Ouvrir Wallpaper Engine", tr: "Wallpaper Engine'i aç", tw: "開啟 Wallpaper Engine", ko: "Wallpaper Engine 열기", uk: "Відкрити Wallpaper Engine", pl: "Otwórz Wallpaper Engine").into(), String::new(), Cmd::Engine));
+    rows.push(Row::Item(t!("Выключить живые обои", "Turn live wallpaper off", ar: "إيقاف تشغيل الخلفية الحية", ja: "ライブ壁紙をオフにする", pt: "Desativar plano de fundo animado", zh: "关闭动态壁纸", es: "Desactivar el fondo animado", de: "Live-Hintergrund ausschalten", fr: "Désactiver le fond animé", tr: "Canlı duvar kâğıdını kapat", tw: "關閉動態桌布", ko: "라이브 배경 화면 끄기", uk: "Вимкнути живі шпалери", pl: "Wyłącz animowaną tapetę").into(), String::new(), Cmd::LiveOff));
     let own = own_dir().map(|d| own(&d)).unwrap_or_default();
     if !own.is_empty() {
-        rows.push(Row::Header(t!("Ваши видео", "Your videos", ar: "مقاطع الفيديو الخاصة بك", ja: "自分の動画", pt: "Seus vídeos", zh: "你的视频", es: "Tus vídeos", de: "Eigene Videos", fr: "Vos vidéos", tr: "Videolarınız", tw: "你的影片", ko: "내 동영상", uk: "Ваші відео").into()));
+        rows.push(Row::Header(t!("Ваши видео", "Your videos", ar: "مقاطع الفيديو الخاصة بك", ja: "自分の動画", pt: "Seus vídeos", zh: "你的视频", es: "Tus vídeos", de: "Eigene Videos", fr: "Vos vidéos", tr: "Videolarınız", tw: "你的影片", ko: "내 동영상", uk: "Ваші відео", pl: "Twoje filmy").into()));
         super::grid(&mut rows, own);
     }
     rows.push(Row::Header("Wallpaper Engine".into()));

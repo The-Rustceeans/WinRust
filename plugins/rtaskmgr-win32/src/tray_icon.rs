@@ -81,9 +81,7 @@ pub(crate) fn render_cpu_meter_bgra(size: usize, percent: f32) -> Vec<u8> {
 /// Локализованная подсказка значка в трее с текущей загрузкой ЦП.
 pub(crate) fn tray_tooltip(cpu_pct: f32) -> String {
     let pct = rounded_percent(cpu_pct);
-    tf!(
-        "Диспетчер задач (Rust) — ЦП: {}%",
-        "Task Manager (Rust) — CPU: {}%",
+    tf!("Диспетчер задач (Rust) — ЦП: {}%", "Task Manager (Rust) — CPU: {}%",
         ja: "タスク マネージャー (Rust) — CPU: {}%",
         pt: "Gerenciador de Tarefas (Rust) — CPU: {}%",
         zh: "任务管理器（Rust）— CPU：{}%",
@@ -94,7 +92,7 @@ pub(crate) fn tray_tooltip(cpu_pct: f32) -> String {
         tr: "Görev Yöneticisi (Rust) — CPU: %{}",
         tw: "工作管理員（Rust）— CPU：{}%",
         ko: "작업 관리자 (Rust) — CPU: {}%",
-        uk: "Диспетчер завдань (Rust) — ЦП: {}%",
+        uk: "Диспетчер завдань (Rust) — ЦП: {}%", pl: "Menedżer zadań (Rust) — CPU: {}%",
         pct
     )
 }

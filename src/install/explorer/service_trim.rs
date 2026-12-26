@@ -58,7 +58,7 @@ pub(super) fn trim_write((key, name): Dword<'_>, value: u32) -> Result<(), Strin
         return Err(trim_registry_error(key, name, code));
     }
     if trim_read((key, name))? != Some(value) {
-        return Err(tf!("{key}: не удалось подтвердить запись {name}", "{key}: could not verify the write to {name}", ar: "{key}: تعذر التحقق من الكتابة إلى {name}", ja: "{key}: {name} への書き込みを確認できませんでした", pt: "{key}: não foi possível verificar a gravação em {name}", zh: "{key}：无法确认对 {name} 的写入", es: "{key}: no se pudo verificar la escritura en {name}", de: "{key}: Schreibvorgang auf {name} konnte nicht überprüft werden", fr: "{key} : impossible de vérifier l’écriture de {name}", tr: "{key}: yazma işlemi tamamlanamadı {name}", tw: "{key}：無法驗證寫入至 {name} 的結果", uk: "{key}: не вдалося підтвердити запис {name}"));
+        return Err(tf!("{key}: не удалось подтвердить запись {name}", "{key}: could not verify the write to {name}", ar: "{key}: تعذر التحقق من الكتابة إلى {name}", ja: "{key}: {name} への書き込みを確認できませんでした", pt: "{key}: não foi possível verificar a gravação em {name}", zh: "{key}：无法确认对 {name} 的写入", es: "{key}: no se pudo verificar la escritura en {name}", de: "{key}: Schreibvorgang auf {name} konnte nicht überprüft werden", fr: "{key} : impossible de vérifier l’écriture de {name}", tr: "{key}: yazma işlemi tamamlanamadı {name}", tw: "{key}：無法驗證寫入至 {name} 的結果", uk: "{key}: не вдалося підтвердити запис {name}", pl: "{key}: nie można zweryfikować zapisu do {name}"));
     }
     Ok(())
 }
@@ -66,7 +66,7 @@ pub(super) fn trim_write((key, name): Dword<'_>, value: u32) -> Result<(), Strin
 fn write_service_start(name: &str, start: u32) -> Result<(), ServiceError> {
     change_start(name, start)?;
     if trim_read_err((&svc_key(name), "Start"))? != Some(start) {
-        return Err(ServiceError::other(tf!("{name}: не удалось подтвердить тип запуска", "{name}: could not verify the startup mode", ar: "{name}: تعذر التحقق من وضع بدء التشغيل", es: "{name}: no se pudo comprobar el tipo de inicio", de: "{name}: Starttyp konnte nicht überprüft werden", fr: "{name} : impossible de vérifier le mode de démarrage", tr: "{name}: başlangıç modu doğrulanamadı", tw: "{name}：無法驗證啟動模式", uk: "{name}: не вдалося підтвердити тип запуску")));
+        return Err(ServiceError::other(tf!("{name}: не удалось подтвердить тип запуска", "{name}: could not verify the startup mode", ar: "{name}: تعذر التحقق من وضع بدء التشغيل", es: "{name}: no se pudo comprobar el tipo de inicio", de: "{name}: Starttyp konnte nicht überprüft werden", fr: "{name} : impossible de vérifier le mode de démarrage", tr: "{name}: başlangıç modu doğrulanamadı", tw: "{name}：無法驗證啟動模式", uk: "{name}: не вдалося підтвердити тип запуску", pl: "{name}: nie można zweryfikować trybu uruchamiania")));
     }
     Ok(())
 }
@@ -107,12 +107,11 @@ impl ServiceOps for WinServiceOps {
     }
 
     fn invalid_saved_state(&self, name: &str, value: u32) -> String {
-        tf!("{name}: неверное сохранённое состояние {value}",
-            "{name}: invalid saved service state {value}", ar: "{name}: حالة خدمة محفوظة غير صالحة {value}", es: "{name}: estado guardado del servicio no válido {value}", de: "{name}: ungültiger gespeicherter Dienstzustand {value}", fr: "{name} : état de service enregistré invalide {value}", tr: "{name}: geçersiz kayıtlı hizmet durumu {value}", tw: "{name}：已儲存的服務狀態 {value} 無效", uk: "{name}: неприпустимий збережений стан {value}")
+        tf!("{name}: неверное сохранённое состояние {value}", "{name}: invalid saved service state {value}", ar: "{name}: حالة خدمة محفوظة غير صالحة {value}", es: "{name}: estado guardado del servicio no válido {value}", de: "{name}: ungültiger gespeicherter Dienstzustand {value}", fr: "{name} : état de service enregistré invalide {value}", tr: "{name}: geçersiz kayıtlı hizmet durumu {value}", tw: "{name}：已儲存的服務狀態 {value} 無效", uk: "{name}: неприпустимий збережений стан {value}", pl: "{name}: nieprawidłowy zapisany stan usługi {value}")
     }
 
     fn protected_service_skipped(&self, _name: &str) -> String {
-        t!("защищённая служба пропущена", "protected service was skipped", ar: "تم تخطي خدمة محمية", ja: "保護されたサービスをスキップしました", pt: "serviço protegido ignorado", zh: "已跳过受保护的服务", cs: "chráněná služba byla přeskočena", es: "se omitió el servicio protegido", de: "geschützter Dienst wurde übersprungen", fr: "service protégé ignoré", tr: "korumalı hizmet atlandı", tw: "已略過受保護的服務", ko: "보호된 서비스를 건너뛰었습니다", uk: "захищену службу пропущено").into()
+        t!("защищённая служба пропущена", "protected service was skipped", ar: "تم تخطي خدمة محمية", ja: "保護されたサービスをスキップしました", pt: "serviço protegido ignorado", zh: "已跳过受保护的服务", cs: "chráněná služba byla přeskočena", es: "se omitió el servicio protegido", de: "geschützter Dienst wurde übersprungen", fr: "service protégé ignoré", tr: "korumalı hizmet atlandı", tw: "已略過受保護的服務", ko: "보호된 서비스를 건너뛰었습니다", uk: "захищену службу пропущено", pl: "chroniona usługa została pominięta").into()
     }
 }
 
@@ -155,10 +154,7 @@ pub(super) fn restore_service_trim() -> Result<(), String> {
         return Err(errors.join("; "));
     }
     if !restored && rx_dir().join("rust-explorer.exe").is_file() {
-        WARN.lock().unwrap().push(t!(
-            "исходные настройки служб не сохранены; текущие значения оставлены как есть",
-            "no service settings were backed up; the current values were left in place", ar: "لم تُنسخ إعدادات أي خدمة احتياطيًا؛ وبقيت القيم الحالية كما هي", ja: "サービス設定のバックアップがありません。現在の値はそのままにしました", pt: "nenhuma configuração de serviço foi salva em backup; os valores atuais foram mantidos", zh: "未备份服务设置；已保留当前值", es: "no se guardó copia de la configuración de los servicios; se dejaron los valores actuales", de: "Es wurden keine Dienst-Einstellungen gesichert; die aktuellen Werte bleiben unverändert", fr: "aucun paramètre de service n’a été sauvegardé ; les valeurs actuelles ont été conservées", tr: "hiçbir hizmet ayarı yedeklenmedi; mevcut değerler olduğu gibi bırakıldı", tw: "未備份任何服務設定；已保留目前的值", uk: "початкові налаштування служб не збережено; поточні значення залишено як є"
-        ).into());
+        WARN.lock().unwrap().push(t!("исходные настройки служб не сохранены; текущие значения оставлены как есть", "no service settings were backed up; the current values were left in place", ar: "لم تُنسخ إعدادات أي خدمة احتياطيًا؛ وبقيت القيم الحالية كما هي", ja: "サービス設定のバックアップがありません。現在の値はそのままにしました", pt: "nenhuma configuração de serviço foi salva em backup; os valores atuais foram mantidos", zh: "未备份服务设置；已保留当前值", es: "no se guardó copia de la configuración de los servicios; se dejaron los valores actuales", de: "Es wurden keine Dienst-Einstellungen gesichert; die aktuellen Werte bleiben unverändert", fr: "aucun paramètre de service n’a été sauvegardé ; les valeurs actuelles ont été conservées", tr: "hiçbir hizmet ayarı yedeklenmedi; mevcut değerler olduğu gibi bırakıldı", tw: "未備份任何服務設定；已保留目前的值", uk: "початкові налаштування служб не збережено; поточні значення залишено як є", pl: "nie utworzono kopii zapasowej ustawień usługi; obecne wartości zostały zachowane").into());
     }
     Ok(())
 }

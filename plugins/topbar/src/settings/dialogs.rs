@@ -62,7 +62,7 @@ pub(crate) unsafe fn pick_file(owner: HWND, save: bool, filter_text: &str, exten
 /// A small message under the saved looks' own name (what the import and the export tell the user).
 unsafe fn look_msg(text: &str, flags: u32) {
     use windows_sys::Win32::UI::WindowsAndMessaging::MessageBoxW;
-    MessageBoxW(WIN.get(), wide(text).as_ptr(), wide(t!("Сохранённые виды", "Saved looks", ar: "المظاهر المحفوظة", ja: "保存した外観", pt: "Aparências salvas", zh: "已保存的外观", es: "Aspectos guardados", de: "Gespeicherte Designs", fr: "Apparences enregistrées", tr: "Kayıtlı görünümler", tw: "已儲存的外觀", ko: "저장된 모양", uk: "Збережені вигляди")).as_ptr(), flags);
+    MessageBoxW(WIN.get(), wide(text).as_ptr(), wide(t!("Сохранённые виды", "Saved looks", ar: "المظاهر المحفوظة", ja: "保存した外観", pt: "Aparências salvas", zh: "已保存的外观", es: "Aspectos guardados", de: "Gespeicherte Designs", fr: "Apparences enregistrées", tr: "Kayıtlı görünümler", tw: "已儲存的外觀", ko: "저장된 모양", uk: "Збережені вигляди", pl: "Zapisane wyglądy")).as_ptr(), flags);
 }
 
 /// Writes every saved look to one text file (the same lines `themes.txt` carries), so the set travels between
@@ -70,12 +70,12 @@ unsafe fn look_msg(text: &str, flags: u32) {
 pub(super) unsafe fn export_looks() {
     let list = i18n::style::themes();
     if list.is_empty() {
-        look_msg(t!("Пока нечего экспортировать — сохраните вид", "Nothing to export yet — save a look first", ar: "لا شيء لتصديره بعد — احفظ مظهرًا أولًا", ja: "まだ書き出すものがありません — 外観を保存してください", pt: "Nada para exportar ainda — salve uma aparência primeiro", zh: "暂无可导出的内容——请先保存外观", es: "Nada que exportar todavía — guarda un aspecto primero", de: "Noch nichts zu exportieren — speichern Sie zuerst ein Design", fr: "Rien à exporter pour l'instant — enregistrez d'abord une apparence", tr: "Henüz aktarılacak bir şey yok — önce bir görünüm kaydet", tw: "尚無可匯出的內容——請先儲存外觀", ko: "아직 내보낼 것이 없습니다 — 먼저 모양을 저장하세요", uk: "Поки що нічого експортувати — спершу збережіть вигляд"), windows_sys::Win32::UI::WindowsAndMessaging::MB_ICONINFORMATION);
+        look_msg(t!("Пока нечего экспортировать — сохраните вид", "Nothing to export yet — save a look first", ar: "لا شيء لتصديره بعد — احفظ مظهرًا أولًا", ja: "まだ書き出すものがありません — 外観を保存してください", pt: "Nada para exportar ainda — salve uma aparência primeiro", zh: "暂无可导出的内容——请先保存外观", es: "Nada que exportar todavía — guarda un aspecto primero", de: "Noch nichts zu exportieren — speichern Sie zuerst ein Design", fr: "Rien à exporter pour l'instant — enregistrez d'abord une apparence", tr: "Henüz aktarılacak bir şey yok — önce bir görünüm kaydet", tw: "尚無可匯出的內容——請先儲存外觀", ko: "아직 내보낼 것이 없습니다 — 먼저 모양을 저장하세요", uk: "Поки що нічого експортувати — спершу збережіть вигляд", pl: "Nie ma jeszcze nic do wyeksportowania — najpierw zapisz wygląd"), windows_sys::Win32::UI::WindowsAndMessaging::MB_ICONINFORMATION);
         return;
     }
     let Some(path) = ask_look_file(true) else { return };
     if std::fs::write(&path, i18n::style::themes_text(&list)).is_err() {
-        look_msg(t!("Не удалось записать файл", "Could not write the file", ar: "تعذّرت كتابة الملف", ja: "ファイルを書き込めませんでした", pt: "Não foi possível gravar o arquivo", zh: "无法写入文件", es: "No se pudo escribir el archivo", de: "Die Datei konnte nicht geschrieben werden", fr: "Impossible d'écrire le fichier", tr: "Dosya yazılamadı", tw: "無法寫入檔案", ko: "파일을 쓸 수 없습니다", uk: "Не вдалося записати файл"), windows_sys::Win32::UI::WindowsAndMessaging::MB_ICONWARNING);
+        look_msg(t!("Не удалось записать файл", "Could not write the file", ar: "تعذّرت كتابة الملف", ja: "ファイルを書き込めませんでした", pt: "Não foi possível gravar o arquivo", zh: "无法写入文件", es: "No se pudo escribir el archivo", de: "Die Datei konnte nicht geschrieben werden", fr: "Impossible d'écrire le fichier", tr: "Dosya yazılamadı", tw: "無法寫入檔案", ko: "파일을 쓸 수 없습니다", uk: "Не вдалося записати файл", pl: "Nie udało się zapisać pliku"), windows_sys::Win32::UI::WindowsAndMessaging::MB_ICONWARNING);
     }
 }
 
@@ -84,7 +84,7 @@ pub(super) unsafe fn export_looks() {
 pub(super) unsafe fn import_looks() {
     let Some(path) = ask_look_file(false) else { return };
     let Ok(bytes) = std::fs::read(&path) else {
-        look_msg(t!("Не удалось прочитать файл", "Could not read the file", ar: "تعذّرت قراءة الملف", ja: "ファイルを読み込めませんでした", pt: "Não foi possível ler o arquivo", zh: "无法读取文件", es: "No se pudo leer el archivo", de: "Die Datei konnte nicht gelesen werden", fr: "Impossible de lire le fichier", tr: "Dosya okunamadı", tw: "無法讀取檔案", ko: "파일을 읽을 수 없습니다", uk: "Не вдалося прочитати файл"), windows_sys::Win32::UI::WindowsAndMessaging::MB_ICONWARNING);
+        look_msg(t!("Не удалось прочитать файл", "Could not read the file", ar: "تعذّرت قراءة الملف", ja: "ファイルを読み込めませんでした", pt: "Não foi possível ler o arquivo", zh: "无法读取文件", es: "No se pudo leer el archivo", de: "Die Datei konnte nicht gelesen werden", fr: "Impossible de lire le fichier", tr: "Dosya okunamadı", tw: "無法讀取檔案", ko: "파일을 읽을 수 없습니다", uk: "Не вдалося прочитати файл", pl: "Nie udało się odczytać pliku"), windows_sys::Win32::UI::WindowsAndMessaging::MB_ICONWARNING);
         return;
     };
     // UTF-8, or the UTF-16 a Notepad "Unicode" save leaves (a byte order mark says which)
@@ -111,7 +111,7 @@ pub(super) unsafe fn import_looks() {
         }
     }
     if added == 0 {
-        look_msg(t!("В файле нет новых видов", "No new looks in the file", ar: "لا توجد مظاهر جديدة في الملف", ja: "ファイルに新しい外観はありません", pt: "Nenhuma aparência nova no arquivo", zh: "文件中没有新外观", es: "No hay aspectos nuevos en el archivo", de: "Keine neuen Designs in der Datei", fr: "Aucune nouvelle apparence dans le fichier", tr: "Dosyada yeni görünüm yok", tw: "檔案中沒有新外觀", ko: "파일에 새로운 모양이 없습니다", uk: "У файлі немає нових оформлень"), windows_sys::Win32::UI::WindowsAndMessaging::MB_ICONINFORMATION);
+        look_msg(t!("В файле нет новых видов", "No new looks in the file", ar: "لا توجد مظاهر جديدة في الملف", ja: "ファイルに新しい外観はありません", pt: "Nenhuma aparência nova no arquivo", zh: "文件中没有新外观", es: "No hay aspectos nuevos en el archivo", de: "Keine neuen Designs in der Datei", fr: "Aucune nouvelle apparence dans le fichier", tr: "Dosyada yeni görünüm yok", tw: "檔案中沒有新外觀", ko: "파일에 새로운 모양이 없습니다", uk: "У файлі немає нових оформлень", pl: "Brak nowych wyglądów w pliku"), windows_sys::Win32::UI::WindowsAndMessaging::MB_ICONINFORMATION);
     } else {
         i18n::style::save_themes(&list);
         relook(false);

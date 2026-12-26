@@ -24,6 +24,7 @@ pub(crate) fn search_placeholder_for(l: Lang) -> &'static str {
         Lang::Ko => "이름, 게시자 또는 PID를 입력하여 검색",
         Lang::Uk => "Введіть назву, видавця або PID для пошуку",
         Lang::Ar => "اكتب اسمًا أو ناشرًا أو PID للبحث",
+        Lang::Pl => "Wpisz nazwę, wydawcę lub PID, aby wyszukać",
     }
 }
 
@@ -43,6 +44,7 @@ pub(crate) fn search_short_placeholder_for(l: Lang) -> &'static str {
         Lang::Ko => "검색…",
         Lang::Uk => "Пошук…",
         Lang::Ar => "بحث…",
+        Lang::Pl => "Szukaj…",
     }
 }
 

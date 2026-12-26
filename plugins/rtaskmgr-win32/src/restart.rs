@@ -14,7 +14,7 @@ static BUSY: AtomicBool = AtomicBool::new(false);
 static FAILED: Mutex<Vec<String>> = Mutex::new(vec![]);
 
 pub fn label() -> &'static str {
-    t!("Перезапустить", "Restart", ar: "إعادة التشغيل", ja: "再起動", pt: "Reiniciar", zh: "重新启动", es: "Reiniciar", de: "Neu starten", fr: "Redémarrer", tr: "Yeniden başlat", tw: "重新啟動", ko: "다시 시작", uk: "Перезапустити")
+    t!("Перезапустить", "Restart", ar: "إعادة التشغيل", ja: "再起動", pt: "Reiniciar", zh: "重新启动", es: "Reiniciar", de: "Neu starten", fr: "Redémarrer", tr: "Yeniden başlat", tw: "重新啟動", ko: "다시 시작", uk: "Перезапустити", pl: "Uruchom ponownie")
 }
 
 /// What went wrong since the last call; the window's tick shows it.
@@ -62,7 +62,7 @@ pub fn start(row: &Row) -> bool {
 
 fn restart(pid: u32) -> Result<(), String> {
     let before = shells();
-    sys::end_and_wait(pid, 10_000).map_err(|e| tf!("Не удалось завершить Проводник: ошибка Win32 {e}", "Could not end Explorer: Win32 error {e}", ar: "تعذر إنهاء Explorer: خطأ Win32 {e}", ja: "エクスプローラーを終了できませんでした: Win32 エラー {e}", pt: "Não foi possível finalizar o Explorer: erro Win32 {e}", zh: "无法结束资源管理器：Win32 错误 {e}", es: "No se pudo finalizar el Explorador: error de Win32 {e}", de: "Explorer konnte nicht beendet werden: Win32-Fehler {e}", fr: "Impossible de terminer l’Explorateur : erreur Win32 {e}", tr: "Gezgin sonlandırılamadı: Win32 hatası {e}", tw: "無法結束檔案總管：Win32 錯誤 {e}", ko: "탐색기를 종료할 수 없습니다: Win32 오류 {e}", uk: "Не вдалося завершити Провідник: помилка Win32 {e}"))?;
+    sys::end_and_wait(pid, 10_000).map_err(|e| tf!("Не удалось завершить Проводник: ошибка Win32 {e}", "Could not end Explorer: Win32 error {e}", ar: "تعذر إنهاء Explorer: خطأ Win32 {e}", ja: "エクスプローラーを終了できませんでした: Win32 エラー {e}", pt: "Não foi possível finalizar o Explorer: erro Win32 {e}", zh: "无法结束资源管理器：Win32 错误 {e}", es: "No se pudo finalizar el Explorador: error de Win32 {e}", de: "Explorer konnte nicht beendet werden: Win32-Fehler {e}", fr: "Impossible de terminer l’Explorateur : erreur Win32 {e}", tr: "Gezgin sonlandırılamadı: Win32 hatası {e}", tw: "無法結束檔案總管：Win32 錯誤 {e}", ko: "탐색기를 종료할 수 없습니다: Win32 오류 {e}", uk: "Не вдалося завершити Провідник: помилка Win32 {e}", pl: "Nie można zamknąć Eksploratora: błąd Win32 {e}"))?;
     // Winlogon (AutoRestartShell) or rs-shell may bring it back first, and a second explorer.exe would only open a folder window
     if !wait(20, || came_back(&before, &shells())) {
         settings::mark_autostart_done(); // or the new shell runs the startup programs again
@@ -71,7 +71,7 @@ fn restart(pid: u32) -> Result<(), String> {
     if wait(150, settings::explorer_shell) {
         return Ok(());
     }
-    Err(t!("Проводник не запустился снова: введите explorer в «Запустить новую задачу»", "Explorer did not come back: enter explorer in 'Run new task'", ar: "لم يعد Explorer: أدخل explorer في «تشغيل مهمة جديدة»", ja: "エクスプローラーが再起動しませんでした。「新しいタスクの実行」に explorer と入力してください", pt: "O Explorer não voltou: digite explorer em 'Executar nova tarefa'", zh: "资源管理器未重新启动：请在「运行新任务」中输入 explorer", es: "El Explorador no volvió a iniciarse: escriba explorer en «Ejecutar nueva tarea»", de: "Explorer wurde nicht wieder gestartet: explorer unter „Neuen Task ausführen“ eingeben", fr: "L’Explorateur n’a pas redémarré : saisissez explorer dans « Exécuter une nouvelle tâche »", tr: "Gezgin yeniden başlamadı: 'Yeni görev çalıştır' alanına explorer yazın", tw: "檔案總管未重新啟動：請在「執行新工作」中輸入 explorer", ko: "탐색기가 다시 시작되지 않았습니다. '새 작업 실행'에 explorer를 입력하세요", uk: "Провідник не запустився знову: введіть explorer у «Запустити нове завдання»").into())
+    Err(t!("Проводник не запустился снова: введите explorer в «Запустить новую задачу»", "Explorer did not come back: enter explorer in 'Run new task'", ar: "لم يعد Explorer: أدخل explorer في «تشغيل مهمة جديدة»", ja: "エクスプローラーが再起動しませんでした。「新しいタスクの実行」に explorer と入力してください", pt: "O Explorer não voltou: digite explorer em 'Executar nova tarefa'", zh: "资源管理器未重新启动：请在「运行新任务」中输入 explorer", es: "El Explorador no volvió a iniciarse: escriba explorer en «Ejecutar nueva tarea»", de: "Explorer wurde nicht wieder gestartet: explorer unter „Neuen Task ausführen“ eingeben", fr: "L’Explorateur n’a pas redémarré : saisissez explorer dans « Exécuter une nouvelle tâche »", tr: "Gezgin yeniden başlamadı: 'Yeni görev çalıştır' alanına explorer yazın", tw: "檔案總管未重新啟動：請在「執行新工作」中輸入 explorer", ko: "탐색기가 다시 시작되지 않았습니다. '새 작업 실행'에 explorer를 입력하세요", uk: "Провідник не запустився знову: введіть explorer у «Запустити нове завдання»", pl: "Eksplorator nie wrócił: wpisz explorer w „Uruchom nowe zadanie”").into())
 }
 
 /// The shell Explorers of this session (an elevated task manager sees those of other users too).

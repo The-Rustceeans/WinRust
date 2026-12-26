@@ -56,8 +56,7 @@ impl Handle {
                 return Ok(state);
             }
             if Instant::now() >= deadline {
-                return Err(ServiceError::other(tf!("{name}: служба не достигла нужного состояния (код {state})",
-                    "{name}: service did not reach the expected state (status {state})", ar: "{name}: لم تصل الخدمة إلى الحالة المتوقعة (الحالة {state})", es: "{name}: el servicio no llegó al estado esperado (estado {state})", de: "{name}: Der Dienst hat den erwarteten Zustand nicht erreicht (Status {state})", fr: "{name} : le service n’a pas atteint l’état attendu (état {state})", tr: "{name}: hizmet beklenen duruma ulaşmadı (durum {state})", tw: "{name}：服務未達到預期狀態（狀態 {state}）", uk: "{name}: служба не досягла очікуваного стану (код {state})")));
+                return Err(ServiceError::other(tf!("{name}: служба не достигла нужного состояния (код {state})", "{name}: service did not reach the expected state (status {state})", ar: "{name}: لم تصل الخدمة إلى الحالة المتوقعة (الحالة {state})", es: "{name}: el servicio no llegó al estado esperado (estado {state})", de: "{name}: Der Dienst hat den erwarteten Zustand nicht erreicht (Status {state})", fr: "{name} : le service n’a pas atteint l’état attendu (état {state})", tr: "{name}: hizmet beklenen duruma ulaşmadı (durum {state})", tw: "{name}：服務未達到預期狀態（狀態 {state}）", uk: "{name}: служба не досягла очікуваного стану (код {state})", pl: "{name}: usługa nie osiągnęła oczekiwanego stanu (status {state})")));
             }
             thread::sleep(Duration::from_millis(250));
         }
@@ -98,8 +97,7 @@ pub(super) fn is_stopped(name: &str) -> Result<bool, ServiceError> {
 
 pub(super) fn current_state(name: &str) -> Result<ServiceState, ServiceError> {
     let status = settled_status(name)?;
-    ServiceState::from_status(status).ok_or_else(|| ServiceError::other(tf!("{name}: нельзя сохранить состояние службы (код {status})",
-        "{name}: cannot save the service state (status {status})", ar: "{name}: لا يمكن حفظ حالة الخدمة (الحالة {status})", es: "{name}: no se puede guardar el estado del servicio (estado {status})", de: "{name}: Der Dienstzustand kann nicht gespeichert werden (Status {status})", fr: "{name} : impossible d’enregistrer l’état du service (état {status})", tr: "{name}: hizmet durumunu kaydedilemiyor (durum {status})", tw: "{name}：無法儲存服務狀態（狀態 {status}）", uk: "{name}: не можна зберегти стан служби (код {status})")))
+    ServiceState::from_status(status).ok_or_else(|| ServiceError::other(tf!("{name}: нельзя сохранить состояние службы (код {status})", "{name}: cannot save the service state (status {status})", ar: "{name}: لا يمكن حفظ حالة الخدمة (الحالة {status})", es: "{name}: no se puede guardar el estado del servicio (estado {status})", de: "{name}: Der Dienstzustand kann nicht gespeichert werden (Status {status})", fr: "{name} : impossible d’enregistrer l’état du service (état {status})", tr: "{name}: hizmet durumunu kaydedilemiyor (durum {status})", tw: "{name}：無法儲存服務狀態（狀態 {status}）", uk: "{name}: не можна зберегти стан служби (код {status})", pl: "{name}: nie można zapisać stanu usługi (status {status})")))
 }
 
 pub(super) fn change_start(name: &str, start: u32) -> Result<(), ServiceError> {
