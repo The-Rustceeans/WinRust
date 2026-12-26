@@ -44,7 +44,7 @@ fn a_sections_reset_covers_the_options_its_rows_set() {
     let reset = include_str!("reset.rs");
     // one section's arm of `reset_section`: from its number to the next one's
     let arm = |n: usize| reset.split(&format!("\n        {n} => ")).nth(1).unwrap().split(&format!("\n        {} => ", n + 1)).next().unwrap();
-    let missed: Vec<&str> = [(0, "FlatBar"), (2, "NavigationIconPx"), (3, "NoStartSearch"), (3, "StartWin7"), (3, "StartRecent"), (3, "HideStartPower"), (3, "NoBarHibernate"), (3, "NoDeviceBattery"), (4, "DragCancel"), (4, "NoEmoji"), (4, "NoVolKeys"), (4, "WheelVolIcon"), (5, "IslandRest"), (6, "RecNoSound"), (2, "HideSlide"), (2, "StartLogo"), (3, "ClassicFlyouts"), (10, "CalClock"), (10, "CalNoReminders"), (10, "CalNoNotifs")]
+    let missed: Vec<&str> = [(0, "FlatBar"), (2, "NavigationIconPx"), (3, "NoStartSearch"), (3, "StartWin7"), (3, "StartRecent"), (3, "HideStartPower"), (3, "NoBarHibernate"), (3, "NoDeviceBattery"), (4, "DragCancel"), (4, "NoEmoji"), (4, "NoVolKeys"), (4, "WheelVolIcon"), (5, "IslandRest"), (5, "IslandOpacity"), (6, "RecNoSound"), (2, "HideSlide"), (2, "StartLogo"), (3, "ClassicFlyouts"), (10, "CalClock"), (10, "CalNoReminders"), (10, "CalNoNotifs")]
         .into_iter()
         .filter(|&(s, o)| !arm(s).contains(&format!("Opt::{o}")))
         .map(|(_, o)| o)
@@ -269,4 +269,13 @@ fn bar_hibernate_option_has_stable_filename_and_settings_row() {
     let buttons = unsafe { rows(3) };
     let row = buttons.iter().find(|r| r.label == "Кнопка гибернации на панели").expect("missing bar hibernate toggle");
     assert!(matches!(row.kind, Kind::Toggle(_)));
+}
+
+#[test]
+fn island_opacity_option_and_choices_stay_consistent() {
+    assert_eq!(crate::OPTS[Opt::IslandOpacity as usize].1, "topbar-island-opacity.txt");
+    let page = unsafe { rows(5) };
+    let row = page.iter().find(|r| r.label == "Непрозрачность острова").expect("island opacity picker");
+    let Kind::Choice(values, _) = &row.kind else { panic!("expected island opacity choices") };
+    assert_eq!(values, &["Как у панели", "100 %", "85 %", "70 %", "55 %", "40 %", "0 %"]);
 }

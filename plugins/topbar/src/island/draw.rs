@@ -2,6 +2,54 @@
 
 use super::*;
 
+/// Decodes `Opt::IslandOpacity`: `0` follows the taskbar, `1..=101` is an explicit `0..=100`%.
+pub(crate) fn decode_island_opacity(raw: u32) -> Option<u8> {
+    raw.checked_sub(1).map(|v| v.min(100) as u8)
+}
+
+/// Encodes an explicit opacity (`Some(0..=100)`) or "Follow taskbar" (`None` -> `0`) for `Opt::IslandOpacity`.
+pub(crate) fn encode_island_opacity(pct: Option<u8>) -> u32 {
+    pct.map_or(0, |v| v.min(100) as u32 + 1)
+}
+
+/// Resolves Dynamic Island opacity (`0..=100`) from taskbar opacity and `Opt::IslandOpacity`.
+/// Unset (`0`) keeps the legacy behavior: follows `bar_opacity` (floored at 40% so a clear bar does not hide
+/// the island), or 100% in the macOS/Oxid style. Explicit values (`1..=101`) apply verbatim in every style.
+pub(crate) fn resolve_island_opacity(bar_opacity: u8, island_opt: u32, is_mac: bool) -> u8 {
+    match decode_island_opacity(island_opt) {
+        Some(explicit) => explicit,
+        None if is_mac => 100,
+        None => bar_opacity.clamp(40, 100),
+    }
+}
+
+/// Converts an opacity percent (`0..=100`) to a byte alpha (`0..=255`).
+pub(crate) fn opacity_to_alpha(pct: u8) -> u8 {
+    ((pct.min(100) as u32 * 255 + 50) / 100) as u8
+}
+
+/// Applies pill mask coverage (`mask`) and animation fade (`anim_alpha`) on top of background/foreground
+/// compositing (`bg_alpha < 255` fades only the pill background, keeping text and controls readable even at 0%).
+pub(crate) fn composite_island_pixel(bg: u32, fg: u32, bg_alpha: u8, mask: u8, anim_alpha: u8) -> u32 {
+    let scale = mask as u32 * anim_alpha as u32 / 255;
+    if scale == 0 {
+        return 0;
+    }
+    if bg_alpha == 255 {
+        let (r, g, b) = (((fg >> 16) & 255) * scale / 255, ((fg >> 8) & 255) * scale / 255, (fg & 255) * scale / 255);
+        return (scale << 24) | (r << 16) | (g << 8) | b;
+    }
+    let comp = crate::composite_pixel(bg, fg, bg_alpha);
+    if scale == 255 {
+        return comp;
+    }
+    let a = (comp >> 24) * scale / 255;
+    let r = ((comp >> 16) & 255) * scale / 255;
+    let g = ((comp >> 8) & 255) * scale / 255;
+    let b = (comp & 255) * scale / 255;
+    (a << 24) | (r << 16) | (g << 8) | b
+}
+
 /// Draws the island into a 32-bit top-down DIB and hands it to the layered window.
 pub(super) unsafe fn render(hwnd: HWND, m: Option<&crate::quick::Media>, alert: bool) {
     let zoom = if alert { alert_scale() } else { 1.0 };
@@ -43,6 +91,17 @@ pub(super) unsafe fn render(hwnd: HWND, m: Option<&crate::quick::Media>, alert: 
     let inset = sc(1).max(1) as f32;
     let (iy, ih) = if notch() { (0.0, h as f32 - inset) } else { (inset, h as f32 - 2.0 * inset) };
     gp_rounded(dc, inset, iy, w as f32 - 2.0 * inset, ih, (radius - 2.0 * inset).max(1.0), notch(), 0xFF00_0000 | dib(bg));
+    let see = resolve_island_opacity(i18n::style::bar_opacity(), crate::opt(Opt::IslandOpacity), crate::mac());
+    let bg_a = opacity_to_alpha(see);
+    let interactive = ST.with_borrow(|s| !s.through);
+    let eff_bg_a = if interactive { bg_a.max(1) } else { bg_a };
+    let mut bg_snap = Vec::new();
+    if bg_a < 255 {
+        GdiFlush();
+        for p in px.iter_mut() { *p &= 0x00FF_FFFF; }
+        bg_snap.extend_from_slice(px);
+    }
+    let _pm = winrust_common::dwrite::premultiplied_scope(bg_a < 255);
     SetBkMode(dc, TRANSPARENT as i32);
     winrust_common::dwrite::begin_text_frame(dc, w, h); // one pass for all the labels: an open frame draws a dozen
     let fonts = island_fonts(zoom);
@@ -210,14 +269,17 @@ pub(super) unsafe fn render(hwnd: HWND, m: Option<&crate::quick::Media>, alert: 
 
     winrust_common::dwrite::finish_text_frame();
 
-    // 3. coverage -> premultiplied alpha; GDI left alpha 0 everywhere, so it is set from the mask alone
-    // the bar's transparency too; not in the macOS style, whose island is solid whatever the dock is made of
-    let see = if crate::mac() { 100 } else { i18n::style::bar_opacity().max(40) }; // a see-through bar must not make the island vanish
-    let a_all = (alpha.clamp(0.0, 1.0) * 255.0 * see as f32 / 100.0) as u32;
-    for (p, &c) in px.iter_mut().zip(mask.iter()) {
-        let a = c as u32 * a_all / 255;
-        let (r, g, b) = ((*p >> 16 & 255) * a / 255, (*p >> 8 & 255) * a / 255, (*p & 255) * a / 255);
-        *p = a << 24 | r << 16 | g << 8 | b;
+    // 3. coverage -> premultiplied alpha; when bg_a < 255, only the pill background fades while content stays sharp
+    GdiFlush();
+    let anim_a = (alpha.clamp(0.0, 1.0) * 255.0).round() as u8;
+    if bg_a < 255 {
+        for (p, (&b, &c)) in px.iter_mut().zip(bg_snap.iter().zip(mask.iter())) {
+            *p = composite_island_pixel(b, *p, eff_bg_a, c, anim_a);
+        }
+    } else {
+        for (p, &c) in px.iter_mut().zip(mask.iter()) {
+            *p = composite_island_pixel(0, *p, 255, c, anim_a);
+        }
     }
 
     let blend = BLENDFUNCTION { BlendOp: AC_SRC_OVER as u8, BlendFlags: 0, SourceConstantAlpha: 255, AlphaFormat: AC_SRC_ALPHA as u8 };

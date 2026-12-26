@@ -194,26 +194,34 @@ unsafe fn paint_island(dc: HDC, ink: &mut Ink, b: RECT, t: &Theme, p: &dyn Fn(i3
     let pill = RECT { left: cx - pw / 2, top, right: cx + pw / 2, bottom: top + ph };
     let pill_col = if on_t > 0.05 { mix(mix(t.fg, t.card, 0.72), rgb(14, 15, 19), on_t) } else { mix(t.fg, t.card, 0.72) };
     let edge_col = if t.light { mix(t.fg, t.card, 0.55) } else { mix(t.fg, t.bg, 0.75) };
+    let island_op = super::editors::resolve_island_opacity(st::bar_opacity(), read_opt(super::editors::ISLAND_OPACITY_FILE), st::bar_style() == st::Style::Mac);
+    let pill_alpha = if on { (island_op as f32 / 100.0).clamp(0.0, 0.98) } else { 0.75 };
+    let ink_col = if on && island_op < 35 && t.light { t.fg } else { rgb(255, 255, 255) };
     unsafe {
+        if on {
+            ink.body(11.5, &format!("{island_op}%"), RECT { left: b.right - p(80), top: b.top + p(6), right: b.right - p(14), bottom: b.top + p(24) }, t.dim, DT_RIGHT);
+        }
         glass::with_canvas(dc, |g| {
             glass::fill_rounded_on(g, scr, t.card, 0.6, rd(12));
             glass::fill_rounded_on(g, RECT { left: scr.left - 1, top: scr.top - 1, right: scr.right + 1, bottom: scr.bottom + 1 }, edge_col, 0.35, rd(12));
             glass::fill_rounded_on(g, scr, t.card, 0.92, rd(12));
-            glass::fill_rounded_on(g, pill, pill_col, if on { 0.98 } else { 0.75 }, rd(if notch { 14 } else { ph }));
-            if notch {
-                glass::fill_rounded_on(g, RECT { bottom: pill.top + ph / 2, ..pill }, pill_col, if on { 0.98 } else { 0.75 }, 0);
+            if pill_alpha > 0.01 {
+                glass::fill_rounded_on(g, pill, pill_col, pill_alpha, rd(if notch { 14 } else { ph }));
+                if notch {
+                    glass::fill_rounded_on(g, RECT { bottom: pill.top + ph / 2, ..pill }, pill_col, pill_alpha, 0);
+                }
             }
             if on {
                 let dot = RECT { left: pill.left + p(10), top: top + ph / 2 - p(3), right: pill.left + p(16), bottom: top + ph / 2 + p(3) };
                 glass::fill_rounded_on(g, dot, winrust_common::style::GOOD, 1.0, rd(6));
                 if rest == 0 {
                     let line = RECT { left: cx - p(18), top: top + ph / 2 - p(1), right: cx + p(18), bottom: top + ph / 2 + p(2) };
-                    glass::fill_rounded_on(g, line, rgb(255, 255, 255), 0.78, rd(3));
+                    glass::fill_rounded_on(g, line, ink_col, 0.78, rd(3));
                 }
             }
         });
         if on && rest == 2 {
-            ink.bold(12.0, &island_time, RECT { left: pill.left + p(18), ..pill }, rgb(255, 255, 255), DT_CENTER);
+            ink.bold(12.0, &island_time, RECT { left: pill.left + p(18), ..pill }, ink_col, DT_CENTER);
         } else if !on {
             ink.body(11.5, t!("Выкл.", "Off", ar: "إيقاف", zh: "已关闭", tw: "已關閉", es: "Off", ja: "オフ", pt: "Off", uk: "Вимк.", fr: "Désactivé", de: "Aus", tr: "Kapalı"), pill, t.fg, DT_CENTER);
         }

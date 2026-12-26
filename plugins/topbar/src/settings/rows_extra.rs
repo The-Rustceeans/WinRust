@@ -156,7 +156,10 @@ pub(super) unsafe fn island_rows() -> Vec<Row> {
     let rests = [(0u32, t!("Тонкая черта", "A tiny line", ar: "خط صغير جدًا", tw: "細線", zh: "细线", es: "Una línea fina", uk: "Тонка риска", fr: "Un petit trait", de: "Eine kleine Linie", tr: "Küçük bir çizgi").to_string()), (1, t!("Ничего", "Nothing", ar: "لا شيء", tw: "無", zh: "不显示", es: "Nada", uk: "Нічого", fr: "Rien", de: "Nichts", tr: "Hiçbir şey").to_string()), (2, t!("Часы", "The clock", ar: "الساعة", tw: "時鐘", zh: "时钟", es: "El reloj", uk: "Годинник", fr: "L’horloge", de: "Die Uhr", tr: "Saat").to_string())];
     let speeds = [(0u32, t!("Обычная", "Normal", ar: "عادي", ja: "標準", pt: "Normal", zh: "正常", cs: "Normální", es: "Normal", de: "Normal", fr: "Normale", tr: "Normal", tw: "正常", ko: "보통", uk: "Звичайна").to_string()), (1, t!("Быстрая", "Fast", ar: "سريع", ja: "速い", pt: "Rápida", zh: "快", cs: "Rychlá", es: "Rápida", de: "Schnell", fr: "Rapide", tr: "Hızlı", tw: "快", ko: "빠르게", uk: "Швидка").to_string()), (2, t!("Медленная", "Slow", ar: "بطيء", ja: "遅い", pt: "Lenta", zh: "慢", cs: "Pomalá", es: "Lenta", de: "Langsam", fr: "Lente", tr: "Yavaş", tw: "慢", ko: "느리게", uk: "Повільна").to_string())];
     let delays = delay_names();
-            let sizes = island::SIZES.map(|(id, percent)| (id, format!("{percent}%")));
+    let sizes = island::SIZES.map(|(id, percent)| (id, format!("{percent}%")));
+    let mut opacities = vec![(0u32, t!("Как у панели", "Follow taskbar", ar: "مثل شريط المهام", ja: "タスクバーに合わせる", pt: "Seguir a barra", zh: "跟随任务栏", cs: "Podle panelu", es: "Seguir la barra", de: "Wie Taskleiste", fr: "Comme la barre", tr: "Çubukla aynı", tw: "跟隨工作列", ko: "작업 표시줄 따름", uk: "Як у панелі").to_string())];
+    opacities.extend(i18n::style::OPACITIES.into_iter().map(|v| (island::encode_island_opacity(Some(v)), pct(v))));
+    let cur_opacity = island::encode_island_opacity(island::decode_island_opacity(crate::opt(Opt::IslandOpacity)));
     vec![
         head(t!("Остров", "Island", ar: "الجزيرة", ja: "アイランド", pt: "Ilha", zh: "岛", es: "Isla", tw: "動態島", uk: "Острів", fr: "Île", de: "Insel", tr: "Ada")),
         toggle(t!("Показывать вверху экрана", "Show at the top of the screen", ar: "إظهار أعلى الشاشة", ja: "画面上部に表示", pt: "Mostrar no topo da tela", zh: "在屏幕顶部显示", es: "Mostrar en la parte superior de la pantalla", tw: "顯示於螢幕頂端", uk: "Показувати вгорі екрана", fr: "Afficher en haut de l’écran", de: "Oben auf dem Bildschirm anzeigen", tr: "Ekranın üstünde göster"), crate::opt(Opt::Island) != 0, || {
@@ -177,6 +180,10 @@ pub(super) unsafe fn island_rows() -> Vec<Row> {
         }),
         choice(t!("В покое", "When idle", ar: "عند الخمول", tw: "閒置時", zh: "空闲时", es: "En reposo", uk: "У спокої", fr: "Au repos", de: "Im Leerlauf", tr: "Boştayken"), &rests, crate::opt(Opt::IslandRest), |v| {
             crate::set_opt(Opt::IslandRest, v);
+            island::update();
+        }),
+        choice(t!("Непрозрачность острова", "Island opacity", ar: "عتامة الجزيرة", ja: "アイランドの不透明度", pt: "Opacidade da ilha", zh: "灵动岛不透明度", cs: "Krytí ostrova", es: "Opacidad de la isla", de: "Deckkraft der Insel", fr: "Opacité de l’île", tr: "Ada opaklığı", tw: "動態島不透明度", ko: "아일랜드 불투명도", uk: "Непрозорість острова"), &opacities, cur_opacity, |v| {
+            crate::set_opt(Opt::IslandOpacity, v);
             island::update();
         }),
         head(t!("Уведомления и показатели", "Alerts & stats", ar: "التنبيهات والإحصاءات", zh: "提醒与状态", tw: "提醒與狀態", es: "Avisos y estadísticas", ja: "通知と統計", pt: "Alertas e estatísticas", uk: "Сповіщення й показники", fr: "Alertes et statistiques", de: "Hinweise und Statistiken", tr: "Uyarılar ve istatistikler")),

@@ -6,6 +6,30 @@ use winrust_common::style as st;
 
 const DIM_STRENGTHS: [u32; 6] = [40, 50, 60, 70, 80, 90];
 const DIM_DELAYS: [u32; 5] = [1, 300, 0, 1500, 3000];
+pub(super) const ISLAND_OPACITY_FILE: &str = "topbar-island-opacity.txt";
+
+pub(super) fn decode_island_opacity(raw: u32) -> Option<u8> {
+    raw.checked_sub(1).map(|v| v.min(100) as u8)
+}
+
+pub(super) fn encode_island_opacity(pct: Option<u8>) -> u32 {
+    pct.map_or(0, |v| v.min(100) as u32 + 1)
+}
+
+pub(super) fn resolve_island_opacity(bar_opacity: u8, island_opt: u32, is_mac: bool) -> u8 {
+    match decode_island_opacity(island_opt) {
+        Some(explicit) => explicit,
+        None if is_mac => 100,
+        None => bar_opacity.clamp(40, 100),
+    }
+}
+
+pub(super) fn island_opacity_index(raw: u32) -> Option<usize> {
+    match decode_island_opacity(raw) {
+        None => Some(0),
+        Some(pct) => st::OPACITIES.iter().position(|&v| v == pct).map(|i| i + 1),
+    }
+}
 const SHOT_TEMPLATE: &str = "# WinRust screenshots.\r\n# folder = D:\\Screenshots\r\nname = Screenshot %Y-%m-%d %H-%M-%S\r\n# Upload:\r\n# url = https://catbox.moe/user/api.php\r\n# file_field = fileToUpload\r\n# field.reqtype = fileupload\r\n";
 const HIDE_TRAY_TEMPLATE: &str = "# Tray icons to hide, one per line: exe name (steam.exe) or 32-hex-digit GUID.\r\n# Restart topbar to apply.\r\n";
 
@@ -87,6 +111,11 @@ pub(super) fn extra_choices(id: u8) -> Option<(Vec<String>, Option<usize>)> {
             "MB/s".into(),
             "Mb/s".into(),
         ], Some(match read_opt("topbar-widget-network.txt") { 0 => 0, 2 => 2, 3 => 3, _ => 1 }))),
+        31 => {
+            let mut labels = vec![t!("Как у панели", "Follow taskbar", ar: "مثل شريط المهام", ja: "タスクバーに合わせる", pt: "Seguir a barra", zh: "跟随任务栏", cs: "Podle panelu", es: "Seguir la barra", de: "Wie Taskleiste", fr: "Comme la barre", tr: "Çubukla aynı", tw: "跟隨工作列", ko: "작업 표시줄 따름", uk: "Як у панелі").into()];
+            labels.extend(st::OPACITIES.iter().map(|v| format!("{v} %")));
+            Some((labels, island_opacity_index(read_opt(ISLAND_OPACITY_FILE))))
+        }
         _ => None,
     }
 }
@@ -96,6 +125,7 @@ pub(super) fn extra_choose(id: u8, i: usize) -> bool {
         26 => if let Some(&s) = DIM_STRENGTHS.get(i) { write_opt("topbar-dim-strength.txt", if s == 70 { 0 } else { s }, 0); },
         27 => if let Some(&v) = DIM_DELAYS.get(i) { write_opt("topbar-dim-delay.txt", v, 0); },
         28 => write_opt("topbar-widget-network.txt", i.min(3) as u32, 0),
+        31 => if i == 0 { write_opt(ISLAND_OPACITY_FILE, 0, 0); } else if let Some(&v) = st::OPACITIES.get(i - 1) { write_opt(ISLAND_OPACITY_FILE, encode_island_opacity(Some(v)), 0); },
         _ => return false,
     }
     true
@@ -134,7 +164,7 @@ pub(crate) fn run_action(hwnd: HWND, id: u8) -> Option<String> {
                 for f in [
                     "topbar-island.txt", "topbar-island-quiet.txt", "topbar-island-notch.txt", "topbar-island-rest.txt",
                     "topbar-island-slim.txt", "topbar-island-keep-open.txt", "topbar-island-alert-size.txt", "topbar-island-speed.txt",
-                    "topbar-island-delay.txt", "topbar-hide-delay.txt", "topbar-hide-slide.txt", "topbar-navigation-icon-px.txt", "topbar-tray-icon-px.txt",
+                    "topbar-island-delay.txt", "topbar-island-opacity.txt", "topbar-hide-delay.txt", "topbar-hide-slide.txt", "topbar-navigation-icon-px.txt", "topbar-tray-icon-px.txt",
                     "topbar-app-icon-px.txt", "topbar-spacing.txt", "topbar-attention.txt", "topbar-indicator-style.txt",
                     "topbar-font-percent.txt", "topbar-widget-cpu.txt", "topbar-widget-network.txt", "topbar-start-recent.txt", "topbar-power-order.txt",
                     "topbar-preview-delay.txt", "topbar-group-click.txt", "topbar-mid-click.txt", "topbar-drag-cancel.txt",

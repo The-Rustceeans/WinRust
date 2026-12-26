@@ -502,4 +502,37 @@ mod tests {
         assert!(!dir.join("topbar-no-bar-hibernate.txt").exists());
         let _ = std::fs::remove_dir_all(&dir);
     }
+
+    #[test]
+    fn island_opacity_choice_id_is_unique_round_trips_and_resets() {
+        let (labels, _) = choices(31);
+        assert_eq!(labels, ["Как у панели", "100 %", "85 %", "70 %", "55 %", "40 %", "0 %"]);
+        let island_rows = sections::rows_for(cards::TopbarView::Island);
+        assert!(island_rows.iter().any(|r| matches!(r, Row::Hint(inner, _) if matches!(inner.as_ref(), Row::Cycle(_, _, Op::BarOpt(31))))));
+        assert!(include_str!("editors.rs").contains("\"topbar-island-opacity.txt\""));
+
+        // Pure encoding, index mapping, and independent resolution.
+        assert_eq!(editors::island_opacity_index(0), Some(0));
+        assert_eq!(editors::island_opacity_index(101), Some(1));
+        assert_eq!(editors::island_opacity_index(1), Some(6));
+        assert_eq!(editors::island_opacity_index(51), None); // custom 50%
+        assert_eq!(editors::resolve_island_opacity(0, 0, false), 40);
+        assert_eq!(editors::resolve_island_opacity(0, 101, false), 100);
+        assert_eq!(editors::resolve_island_opacity(100, 1, false), 0);
+        assert_eq!(editors::resolve_island_opacity(100, 56, true), 55);
+
+        // File persistence round-trip (0 deletes file, non-zero writes).
+        let dir = std::env::temp_dir().join(format!("wr_island_opacity_opt_test_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        assert_eq!(read_opt_in(&dir, editors::ISLAND_OPACITY_FILE), None);
+        write_opt_in(&dir, editors::ISLAND_OPACITY_FILE, editors::encode_island_opacity(Some(100)));
+        assert_eq!(read_opt_in(&dir, editors::ISLAND_OPACITY_FILE), Some(101));
+        write_opt_in(&dir, editors::ISLAND_OPACITY_FILE, editors::encode_island_opacity(Some(0)));
+        assert_eq!(read_opt_in(&dir, editors::ISLAND_OPACITY_FILE), Some(1));
+        write_opt_in(&dir, editors::ISLAND_OPACITY_FILE, editors::encode_island_opacity(None));
+        assert_eq!(read_opt_in(&dir, editors::ISLAND_OPACITY_FILE), None);
+        assert!(!dir.join(editors::ISLAND_OPACITY_FILE).exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }
