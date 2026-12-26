@@ -67,7 +67,7 @@ mod clipboard_file;
 mod clipcue; // the cue on files waiting on the clipboard: cut = dimmed icon, copy = outline (#681)
 mod share; mod ownstyle; // ownstyle: the file manager's own theme (#1426)
 mod thumbq; // which picture is made next: the rows on screen first
-mod viewmode; mod compact; // compact (#1786): "Decrease space between items", spacing numbers, pure and tested
+mod viewmode; mod selmenu; mod compact; // compact (#1786): "Decrease space between items", spacing numbers, pure and tested
 mod folder_dates; mod folders; // each folder's sort order, view and how often it is opened
 mod wm; mod runtime_guard; // custom: crash breadcrumbs and a message pump that survives GetMessageW errors
 use wm::{WM_DESKCHANGED, WM_DESTHUMB, WM_DIRSIZE, WM_GO, WM_JOB, WM_LABEL_FULL, WM_LOOK, WM_NAV, WM_NET, WM_RENAMED, WM_RETRY, WM_SEARCH, WM_SELECT, WM_TAB, WM_TAB_DRAG, WM_TAB_DRAG_LEAVE, WM_TAB_MOVE, WM_THUMB};
