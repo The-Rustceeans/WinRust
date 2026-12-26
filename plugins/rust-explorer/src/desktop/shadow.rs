@@ -56,7 +56,7 @@ pub(crate) fn label() -> &'static str {
         tr: "Simge etiketi gölgeleri",
         tw: "圖示標籤陰影",
         ko: "아이콘 레이블 그림자",
-        uk: "Тіні підписів значків"
+        uk: "Тіні підписів значків", pl: "Cienie podpisów ikon"
     )
 }
 

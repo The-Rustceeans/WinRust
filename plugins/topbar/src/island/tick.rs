@@ -10,7 +10,7 @@ pub(super) unsafe fn watch(t: u64) {
         let rang = s.timer_end != 0 && t >= s.timer_end;
         if rang {
             s.timer_end = 0;
-            s.flash(G_TIMER, t!("Таймер закончился", "Timer finished", ar: "انتهى المؤقّت", tw: "計時器時間到", zh: "计时结束", es: "Temporizador terminado", uk: "Таймер завершився", fr: "Minuteur terminé", de: "Timer abgelaufen", tr: "Zamanlayıcı bitti").to_string(), -1, 6000);
+            s.flash(G_TIMER, t!("Таймер закончился", "Timer finished", ar: "انتهى المؤقّت", tw: "計時器時間到", zh: "计时结束", es: "Temporizador terminado", uk: "Таймер завершився", fr: "Minuteur terminé", de: "Timer abgelaufen", tr: "Zamanlayıcı bitti", pl: "Minutnik zakończony").to_string(), -1, 6000);
         }
         rang
     });
@@ -44,7 +44,7 @@ pub(super) unsafe fn watch(t: u64) {
                 s.out = name;
             } else if s.vol.is_some_and(|old| old != v) && !open {
                 if v.1 {
-                    s.answer(G_MUTE, t!("Без звука", "Muted", ar: "مكتوم", tw: "已靜音", zh: "已静音", es: "Silenciado", uk: "Без звуку", fr: "Son coupé", de: "Stumm", tr: "Ses kapalı").to_string(), -1, 1600);
+                    s.answer(G_MUTE, t!("Без звука", "Muted", ar: "مكتوم", tw: "已靜音", zh: "已静音", es: "Silenciado", uk: "Без звуку", fr: "Son coupé", de: "Stumm", tr: "Ses kapalı", pl: "Wyciszono").to_string(), -1, 1600);
                 } else {
                     s.answer(vol_glyph(v.0), String::new(), v.0, 1600);
                 }
@@ -53,7 +53,7 @@ pub(super) unsafe fn watch(t: u64) {
         }
         let plugged = pct >= 0 && s.ac.is_some_and(|a| a != ac);
         if plugged && !open {
-            let what = if ac { t!("Заряжается", "Charging", ar: "جارٍ الشحن", tw: "充電中", zh: "正在充电", es: "Cargando", uk: "Заряджається", fr: "En charge", de: "Wird geladen", tr: "Şarj oluyor") } else { t!("От батареи", "On battery", ar: "على البطارية", tw: "使用電池", zh: "使用电池", es: "Con batería", uk: "Від батареї", fr: "Sur batterie", de: "Akkubetrieb", tr: "Pilde") };
+            let what = if ac { t!("Заряжается", "Charging", ar: "جارٍ الشحن", tw: "充電中", zh: "正在充电", es: "Cargando", uk: "Заряджається", fr: "En charge", de: "Wird geladen", tr: "Şarj oluyor", pl: "Ładowanie") } else { t!("От батареи", "On battery", ar: "على البطارية", tw: "使用電池", zh: "使用电池", es: "Con batería", uk: "Від батареї", fr: "Sur batterie", de: "Akkubetrieb", tr: "Pilde", pl: "Na baterii") };
             s.flash(if ac { "\u{E83E}" } else { "\u{E83F}" }, format!("{what} {pct}%"), -1, 2400);
         }
         if pct >= 0 {

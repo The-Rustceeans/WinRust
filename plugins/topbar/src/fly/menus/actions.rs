@@ -41,11 +41,11 @@ unsafe fn app_menu_path_inner(hw: HWND, path: &str, app_idx: Option<usize>, x: i
     }
     let file = !path.starts_with("shell:");
     let admin = safe_admin_target(path).and_then(|(w, s)| admin::Launcher::for_app(w, &s));
-    let pin_label = if start_pinned(path) { t!("Убрать из Пуска", "Remove from Start", ar: "الإزالة من ابدأ", ja: "スタートから削除", pt: "Remover do Iniciar", zh: "从开始菜单移除", es: "Quitar de Inicio", de: "Aus Start entfernen", fr: "Retirer de Démarrer", tr: "Başlat'tan kaldır", tw: "從開始功能表移除", uk: "Прибрати з «Пуску»") } else { t!("Добавить в Пуск", "Add to Start", ar: "الإضافة إلى ابدأ", ja: "スタートに追加", pt: "Adicionar ao Iniciar", zh: "添加到开始菜单", es: "Agregar a Inicio", de: "Zu Start hinzufügen", fr: "Ajouter à Démarrer", tr: "Başlat'a ekle", tw: "新增至開始功能表", ko: "시작 메뉴에 추가", uk: "Додати до Пуску") };
+    let pin_label = if start_pinned(path) { t!("Убрать из Пуска", "Remove from Start", ar: "الإزالة من ابدأ", ja: "スタートから削除", pt: "Remover do Iniciar", zh: "从开始菜单移除", es: "Quitar de Inicio", de: "Aus Start entfernen", fr: "Retirer de Démarrer", tr: "Başlat'tan kaldır", tw: "從開始功能表移除", uk: "Прибрати з «Пуску»", pl: "Usuń z menu Start") } else { t!("Добавить в Пуск", "Add to Start", ar: "الإضافة إلى ابدأ", ja: "スタートに追加", pt: "Adicionar ao Iniciar", zh: "添加到开始菜单", es: "Agregar a Inicio", de: "Zu Start hinzufügen", fr: "Ajouter à Démarrer", tr: "Başlat'a ekle", tw: "新增至開始功能表", ko: "시작 메뉴에 추가", uk: "Додати до Пуску", pl: "Dodaj do menu Start") };
     let menu = [
-        (1, t!("Открыть", "Open", ar: "فتح", ja: "開く", pt: "Abrir", zh: "打开", es: "Abrir", de: "Öffnen", fr: "Ouvrir", tr: "Aç", tw: "開啟", ko: "열기", uk: "Відкрити")),
+        (1, t!("Открыть", "Open", ar: "فتح", ja: "開く", pt: "Abrir", zh: "打开", es: "Abrir", de: "Öffnen", fr: "Ouvrir", tr: "Aç", tw: "開啟", ko: "열기", uk: "Відкрити", pl: "Otwórz")),
         (2, admin_label()),
-        (3, t!("Расположение файла", "Open file location", ar: "فتح موقع الملف", ja: "ファイルの場所を開く", pt: "Abrir local do arquivo", zh: "打开文件所在位置", es: "Abrir ubicación del archivo", de: "Dateispeicherort öffnen", fr: "Ouvrir l’emplacement du fichier", tr: "Dosya konumunu aç", tw: "開啟檔案位置", uk: "Розташування файлу")),
+        (3, t!("Расположение файла", "Open file location", ar: "فتح موقع الملف", ja: "ファイルの場所を開く", pt: "Abrir local do arquivo", zh: "打开文件所在位置", es: "Abrir ubicación del archivo", de: "Dateispeicherort öffnen", fr: "Ouvrir l’emplacement du fichier", tr: "Dosya konumunu aç", tw: "開啟檔案位置", uk: "Розташування файлу", pl: "Otwórz lokalizację pliku")),
         (4, pin_label),
         (5, uninstall::label()),
     ];
@@ -95,7 +95,7 @@ unsafe fn app_menu_path_inner(hw: HWND, path: &str, app_idx: Option<usize>, x: i
 }
 
 pub(in crate::fly) fn output_title() -> &'static str {
-    t!("Вывод звука", "Audio output", ar: "إخراج الصوت", ja: "音声出力", pt: "Saída de áudio", zh: "音频输出", es: "Salida de audio", tw: "音訊輸出", uk: "Вивід звуку", fr: "Sortie audio", de: "Audioausgabe", tr: "Ses çıkışı")
+    t!("Вывод звука", "Audio output", ar: "إخراج الصوت", ja: "音声出力", pt: "Saída de áudio", zh: "音频输出", es: "Salida de audio", tw: "音訊輸出", uk: "Вивід звуку", fr: "Sortie audio", de: "Audioausgabe", tr: "Ses çıkışı", pl: "Wyjście dźwięku")
 }
 
 pub(in crate::fly) fn output_items(devices: &[winrust_common::audio::Dev]) -> Vec<MItem> {
@@ -116,7 +116,7 @@ pub(crate) unsafe fn output_menu(back: bool) {
     use winrust_common::audio;
     let devices = audio::devices(false);
     if devices.is_empty() {
-        let msg = t!("Нет доступных устройств вывода", "No audio outputs available", ar: "لا توجد مخارج صوت متاحة", ja: "使用可能な出力デバイスがありません", pt: "Nenhuma saída disponível", zh: "没有可用的音频输出设备", es: "No hay salidas de audio disponibles", tw: "沒有可用的音訊輸出裝置", uk: "Немає доступних пристроїв виведення", fr: "Aucune sortie audio disponible", de: "Keine Audioausgabe verfügbar", tr: "Kullanılabilir ses çıkışı yok");
+        let msg = t!("Нет доступных устройств вывода", "No audio outputs available", ar: "لا توجد مخارج صوت متاحة", ja: "使用可能な出力デバイスがありません", pt: "Nenhuma saída disponível", zh: "没有可用的音频输出设备", es: "No hay salidas de audio disponibles", tw: "沒有可用的音訊輸出裝置", uk: "Немає доступних пристроїв виведення", fr: "Aucune sortie audio disponible", de: "Keine Audioausgabe verfügbar", tr: "Kullanılabilir ses çıkışı yok", pl: "Brak dostępnych wyjść dźwięku");
         MessageBoxW(FH.get(), wide(msg).as_ptr(), wide(output_title()).as_ptr(), MB_OK | MB_ICONINFORMATION);
         return;
     }
@@ -130,7 +130,7 @@ pub(crate) unsafe fn output_menu(back: bool) {
         let Some(dev) = devices.get(i) else { return };
         let current = audio::default_device(false).and_then(|d| audio::dev_id(&d));
         if current.as_ref() != Some(&dev.id) && !audio::set_default(&dev.id) {
-            let msg = t!("Не удалось сменить устройство вывода", "Could not switch audio output", ar: "تعذّر تبديل إخراج الصوت", ja: "音声出力を切り替えられませんでした", pt: "Não foi possível trocar a saída de áudio", zh: "切换音频输出失败，请检查设备连接", es: "No se pudo cambiar la salida de audio", tw: "無法切換音訊輸出裝置", uk: "Не вдалося змінити пристрій виведення", fr: "Impossible de changer la sortie audio", de: "Audioausgabe konnte nicht gewechselt werden", tr: "Ses çıkışı değiştirilemedi");
+            let msg = t!("Не удалось сменить устройство вывода", "Could not switch audio output", ar: "تعذّر تبديل إخراج الصوت", ja: "音声出力を切り替えられませんでした", pt: "Não foi possível trocar a saída de áudio", zh: "切换音频输出失败，请检查设备连接", es: "No se pudo cambiar la salida de audio", tw: "無法切換音訊輸出裝置", uk: "Не вдалося змінити пристрій виведення", fr: "Impossible de changer la sortie audio", de: "Audioausgabe konnte nicht gewechselt werden", tr: "Ses çıkışı değiştirilemedi", pl: "Nie udało się przełączyć wyjścia dźwięku");
             MessageBoxW(null_mut(), wide(msg).as_ptr(), wide(output_title()).as_ptr(), MB_OK | MB_ICONWARNING);
         }
         if back {
@@ -209,9 +209,9 @@ enum SpeakerAction { Mixer, Output, Settings }
 
 fn speaker_items() -> [(SpeakerAction, &'static str); 3] {
     [
-        (SpeakerAction::Mixer, t!("Микшер громкости", "Volume mixer", ar: "خالط مستوى الصوت", ja: "音量ミキサー", pt: "Mixer de volume", zh: "音量合成器", cs: "Směšovač hlasitosti", es: "Mezclador de volumen", de: "Lautstärkemixer", fr: "Mélangeur de volume", tr: "Ses düzeyi karıştırıcısı", tw: "音量混音器", ko: "볼륨 믹서", uk: "Мікшер гучності")),
+        (SpeakerAction::Mixer, t!("Микшер громкости", "Volume mixer", ar: "خالط مستوى الصوت", ja: "音量ミキサー", pt: "Mixer de volume", zh: "音量合成器", cs: "Směšovač hlasitosti", es: "Mezclador de volumen", de: "Lautstärkemixer", fr: "Mélangeur de volume", tr: "Ses düzeyi karıştırıcısı", tw: "音量混音器", ko: "볼륨 믹서", uk: "Мікшер гучності", pl: "Mikser głośności")),
         (SpeakerAction::Output, output_title()),
-        (SpeakerAction::Settings, t!("Параметры звука", "Sound settings", ar: "إعدادات الصوت", ja: "サウンド設定", pt: "Configurações de som", zh: "声音设置", cs: "Nastavení zvuku", es: "Configuración de sonido", de: "Soundeinstellungen", fr: "Paramètres audio", tr: "Ses ayarları", tw: "音效設定", ko: "소리 설정", uk: "Параметри звуку")),
+        (SpeakerAction::Settings, t!("Параметры звука", "Sound settings", ar: "إعدادات الصوت", ja: "サウンド設定", pt: "Configurações de som", zh: "声音设置", cs: "Nastavení zvuku", es: "Configuración de sonido", de: "Soundeinstellungen", fr: "Paramètres audio", tr: "Ses ayarları", tw: "音效設定", ko: "소리 설정", uk: "Параметри звуку", pl: "Ustawienia dźwięku")),
     ]
 }
 

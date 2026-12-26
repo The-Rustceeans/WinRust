@@ -61,7 +61,7 @@ pub(crate) fn page(t: &Tree, dir: u32, offset: usize) -> Page {
 
 pub(crate) fn other(count: usize) -> String {
     let label = t!("Остальное", "Other", ar: "أخرى", ja: "その他", pt: "Outros", zh: "其他", cs: "Ostatní", es: "Otros",
-        de: "Sonstige", fr: "Autres", tr: "Diğer", tw: "其他", ko: "기타", uk: "Інше");
+        de: "Sonstige", fr: "Autres", tr: "Diğer", tw: "其他", ko: "기타", uk: "Інше", pl: "Pozostałe");
     format!("{label} ({count})")
 }
 

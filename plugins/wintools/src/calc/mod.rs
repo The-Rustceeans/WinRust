@@ -15,7 +15,7 @@ pub(super) fn title_for(l: Lang) -> &'static str {
     match l {
         Lang::Ru => "Калькулятор", Lang::En => "Calculator", Lang::Ja => "電卓", Lang::Pt => "Calculadora",
         Lang::Zh => "计算器", Lang::Cs => "Kalkulačka", Lang::Es => "Calculadora", Lang::De => "Rechner",
-        Lang::Fr => "Calculatrice", Lang::Tr => "Hesap Makinesi", Lang::ZhTw => "小算盤", Lang::Ko => "계산기", Lang::Uk => "Калькулятор", Lang::Ar => "الحاسبة",
+        Lang::Fr => "Calculatrice", Lang::Tr => "Hesap Makinesi", Lang::ZhTw => "小算盤", Lang::Ko => "계산기", Lang::Uk => "Калькулятор", Lang::Ar => "الحاسبة", Lang::Pl => "Kalkulator",
     }
 }
 

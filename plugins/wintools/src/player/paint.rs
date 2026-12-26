@@ -46,8 +46,8 @@ pub(super) fn paint_screen(dc: HDC, rc: RECT) {
             let ty = (tr.top + tr.bottom) as f32 / 2.0;
             g::poly(dc, &[(tx - s * 0.32, ty - s * 0.46), (tx - s * 0.32, ty + s * 0.46), (tx + s * 0.50, ty)], c.accent, px(2) as f32);
             (
-                t!("Откройте медиафайл", "Open a media file", ar: "افتح ملف وسائط", ja: "メディアファイルを開く", pt: "Abra um arquivo de mídia", zh: "打开媒体文件", es: "Abre un archivo multimedia", de: "Mediendatei öffnen", fr: "Ouvrir un fichier multimédia", tr: "Bir medya dosyası aç", tw: "開啟媒體檔案", uk: "Відкрийте медіафайл").to_string(),
-                t!("…или перетащите его сюда", "or drop it here", ar: "أو أفلته هنا", ja: "またはここへドロップ", pt: "ou solte-o aqui", zh: "或将其拖放到这里", es: "o suéltalo aquí", de: "oder hierher ziehen", fr: "ou déposez-le ici", tr: "veya buraya bırakın", tw: "或將它拖放到這裡", uk: "…або перетягніть його сюди").to_string(),
+                t!("Откройте медиафайл", "Open a media file", ar: "افتح ملف وسائط", ja: "メディアファイルを開く", pt: "Abra um arquivo de mídia", zh: "打开媒体文件", es: "Abre un archivo multimedia", de: "Mediendatei öffnen", fr: "Ouvrir un fichier multimédia", tr: "Bir medya dosyası aç", tw: "開啟媒體檔案", uk: "Відкрийте медіафайл", pl: "Otwórz plik multimedialny").to_string(),
+                t!("…или перетащите его сюда", "or drop it here", ar: "أو أفلته هنا", ja: "またはここへドロップ", pt: "ou solte-o aqui", zh: "或将其拖放到这里", es: "o suéltalo aquí", de: "oder hierher ziehen", fr: "ou déposez-le ici", tr: "veya buraya bırakın", tw: "或將它拖放到這裡", uk: "…або перетягніть його сюди", pl: "lub upuść go tutaj").to_string(),
             )
         }
         ScreenKind::Audio(name, line) => {
@@ -87,12 +87,12 @@ pub(super) fn paint_playlist(dc: HDC, g: &Geom) {
     g::panel(dc, g.playlist, surface, Some(c.line), rad);
     let hdr = r(g.playlist.left + px(14), g.playlist.top + px(9), g.playlist.right - px(14), g.playlist.top + px(39));
     let count = LIST.with_borrow(Vec::len);
-    label(dc, t!("Список", "Playlist", ar: "قائمة التشغيل", ja: "プレイリスト", pt: "Lista", zh: "播放列表", es: "Lista", de: "Wiedergabeliste", fr: "Liste de lecture", tr: "Oynatma listesi", tw: "播放清單", uk: "Список відтворення"), hdr, c.text, 9, 600, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+    label(dc, t!("Список", "Playlist", ar: "قائمة التشغيل", ja: "プレイリスト", pt: "Lista", zh: "播放列表", es: "Lista", de: "Wiedergabeliste", fr: "Liste de lecture", tr: "Oynatma listesi", tw: "播放清單", uk: "Список відтворення", pl: "Playlista"), hdr, c.text, 9, 600, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
     label(dc, &count.to_string(), hdr, c.dim, 9, 400, DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
     draw::fill(dc, &r(g.playlist.left + px(12), g.playlist.top + px(39), g.playlist.right - px(12), g.playlist.top + px(40)), c.line);
     let top = g.playlist.top + px(45);
     if count == 0 {
-        label(dc, t!("Нет файлов", "No tracks", ar: "لا توجد مسارات", ja: "曲がありません", pt: "Nenhuma faixa", zh: "没有曲目", es: "Sin pistas", de: "Keine Titel", fr: "Aucune piste", tr: "Parça yok", tw: "沒有曲目", uk: "Немає файлів"), r(g.playlist.left, top, g.playlist.right, top + px(48)), c.dim, 9, 400, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+        label(dc, t!("Нет файлов", "No tracks", ar: "لا توجد مسارات", ja: "曲がありません", pt: "Nenhuma faixa", zh: "没有曲目", es: "Sin pistas", de: "Keine Titel", fr: "Aucune piste", tr: "Parça yok", tw: "沒有曲目", uk: "Немає файлів", pl: "Brak utworów"), r(g.playlist.left, top, g.playlist.right, top + px(48)), c.dim, 9, 400, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
         return;
     }
     let cur = CURRENT.get();
@@ -192,7 +192,7 @@ pub(super) fn paint_main(dc: HDC, rc: RECT) {
     let border = if hot_open || press_open { mix(c.line, c.accent, 0.55) } else { c.line };
     g::panel(dc, g.open_btn, back, Some(border), kn(px(11)));
     folder_icon(dc, r(g.open_btn.left + px(10), g.open_btn.top, g.open_btn.left + px(32), g.open_btn.bottom), c.text);
-    label(dc, t!("Открыть…", "Open…", ar: "فتح…", ja: "開く…", pt: "Abrir…", zh: "打开…", es: "Abrir…", de: "Öffnen…", fr: "Ouvrir…", tr: "Aç…", tw: "開啟…", uk: "Відкрити…"), r(g.open_btn.left + px(34), g.open_btn.top, g.open_btn.right - px(8), g.open_btn.bottom), c.text, 9, 400, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+    label(dc, t!("Открыть…", "Open…", ar: "فتح…", ja: "開く…", pt: "Abrir…", zh: "打开…", es: "Abrir…", de: "Öffnen…", fr: "Ouvrir…", tr: "Aç…", tw: "開啟…", uk: "Відкрити…", pl: "Otwórz…"), r(g.open_btn.left + px(34), g.open_btn.top, g.open_btn.right - px(8), g.open_btn.bottom), c.text, 9, 400, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
 
     // ---- previous / next ----
     let round_back = |part: Part, rect: &RECT| {

@@ -103,7 +103,7 @@ pub(crate) fn flip(h: HWND) {
 }
 
 pub(crate) fn label() -> &'static str {
-    t!("Всегда отображать значки, а не эскизы", "Always show icons, never thumbnails", ja: "常にアイコンを表示し、縮小版は表示しない", pt: "Sempre mostrar ícones, nunca miniaturas", zh: "始终显示图标，从不显示缩略图", cs: "Vždy zobrazovat ikony, nikdy ne miniatury", es: "Mostrar siempre iconos, nunca vistas en miniatura", de: "Immer Symbole statt Miniaturansichten anzeigen", fr: "Toujours afficher des icônes, jamais des miniatures", tr: "Her zaman simge göster, küçük resim gösterme", tw: "一律顯示圖示，不顯示縮圖", ko: "항상 아이콘으로 표시하고 미리 보기는 표시하지 않음", uk: "Завжди показувати значки, а не ескізи")
+    t!("Всегда отображать значки, а не эскизы", "Always show icons, never thumbnails", ja: "常にアイコンを表示し、縮小版は表示しない", pt: "Sempre mostrar ícones, nunca miniaturas", zh: "始终显示图标，从不显示缩略图", cs: "Vždy zobrazovat ikony, nikdy ne miniatury", es: "Mostrar siempre iconos, nunca vistas en miniatura", de: "Immer Symbole statt Miniaturansichten anzeigen", fr: "Toujours afficher des icônes, jamais des miniatures", tr: "Her zaman simge göster, küçük resim gösterme", tw: "一律顯示圖示，不顯示縮圖", ko: "항상 아이콘으로 표시하고 미리 보기는 표시하지 않음", uk: "Завжди показувати значки, а не ескізи", pl: "Zawsze pokazuj ikony, nigdy miniatury")
 }
 
 #[cfg(test)]

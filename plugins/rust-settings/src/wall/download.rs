@@ -13,15 +13,15 @@ const MAX_REDIRECTS: usize = 5;
 pub(super) const MAX_TIME: Duration = Duration::from_secs(5 * 60);
 
 pub(super) fn not_opened() -> String {
-    t!("Не удалось открыть ссылку", "Could not open the link", ar: "تعذّر فتح الرابط", ja: "リンクを開けませんでした", pt: "Não foi possível abrir o link", zh: "无法打开该链接", es: "No se pudo abrir el enlace", de: "Der Link konnte nicht geöffnet werden", fr: "Impossible d’ouvrir le lien", tr: "Bağlantı açılamadı", tw: "無法開啟連結", ko: "링크를 열 수 없습니다", uk: "Не вдалося відкрити посилання").into()
+    t!("Не удалось открыть ссылку", "Could not open the link", ar: "تعذّر فتح الرابط", ja: "リンクを開けませんでした", pt: "Não foi possível abrir o link", zh: "无法打开该链接", es: "No se pudo abrir el enlace", de: "Der Link konnte nicht geöffnet werden", fr: "Impossible d’ouvrir le lien", tr: "Bağlantı açılamadı", tw: "無法開啟連結", ko: "링크를 열 수 없습니다", uk: "Не вдалося відкрити посилання", pl: "Nie udało się otworzyć linku").into()
 }
 
 fn stopped() -> String {
-    t!("Загрузка прервалась", "The download stopped", ar: "توقّف التنزيل", ja: "ダウンロードが中断しました", pt: "O download foi interrompido", zh: "下载已中断", es: "La descarga se interrumpió", de: "Der Download wurde abgebrochen", fr: "Le téléchargement s’est interrompu", tr: "İndirme yarıda kesildi", tw: "下載已中斷", ko: "다운로드가 중단되었습니다", uk: "Завантаження перервалося").into()
+    t!("Загрузка прервалась", "The download stopped", ar: "توقّف التنزيل", ja: "ダウンロードが中断しました", pt: "O download foi interrompido", zh: "下载已中断", es: "La descarga se interrumpió", de: "Der Download wurde abgebrochen", fr: "Le téléchargement s’est interrompu", tr: "İndirme yarıda kesildi", tw: "下載已中斷", ko: "다운로드가 중단되었습니다", uk: "Завантаження перервалося", pl: "Pobieranie zostało przerwane").into()
 }
 
 fn too_large() -> String {
-    t!("Файл больше 64 МБ", "The file is larger than 64 MB", ar: "الملف أكبر من 64 MB", ja: "ファイルが 64 MB を超えています", pt: "O arquivo tem mais de 64 MB", zh: "文件大于 64 MB", es: "El archivo ocupa más de 64 MB", de: "Die Datei ist größer als 64 MB", fr: "Le fichier dépasse 64 Mo", tr: "Dosya 64 MB'tan büyük", tw: "檔案大於 64 MB", ko: "파일이 64MB보다 큽니다", uk: "Файл більший за 64 МБ").into()
+    t!("Файл больше 64 МБ", "The file is larger than 64 MB", ar: "الملف أكبر من 64 MB", ja: "ファイルが 64 MB を超えています", pt: "O arquivo tem mais de 64 MB", zh: "文件大于 64 MB", es: "El archivo ocupa más de 64 MB", de: "Die Datei ist größer als 64 MB", fr: "Le fichier dépasse 64 Mo", tr: "Dosya 64 MB'tan büyük", tw: "檔案大於 64 MB", ko: "파일이 64MB보다 큽니다", uk: "Файл більший за 64 МБ", pl: "Plik jest większy niż 64 MB").into()
 }
 
 struct Handle(*mut c_void);
@@ -68,7 +68,7 @@ pub(super) fn fetch(url: &str, until: Instant) -> Result<(String, Vec<u8>), Stri
         match h.number(HTTP_QUERY_STATUS_CODE).ok_or_else(not_opened)? {
             200 => return Ok((url, read(&h, until)?)),
             301 | 302 | 303 | 307 | 308 => url = h.location().and_then(|to| follow(&url, &to)).ok_or_else(not_opened)?,
-            code => return Err(tf!("Сервер ответил {}", "The server answered {}", ar: "ردّ الخادم: {}", ja: "サーバーの応答: {}", pt: "O servidor respondeu {}", zh: "服务器返回 {}", es: "El servidor respondió {}", de: "Der Server antwortete {}", fr: "Le serveur a répondu {}", tr: "Sunucunun yanıtı: {}", tw: "伺服器回應 {}", ko: "서버 응답: {}", uk: "Сервер відповів {}", code)),
+            code => return Err(tf!("Сервер ответил {}", "The server answered {}", ar: "ردّ الخادم: {}", ja: "サーバーの応答: {}", pt: "O servidor respondeu {}", zh: "服务器返回 {}", es: "El servidor respondió {}", de: "Der Server antwortete {}", fr: "Le serveur a répondu {}", tr: "Sunucunun yanıtı: {}", tw: "伺服器回應 {}", ko: "서버 응답: {}", uk: "Сервер відповів {}", pl: "Serwer odpowiedział {}", code)),
         }
     }
     Err(not_opened())

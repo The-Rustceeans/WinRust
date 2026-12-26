@@ -38,7 +38,7 @@ fn dlg_lay(w: i32, h: i32) -> DlgLay {
     DlgLay { ext_pill, ext_edit: inset(&ext_pill), name_pill, name_edit: inset(&name_pill), add, cancel }
 }
 
-pub(super) fn cancel_label() -> &'static str { t!("Отмена", "Cancel", ar: "إلغاء الأمر", ja: "キャンセル", pt: "Cancelar", zh: "取消", es: "Cancelar", de: "Abbrechen", fr: "Annuler", tr: "İptal", tw: "取消", uk: "Скасувати") }
+pub(super) fn cancel_label() -> &'static str { t!("Отмена", "Cancel", ar: "إلغاء الأمر", ja: "キャンセル", pt: "Cancelar", zh: "取消", es: "Cancelar", de: "Abbrechen", fr: "Annuler", tr: "İptal", tw: "取消", uk: "Скасувати", pl: "Anuluj") }
 
 /// A button of our dialogs: the accent for the main one, a step up from the background for the others.
 pub(super) unsafe fn button(dc: HDC, r: RECT, label: &str, primary: bool, is_hot: bool) {
@@ -67,9 +67,9 @@ unsafe fn dlg_paint(hw: HWND) {
     let (f_lbl, f_btn) = (ui::font(13, 400, ui::ui_face()) as HFONT, ui::font(14, 400, ui::ui_face()) as HFONT);
     let old = SelectObject(dc, f_lbl);
     SetBkMode(dc, TRANSPARENT as i32);
-    let ext_lbl = t!("Расширение (например, .md)", "Extension (for example .md)", ar: "الامتداد (على سبيل المثال .md)", ja: "拡張子 (例: .md)", pt: "Extensão (por exemplo, .md)", zh: "文件扩展名（例如 .md）", es: "Extensión (por ejemplo, .md)", de: "Erweiterung (zum Beispiel .md)", fr: "Extension (par exemple .md)", tr: "Uzantı (örneğin .md)", tw: "副檔名（例如 .md）", uk: "Розширення (наприклад, .md)");
+    let ext_lbl = t!("Расширение (например, .md)", "Extension (for example .md)", ar: "الامتداد (على سبيل المثال .md)", ja: "拡張子 (例: .md)", pt: "Extensão (por exemplo, .md)", zh: "文件扩展名（例如 .md）", es: "Extensión (por ejemplo, .md)", de: "Erweiterung (zum Beispiel .md)", fr: "Extension (par exemple .md)", tr: "Uzantı (örneğin .md)", tw: "副檔名（例如 .md）", uk: "Розширення (наприклад, .md)", pl: "Rozszerzenie (na przykład .md)");
     ui::text(dc, ext_lbl, RECT { left: pad, top: ui::sc(18), right: rc.right - pad, bottom: ui::sc(38) }, p.dim, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
-    let name_lbl = t!("Название типа (необязательно)", "Type name (optional)", ar: "اسم النوع (اختياري)", ja: "種類の名前 (省略可)", pt: "Nome do tipo (opcional)", zh: "类型名称（可选）", es: "Nombre del tipo (opcional)", de: "Typname (optional)", fr: "Nom du type (facultatif)", tr: "Tür adı (isteğe bağlı)", tw: "類型名稱（選填）", uk: "Назва типу (необов'язково)");
+    let name_lbl = t!("Название типа (необязательно)", "Type name (optional)", ar: "اسم النوع (اختياري)", ja: "種類の名前 (省略可)", pt: "Nome do tipo (opcional)", zh: "类型名称（可选）", es: "Nombre del tipo (opcional)", de: "Typname (optional)", fr: "Nom du type (facultatif)", tr: "Tür adı (isteğe bağlı)", tw: "類型名稱（選填）", uk: "Назва типу (необов'язково)", pl: "Nazwa typu (opcjonalnie)");
     ui::text(dc, name_lbl, RECT { left: pad, top: ui::sc(84), right: rc.right - pad, bottom: ui::sc(104) }, p.dim, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
     ui::fill(dc, l.ext_pill, ui::pill(), ui::sc(8));
     ui::fill(dc, l.name_pill, ui::pill(), ui::sc(8));
@@ -79,7 +79,7 @@ unsafe fn dlg_paint(hw: HWND) {
     }
     SelectObject(dc, f_btn);
     let hot = DLG.with_borrow(|d| d.as_ref().map(|d| d.hot).unwrap_or(0));
-    let add_lbl = t!("Добавить", "Add", ar: "إضافة", ja: "追加", pt: "Adicionar", zh: "添加", es: "Agregar", de: "Hinzufügen", fr: "Ajouter", tr: "Ekle", tw: "新增", uk: "Додати");
+    let add_lbl = t!("Добавить", "Add", ar: "إضافة", ja: "追加", pt: "Adicionar", zh: "添加", es: "Agregar", de: "Hinzufügen", fr: "Ajouter", tr: "Ekle", tw: "新增", uk: "Додати", pl: "Dodaj");
     button(dc, l.cancel, cancel_label(), false, hot == 1);
     button(dc, l.add, add_lbl, true, hot == 2);
     SelectObject(dc, old);
@@ -97,14 +97,14 @@ unsafe fn dlg_text(h: HWND) -> String {
 unsafe fn dlg_submit() {
     let Some((win, ext_h, name_h)) = DLG.with_borrow(|d| d.as_ref().map(|d| (d.win, d.ext, d.name))) else { return };
     let Some(ext) = normalize_ext(&dlg_text(ext_h)) else {
-        DLG.with_borrow_mut(|d| if let Some(d) = d { d.error = t!("Введите правильное расширение, например .md", "Enter a valid extension, for example .md", ar: "أدخل امتدادًا صالحًا، على سبيل المثال .md", ja: "有効な拡張子を入力してください (例: .md)", pt: "Digite uma extensão válida, por exemplo .md", zh: "请输入有效的扩展名，例如 .md", es: "Escriba una extensión válida, por ejemplo .md", de: "Geben Sie eine gültige Erweiterung ein, zum Beispiel .md", fr: "Saisissez une extension valide, par exemple .md", tr: "Geçerli bir uzantı girin, örneğin .md", tw: "請輸入有效的副檔名，例如 .md", uk: "Введіть правильне розширення, наприклад .md").into(); });
+        DLG.with_borrow_mut(|d| if let Some(d) = d { d.error = t!("Введите правильное расширение, например .md", "Enter a valid extension, for example .md", ar: "أدخل امتدادًا صالحًا، على سبيل المثال .md", ja: "有効な拡張子を入力してください (例: .md)", pt: "Digite uma extensão válida, por exemplo .md", zh: "请输入有效的扩展名，例如 .md", es: "Escriba una extensión válida, por ejemplo .md", de: "Geben Sie eine gültige Erweiterung ein, zum Beispiel .md", fr: "Saisissez une extension valide, par exemple .md", tr: "Geçerli bir uzantı girin, örneğin .md", tw: "請輸入有效的副檔名，例如 .md", uk: "Введіть правильне розширення, наприклад .md", pl: "Podaj prawidłowe rozszerzenie, na przykład .md").into(); });
         InvalidateRect(win, ptr::null(), 0);
         return;
     };
     let name = dlg_text(name_h);
     let ok = add_type(&ext, &name);
     DLG.with_borrow_mut(|d| if let Some(d) = d {
-        if ok { d.done = true; } else { d.error = t!("Не удалось записать в реестр", "Could not write to the registry", ar: "تعذرت الكتابة في السجل", ja: "レジストリに書き込めませんでした", pt: "Não foi possível gravar no registro", zh: "无法写入注册表", es: "No se pudo escribir en el registro", de: "Konnte nicht in die Registrierung schreiben", fr: "Impossible d’écrire dans le registre", tr: "Kayıt defterine yazılamadı", tw: "無法寫入登錄檔", uk: "Не вдалося записати в реєстр").into(); }
+        if ok { d.done = true; } else { d.error = t!("Не удалось записать в реестр", "Could not write to the registry", ar: "تعذرت الكتابة في السجل", ja: "レジストリに書き込めませんでした", pt: "Não foi possível gravar no registro", zh: "无法写入注册表", es: "No se pudo escribir en el registro", de: "Konnte nicht in die Registrierung schreiben", fr: "Impossible d’écrire dans le registre", tr: "Kayıt defterine yazılamadı", tw: "無法寫入登錄檔", uk: "Не вдалося записати в реєстр", pl: "Nie udało się zapisać do rejestru").into(); }
     });
     if !ok { InvalidateRect(win, ptr::null(), 0); }
 }
@@ -201,7 +201,7 @@ pub(crate) unsafe fn add_type_dialog(h: HWND) {
         lpfnWndProc: Some(dlg_proc), hInstance: inst, lpszClassName: cls.as_ptr(),
         hCursor: LoadCursorW(0 as _, IDC_ARROW), hbrBackground: GetSysColorBrush(1) as _, ..std::mem::zeroed()
     });
-    let title = t!("Новый тип файла", "New file type", ar: "نوع ملف جديد", ja: "新しいファイルの種類", pt: "Novo tipo de arquivo", zh: "新建文件类型", es: "Nuevo tipo de archivo", de: "Neuer Dateityp", fr: "Nouveau type de fichier", tr: "Yeni dosya türü", tw: "新增檔案類型", uk: "Новий тип файлу");
+    let title = t!("Новый тип файла", "New file type", ar: "نوع ملف جديد", ja: "新しいファイルの種類", pt: "Novo tipo de arquivo", zh: "新建文件类型", es: "Nuevo tipo de archivo", de: "Neuer Dateityp", fr: "Nouveau type de fichier", tr: "Yeni dosya türü", tw: "新增檔案類型", uk: "Новий тип файлу", pl: "Nowy typ pliku");
     let owner = if desk() { ptr::null_mut() } else { GetAncestor(h, GA_ROOT) };
     let (style, ex) = (WS_POPUP | WS_CAPTION | WS_SYSMENU, WS_EX_DLGMODALFRAME);
     let mut r = RECT { left: 0, top: 0, right: ui::sc(420), bottom: ui::sc(228) };
@@ -232,7 +232,7 @@ pub(crate) unsafe fn add_type_dialog(h: HWND) {
         e
     };
     let ext = mk(&l.ext_edit, ID_EXT, ".md");
-    let name_cue = t!("Например, Документ Markdown", "For example, Markdown document", ar: "على سبيل المثال، مستند Markdown", ja: "例: Markdown ドキュメント", pt: "Por exemplo, documento Markdown", zh: "例如 Markdown 文档", es: "Por ejemplo, documento Markdown", de: "Zum Beispiel Markdown-Dokument", fr: "Par exemple, document Markdown", tr: "Örneğin Markdown belgesi", tw: "例如 Markdown 文件", uk: "Наприклад, Документ Markdown");
+    let name_cue = t!("Например, Документ Markdown", "For example, Markdown document", ar: "على سبيل المثال، مستند Markdown", ja: "例: Markdown ドキュメント", pt: "Por exemplo, documento Markdown", zh: "例如 Markdown 文档", es: "Por ejemplo, documento Markdown", de: "Zum Beispiel Markdown-Dokument", fr: "Par exemple, document Markdown", tr: "Örneğin Markdown belgesi", tw: "例如 Markdown 文件", uk: "Наприклад, Документ Markdown", pl: "Na przykład dokument Markdown");
     let name = mk(&l.name_edit, ID_NAME, name_cue);
     DLG.with_borrow_mut(|d| if let Some(d) = d { d.ext = ext; d.name = name; });
     ui::dark_title(win);

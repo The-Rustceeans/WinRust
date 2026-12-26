@@ -60,14 +60,14 @@ pub(super) fn open_field(mode: FieldMode, text: String) {
 fn rename_look(k: usize, s: &str) -> Result<(), String> {
     let name = clean_name(s);
     if name.is_empty() {
-        return Err(t!("Имя не может быть пустым", "The name cannot be empty", ar: "لا يمكن أن يكون الاسم فارغًا", ja: "名前は空にできません", pt: "O nome não pode ficar vazio", zh: "名称不能为空", es: "El nombre no puede estar vacío", tw: "名稱不可為空白", uk: "Ім'я не може бути порожнім", fr: "Le nom ne peut pas être vide", de: "Der Name darf nicht leer sein", tr: "Ad boş olamaz").to_string());
+        return Err(t!("Имя не может быть пустым", "The name cannot be empty", ar: "لا يمكن أن يكون الاسم فارغًا", ja: "名前は空にできません", pt: "O nome não pode ficar vazio", zh: "名称不能为空", es: "El nombre no puede estar vacío", tw: "名稱不可為空白", uk: "Ім'я не може бути порожнім", fr: "Le nom ne peut pas être vide", de: "Der Name darf nicht leer sein", tr: "Ad boş olamaz", pl: "Nazwa nie może być pusta").to_string());
     }
     let mut list = i18n::style::themes();
     let Some(old) = list.get(k).map(|t| t.name.clone()) else {
-        return Err(t!("Этот вид больше не существует", "This look no longer exists", ar: "لم يعد هذا المظهر موجودًا", ja: "この外観はもうありません", pt: "Esta aparência não existe mais", zh: "此外观已不存在", es: "Este aspecto ya no existe", tw: "此外觀已不存在", uk: "Цього вигляду більше не існує", fr: "Cette apparence n’existe plus", de: "Dieses Design gibt es nicht mehr", tr: "Bu görünüm artık yok").to_string());
+        return Err(t!("Этот вид больше не существует", "This look no longer exists", ar: "لم يعد هذا المظهر موجودًا", ja: "この外観はもうありません", pt: "Esta aparência não existe mais", zh: "此外观已不存在", es: "Este aspecto ya no existe", tw: "此外觀已不存在", uk: "Цього вигляду більше не існує", fr: "Cette apparence n’existe plus", de: "Dieses Design gibt es nicht mehr", tr: "Bu görünüm artık yok", pl: "Ten wygląd już nie istnieje").to_string());
     };
     if list.iter().enumerate().any(|(i, t)| i != k && t.name.to_lowercase() == name.to_lowercase()) {
-        return Err(t!("Такое имя уже есть", "That name is already used", ar: "هذا الاسم مستخدم بالفعل", ja: "その名前はすでに使われています", pt: "Esse nome já está em uso", zh: "该名称已被使用", es: "Ese nombre ya está en uso", tw: "此名稱已被使用", uk: "Таке ім'я вже існує", fr: "Ce nom est déjà utilisé", de: "Dieser Name wird schon verwendet", tr: "Bu ad zaten kullanılıyor").to_string());
+        return Err(t!("Такое имя уже есть", "That name is already used", ar: "هذا الاسم مستخدم بالفعل", ja: "その名前はすでに使われています", pt: "Esse nome já está em uso", zh: "该名称已被使用", es: "Ese nombre ya está en uso", tw: "此名稱已被使用", uk: "Таке ім'я вже існує", fr: "Ce nom est déjà utilisé", de: "Dieser Name wird schon verwendet", tr: "Bu ad zaten kullanılıyor", pl: "Ta nazwa jest już używana").to_string());
     }
     if name == old {
         return Ok(());
@@ -92,11 +92,11 @@ fn rename_look(k: usize, s: &str) -> Result<(), String> {
 
 fn import_code(s: &str) -> Result<(), String> {
     let Some(mut th) = i18n::style::Theme::from_share_code(s) else {
-        return Err(t!("Это не код вида WinRust", "This is not a WinRust look code", ar: "هذا ليس رمز مظهر WinRust", ja: "WinRust の外観コードではありません", pt: "Este não é um código de aparência do WinRust", zh: "这不是 WinRust 外观代码", es: "Este no es un código de aspecto de WinRust", tw: "這不是 WinRust 外觀代碼", uk: "Це не код вигляду WinRust", fr: "Ce n’est pas un code d’apparence WinRust", de: "Das ist kein WinRust-Designcode", tr: "Bu bir WinRust görünüm kodu değil").to_string());
+        return Err(t!("Это не код вида WinRust", "This is not a WinRust look code", ar: "هذا ليس رمز مظهر WinRust", ja: "WinRust の外観コードではありません", pt: "Este não é um código de aparência do WinRust", zh: "这不是 WinRust 外观代码", es: "Este no es un código de aspecto de WinRust", tw: "這不是 WinRust 外觀代碼", uk: "Це не код вигляду WinRust", fr: "Ce n’est pas un code d’apparence WinRust", de: "Das ist kein WinRust-Designcode", tr: "Bu bir WinRust görünüm kodu değil", pl: "To nie jest kod wyglądu WinRust").to_string());
     };
     let mut list = i18n::style::themes();
     let name = clean_name(&th.name);
-    let base = if name.is_empty() { t!("Импортированный вид", "Imported look", ar: "المظهر المستورد", ja: "インポートした外観", pt: "Aparência importada", zh: "导入的外观", es: "Aspecto importado", tw: "匯入的外觀", uk: "Імпортований вигляд", fr: "Apparence importée", de: "Importiertes Design", tr: "İçe aktarılan görünüm").to_string() } else { name };
+    let base = if name.is_empty() { t!("Импортированный вид", "Imported look", ar: "المظهر المستورد", ja: "インポートした外観", pt: "Aparência importada", zh: "导入的外观", es: "Aspecto importado", tw: "匯入的外觀", uk: "Імпортований вигляд", fr: "Apparence importée", de: "Importiertes Design", tr: "İçe aktarılan görünüm", pl: "Zaimportowany wygląd").to_string() } else { name };
     th.name = unique_look_name(&list, &base);
     list.push(th);
     i18n::style::save_themes(&list);

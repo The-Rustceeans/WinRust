@@ -32,9 +32,9 @@ fn rows(set: &Settings) -> (Vec<Row>, Vec<Picked>) {
         }
     }
     rows.push(Row::default());
-    rows.push(row(t!("Настроить…", "Customize…", ja: "カスタマイズ…", pt: "Personalizar…", zh: "自定义…", cs: "Přizpůsobit…", es: "Personalizar…", de: "Anpassen…", fr: "Personnaliser…", tr: "Özelleştir…", tw: "自訂…", ko: "사용자 지정…", uk: "Налаштувати…"), add(Picked::Customize)));
+    rows.push(row(t!("Настроить…", "Customize…", ja: "カスタマイズ…", pt: "Personalizar…", zh: "自定义…", cs: "Přizpůsobit…", es: "Personalizar…", de: "Anpassen…", fr: "Personnaliser…", tr: "Özelleştir…", tw: "自訂…", ko: "사용자 지정…", uk: "Налаштувати…", pl: "Dostosuj…"), add(Picked::Customize)));
     rows.push(Row::default());
-    let by = tf!("Rusty lyrics {} · автор: Mindus1", "Rusty lyrics {} · by Mindus1", ja: "Rusty lyrics {} · 作者 Mindus1", pt: "Rusty lyrics {} · por Mindus1", zh: "Rusty lyrics {} · 作者 Mindus1", cs: "Rusty lyrics {} · autor Mindus1", es: "Rusty lyrics {} · por Mindus1", de: "Rusty lyrics {} · von Mindus1", fr: "Rusty lyrics {} · par Mindus1", tr: "Rusty lyrics {} · yapan: Mindus1", tw: "Rusty lyrics {} · 作者 Mindus1", ko: "Rusty lyrics {} · 제작 Mindus1", uk: "Rusty lyrics {} · автор: Mindus1", env!("CARGO_PKG_VERSION"));
+    let by = tf!("Rusty lyrics {} · автор: Mindus1", "Rusty lyrics {} · by Mindus1", ja: "Rusty lyrics {} · 作者 Mindus1", pt: "Rusty lyrics {} · por Mindus1", zh: "Rusty lyrics {} · 作者 Mindus1", cs: "Rusty lyrics {} · autor Mindus1", es: "Rusty lyrics {} · por Mindus1", de: "Rusty lyrics {} · von Mindus1", fr: "Rusty lyrics {} · par Mindus1", tr: "Rusty lyrics {} · yapan: Mindus1", tw: "Rusty lyrics {} · 作者 Mindus1", ko: "Rusty lyrics {} · 제작 Mindus1", uk: "Rusty lyrics {} · автор: Mindus1", pl: "Rusty lyrics {} · autor: Mindus1", env!("CARGO_PKG_VERSION"));
     rows.push(Row { dim: true, ..row(by, add(Picked::Author)) });
     (rows, picks)
 }

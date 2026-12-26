@@ -67,10 +67,10 @@ pub enum Entry {
 /// "2026-12-14" -> Today / Yesterday / 14.12.2026.
 pub fn date_label(date: &str, today: &str, yesterday: &str) -> String {
     if date == today {
-        return t!("Сегодня", "Today", ar: "اليوم", tw: "今天", uk: "Сьогодні", es: "Hoy", fr: "Aujourd’hui", de: "Heute", tr: "Bugün").into();
+        return t!("Сегодня", "Today", ar: "اليوم", tw: "今天", uk: "Сьогодні", es: "Hoy", fr: "Aujourd’hui", de: "Heute", tr: "Bugün", pl: "Dzisiaj").into();
     }
     if date == yesterday {
-        return t!("Вчера", "Yesterday", ar: "أمس", tw: "昨天", uk: "Учора", es: "Ayer", fr: "Hier", de: "Gestern", tr: "Dün").into();
+        return t!("Вчера", "Yesterday", ar: "أمس", tw: "昨天", uk: "Учора", es: "Ayer", fr: "Hier", de: "Gestern", tr: "Dün", pl: "Wczoraj").into();
     }
     let mut f = date.split('-');
     match (f.next(), f.next(), f.next()) {
