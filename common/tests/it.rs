@@ -43,6 +43,8 @@ fn isolated_switch() {
             assert_eq!(tables::extra("Media file", "Media file"), "File multimediale");
             assert_eq!(tables::extra("WinRust Notepad", "WinRust Notepad"), "WinRust Blocco note");
             assert_eq!(tables::extra("File search", "File search"), "Ricerca di file");
+            assert_eq!(tables::start_name("WinRust Notepad"), "WinRust Blocco note");
+            assert_eq!(tables::start_name("My Notepad"), "My Notepad");
         }
     }
 }
