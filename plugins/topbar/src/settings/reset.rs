@@ -40,8 +40,9 @@ pub(super) unsafe fn reset_section(h: HWND, s: usize) {
             st::set_align_left(!i18n::win11());
             st::set_start_left(false);
             st::set_tray_all(false);
-            off!(Opt::StartProgram, Opt::StartFirst, Opt::NeverCombine, Opt::NoSearch, Opt::SearchPill, Opt::NoTaskView, Opt::NoStore, Opt::StartGrid, Opt::StartWin7, Opt::StartAll, Opt::NoDiscordCount, Opt::Keyboard, Opt::NoLang, Opt::NoNet, Opt::NoSound, Opt::ClassicFlyouts, Opt::NoDeviceBattery, Opt::NoGear, Opt::NoStartPins, Opt::RecycleBin, Opt::PowerOrder, Opt::NoBarHibernate, Opt::NoPowerConfirm, Opt::CpuWidget, Opt::MemWidget, Opt::GpuWidget, Opt::NetWidget, Opt::CompactStats, Opt::NoStartSearch, Opt::StartRecent, Opt::HideStartPower);
+            off!(Opt::StartProgram, Opt::StartFirst, Opt::NeverCombine, Opt::NoSearch, Opt::SearchPill, Opt::NoTaskView, Opt::NoStore, Opt::StartGrid, Opt::StartWin7, Opt::StartAll, Opt::NoDiscordCount, Opt::Keyboard, Opt::NoLang, Opt::NoNet, Opt::NoSound, Opt::ClassicFlyouts, Opt::NoDeviceBattery, Opt::NoGear, Opt::NoStartPins, Opt::RecycleBin, Opt::PowerOrder, Opt::NoBarHibernate, Opt::NoPowerConfirm, Opt::CpuWidget, Opt::MemWidget, Opt::GpuWidget, Opt::NetWidget, Opt::CompactStats, Opt::NoStartSearch, Opt::StartRecent, Opt::HideStartPower, Opt::NoTrayHint);
             crate::set_power_shown(true);
+            crate::popups::fly_refresh();
             refresh_buttons();
             second::invalidate();
             relook(true);

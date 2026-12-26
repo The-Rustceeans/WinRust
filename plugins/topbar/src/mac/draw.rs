@@ -123,6 +123,7 @@ pub(crate) unsafe fn paint(dc: HDC, cr: RECT, fonts: [HFONT; 4]) {
         for (k, &ix) in bar.iter().enumerate() {
             let (i, ti) = (k + 1, &t[ix]);
             let x = l.apps.0 + tray::tray_slot(k, has_chevron) as i32 * sc(24);
+            if tray::drag_is_dragging_bar_slot(k) { wash(dc, cell(x + sc(2), sc(20)), 0.14, sc(6)); continue; }
             wash(dc, cell(x, sc(24)), lit(TAPP + i as i32, hot == TAPP + i as i32), sc(8));
             if !ti.icon.is_null() {
                 let size = sc(tray::tray_px());
@@ -134,6 +135,7 @@ pub(crate) unsafe fn paint(dc: HDC, cr: RECT, fonts: [HFONT; 4]) {
             }
         }
     });
+    tray::paint_bar_overlay(dc, &l, cr, has_chevron, false);
     SelectObject(dc, f_txt);
     draw_widgets(dc, &l, top, bot);
     paint_power(dc, &l, hot, f_glyph, |s, len| RECT { left: s, top, right: s + len, bottom: bot });

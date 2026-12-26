@@ -3,26 +3,17 @@
 use super::*;
 use super::vol_osd::hint_font;
 
-#[derive(Clone, Copy)]
-pub(super) struct FlyPress { pub(super) owner: (HWND, u32, [u8; 16]), pub(super) origin: LPARAM, pub(super) dragged: bool }
-
-impl FlyPress {
-    pub(super) fn moved(self, lp: LPARAM) -> bool {
-        let xy = |v: LPARAM| (v as i16 as i32, (v >> 16) as i16 as i32);
-        let ((x, y), (x0, y0)) = (xy(lp), xy(self.origin));
-        self.dragged || (x - x0).abs().max((y - y0).abs()) >= fly_px(4)
-    }
-}
-
-pub(super) unsafe fn cancel_fly_press(hwnd: HWND) {
-    if FLY_PRESS.take().is_some() && GetCapture() == hwnd { ReleaseCapture(); }
+pub(crate) fn show_fly_hint(count: usize, no_hint: bool) -> bool {
+    count == 0 || !no_hint
 }
 
 pub(super) fn fly_hint(empty: bool) -> &'static str {
-    if empty {
-        t!("Больше значков нет", "No more icons", ar: "لا توجد أيقونات أخرى", ja: "これ以上アイコンはありません", pt: "Não há mais ícones", zh: "没有更多图标", es: "No hay más iconos", de: "Keine weiteren Symbole", fr: "Plus d’icônes", tr: "Başka simge yok", tw: "沒有更多圖示", uk: "Більше значків немає")
+    if empty && tray::drag_is_dragging() {
+        t!("Отпустите здесь, чтобы скрыть", "Drop here to hide", ar: "أفلت هنا للإخفاء", ja: "ここにドロップして隠す", pt: "Solte aqui para ocultar", zh: "拖放到此处隐藏", cs: "Přetáhněte sem pro skrytí", es: "Suelta aquí para ocultar", de: "Hier ablegen zum Ausblenden", fr: "Déposez ici pour masquer", tr: "Gizlemek için buraya bırakın", tw: "拖放到此處隱藏", ko: "여기에 놓아 숨기기", uk: "Відпустіть тут, щоб сховати")
+    } else if empty {
+        t!("Больше значков нет", "No more icons", ar: "لا توجد أيقونات أخرى", ja: "これ以上アイコンはありません", pt: "Não há mais ícones", zh: "没有更多图标", cs: "Žádné další ikony", es: "No hay más iconos", de: "Keine weiteren Symbole", fr: "Plus d’icônes", tr: "Başka simge yok", tw: "沒有更多圖示", ko: "더 이상 아이콘이 없습니다", uk: "Більше значків немає")
     } else {
-        t!("Средняя кнопка или Ctrl+клик: на панель", "Middle click or Ctrl+click: move to the bar", ar: "النقر الأوسط أو Ctrl+النقر: نقل إلى الشريط", ja: "中クリックまたは Ctrl+クリック: バーに移動", pt: "Clique do meio ou Ctrl+clique: mover para a barra", zh: "中键或 Ctrl+单击：移到任务栏", es: "Clic central o Ctrl+clic: mover a la barra", fr: "Clic du milieu ou Ctrl+clic\u{00A0}: déplacer vers la barre", tw: "按中鍵或 Ctrl+按一下：移至工作列", uk: "Середня кнопка або Ctrl+клік: на панель")
+        t!("Перетащите, средняя кнопка или Ctrl+клик: на панель", "Drag, middle click, or Ctrl+click: move to the bar", ar: "اسحب أو انقر بالوسط أو Ctrl+نقر: نقل إلى الشريط", ja: "ドラッグ、中クリック、または Ctrl+クリック: バーに移動", pt: "Arraste, clique do meio ou Ctrl+clique: mover para a barra", zh: "拖动、中键或 Ctrl+单击：移到任务栏", cs: "Přetáhněte, prostřední tlačítko nebo Ctrl+kliknutí: přesun na panel", es: "Arrastra, clic central o Ctrl+clic: mover a la barra", de: "Ziehen, Mittelklick oder Strg+Klick: in die Leiste verschieben", fr: "Glissez, clic du milieu ou Ctrl+clic\u{00A0}: déplacer vers la barre", tr: "Sürükle, orta tık veya Ctrl+tık: çubuğa taşı", tw: "拖曳、按中鍵或 Ctrl+按一下：移至工作列", ko: "드래그, 가운데 클릭 또는 Ctrl+클릭: 작업 표시줄로 이동", uk: "Перетягніть, середня кнопка або Ctrl+клік: на панель")
     }
 }
 
@@ -47,6 +38,13 @@ pub(crate) fn fly_dimensions(count: usize, hint_h: i32, cell: i32, pad: i32) -> 
     }
     let rows = count.div_ceil(cols) as i32;
     (cols, w, cell * rows + 2 * pad + hint_h)
+}
+
+/// Applies `no_hint` (`Opt::NoTrayHint`) to `fly_dimensions`: omits the hint band when icons are present and
+/// `no_hint` is enabled, shrinking the popup height to balanced top/bottom padding around the icon grid.
+pub(crate) fn fly_dimensions_with_hint(count: usize, hint_h: i32, cell: i32, pad: i32, no_hint: bool) -> (usize, i32, i32) {
+    let h = if show_fly_hint(count, no_hint) { hint_h } else { 0 };
+    fly_dimensions(count, h, cell, pad)
 }
 
 /// Only the overflow scales down when the grid plus its wrapped hint would leave the screen.
@@ -82,20 +80,58 @@ fn overflow_fits_both_axes_and_recovers_its_scale() {
     assert_eq!(fly_px(FCELL), FCELL * 3);
 }
 
+#[test]
+fn overflow_hint_toggle_shrinks_height_by_exact_hint_band_and_keeps_icons_balanced_across_dpis() {
+    let prior_scale = FLY_SCALE.get();
+    for scale in [1.0f32, 1.25, 1.5, 1.75, 2.0] {
+        FLY_SCALE.set(scale);
+        let (cell, pad, hint_h) = (fly_px(FCELL), fly_px(8), fly_px(24));
+        // Empty popup keeps its hint/drop band even with NoTrayHint enabled.
+        assert!(show_fly_hint(0, false) && show_fly_hint(0, true));
+        assert_eq!(fly_dimensions_with_hint(0, hint_h, cell, pad, true), fly_dimensions_with_hint(0, hint_h, cell, pad, false));
+
+        for count in [1usize, 3, 6, 7, 12] {
+            assert!(show_fly_hint(count, false) && !show_fly_hint(count, true));
+            let (cols_on, w_on, h_on) = fly_dimensions_with_hint(count, hint_h, cell, pad, false);
+            let (cols_off, w_off, h_off) = fly_dimensions_with_hint(count, hint_h, cell, pad, true);
+            assert_eq!((cols_on, w_on), (cols_off, w_off));
+            assert_eq!(h_on - h_off, hint_h, "hiding hint must shrink popup by exact hint height at scale {scale}");
+            let rows = count.div_ceil(cols_off) as i32;
+            assert_eq!(h_off, rows * cell + 2 * pad, "balanced top and bottom padding");
+
+            let rects: Vec<RECT> = (0..count).map(|n| tray::overflow_icon_bounds(n, cols_off)).collect();
+            for (i, r) in rects.iter().enumerate() {
+                assert!(r.left >= pad && r.right <= w_off - pad, "icon {i} horizontal bounds at scale {scale}");
+                assert!(r.top >= pad && r.bottom <= h_off - pad, "icon {i} vertical bounds at scale {scale}");
+                for (j, o) in rects.iter().enumerate().skip(i + 1) {
+                    let overlaps = r.left < o.right && r.right > o.left && r.top < o.bottom && r.bottom > o.top;
+                    assert!(!overlaps, "icons {i} and {j} overlap at scale {scale}");
+                }
+            }
+        }
+    }
+    FLY_SCALE.set(prior_scale);
+}
+
 fn measure_fly(count: usize) -> (usize, i32, i32) {
     let (cell, pad) = (fly_px(FCELL), fly_px(8));
     let w = fly_width(fly_cols(count), cell, pad);
-    let hint_h = unsafe {
-        let dc = CreateCompatibleDC(null_mut());
-        let f = hint_font(fly_px(12));
-        let of = SelectObject(dc, f);
-        let (_, bh) = winrust_common::dwrite::measure_text(dc, fly_hint(count == 0), w - 2 * fly_px(10), DT_LEFT | DT_NOPREFIX | DT_WORDBREAK);
-        SelectObject(dc, of);
-        DeleteObject(f);
-        DeleteDC(dc);
-        bh + fly_px(4) // the wrapped hint plus the gap under the icon grid the painter leaves
+    let no_hint = opt(Opt::NoTrayHint) != 0;
+    let hint_h = if show_fly_hint(count, no_hint) {
+        unsafe {
+            let dc = CreateCompatibleDC(null_mut());
+            let f = hint_font(fly_px(12));
+            let of = SelectObject(dc, f);
+            let (_, bh) = winrust_common::dwrite::measure_text(dc, fly_hint(count == 0), w - 2 * fly_px(10), DT_LEFT | DT_NOPREFIX | DT_WORDBREAK);
+            SelectObject(dc, of);
+            DeleteObject(f);
+            DeleteDC(dc);
+            bh + fly_px(4) // the wrapped hint plus the gap under the icon grid the painter leaves
+        }
+    } else {
+        0
     };
-    fly_dimensions(count, hint_h, cell, pad)
+    fly_dimensions_with_hint(count, hint_h, cell, pad, no_hint)
 }
 
 /// Screen position of the tray overflow for its current size.
@@ -128,12 +164,30 @@ pub(crate) unsafe fn fly_refresh() {
     if IsWindowVisible(w) == 0 {
         return;
     }
-    if !tray::chevron_shown() {
+    if !tray::chevron_shown() && !tray::drag_is_active() {
         super::fly_wnd::hide_tray_flyout(w); // the last hidden icon moved to the bar: the flyout and its chevron are gone
         return;
     }
     let (x, y, fw, fh) = fly_layout(w, TF_ANIM.get().0);
     SetWindowPos(w, null_mut(), x, y, fw, fh, SWP_NOZORDER | SWP_NOACTIVATE);
+    InvalidateRect(w, null(), 0);
+}
+
+/// Opens the overflow popup without stealing activation or mouse capture during a bar-to-overflow tray drag.
+pub(crate) unsafe fn fly_open_for_drag() {
+    let w = TRAYFLY.get();
+    if w.is_null() || IsWindowVisible(w) != 0 {
+        return;
+    }
+    TRAY_MENU_OWNER.set(0);
+    FHOT.set(-1);
+    FLY_OVER.set((null_mut(), 0));
+    let (x, y, fw, fh) = fly_layout(w, now_ms());
+    KillTimer(w, 1);
+    SetLayeredWindowAttributes(w, 0, 255, LWA_ALPHA);
+    SetWindowPos(w, HWND_TOPMOST, x, y, fw, fh, SWP_SHOWWINDOW | SWP_NOACTIVATE);
+    crate::fullscreen::keep_bar_awake();
+    InvalidateRect(BAR.load(Relaxed) as HWND, null(), 0);
     InvalidateRect(w, null(), 0);
 }
 
@@ -239,29 +293,5 @@ pub(super) fn fly_cell_at(lp: LPARAM, n: usize) -> i32 {
     }
     let i = (y / fly_px(FCELL)) * cols as i32 + x / fly_px(FCELL);
     if i < n as i32 { i } else { -1 }
-}
-
-pub(super) unsafe fn release_fly_press(hwnd: HWND, lp: LPARAM, press: FlyPress) {
-    if GetCapture() != hwnd { return; }
-    ReleaseCapture();
-    let hidden = over_idx();
-    let Some(&target) = hidden.get(fly_cell_at(lp, hidden.len()) as usize) else { return };
-    let owner = |t: &TIcon| (t.hwnd, t.uid, t.guid);
-    let moved = press.moved(lp);
-    if !moved {
-        let click = TAPPS.with_borrow(|icons| {
-            let t = &icons[target]; (owner(t) == press.owner).then_some((t.hwnd, t.uid, t.cb, t.ver))
-        });
-        if let Some(t) = click { tray_click(t, true); }
-    } else {
-        TAPPS.with_borrow(|icons| {
-            let Some(&source) = hidden.iter().find(|&&i| owner(&icons[i]) == press.owner) else { return };
-            let (from, to) = (&icons[source].overflow_key, &icons[target].overflow_key);
-            if from != to {
-                tray::drag_overflow(hidden.iter().map(|&i| icons[i].overflow_key.clone()), from, to);
-                InvalidateRect(hwnd, null(), 0);
-            }
-        });
-    }
 }
 

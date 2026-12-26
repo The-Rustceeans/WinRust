@@ -227,7 +227,7 @@ pub(crate) unsafe extern "system" fn kb_hook(n: i32, w: WPARAM, l: LPARAM) -> LR
             }
             if down && k.vkCode == VK_ESCAPE as u32 && held_mods(k) == 0 {
                 let fly = crate::fly::active_hwnd();
-                if !fly.is_null() && GetForegroundWindow() != fly && PostMessageW(fly, WM_KEYDOWN, VK_ESCAPE as usize, 0) != 0 { SWALLOWED_KEYS.with_borrow_mut(|keys| if !keys.contains(&k.vkCode) { keys.push(k.vkCode); }); return 1; }
+                if crate::tray::drag_esc_hook() || (!fly.is_null() && GetForegroundWindow() != fly && PostMessageW(fly, WM_KEYDOWN, VK_ESCAPE as usize, 0) != 0) { SWALLOWED_KEYS.with_borrow_mut(|keys| if !keys.contains(&k.vkCode) { keys.push(k.vkCode); }); return 1; }
             }
             if win_bit != 0 {
                 if down {

@@ -15,7 +15,6 @@ thread_local! {
     static TRAY_MENU_UNTIL: Cell<u64> = const { Cell::new(0) }; // after a right click: whoever comes to the front until then shows the menu
     static TF_ANIM: Cell<(u64, i32, i32)> = const { Cell::new((0, 0, 0)) }; // tray flyout: when it opened, its final x, y
     static FLY_OVER: Cell<(HWND, i32)> = const { Cell::new((null_mut(), 0)) }; // another monitor's bar the tray flyout was opened from, and its chevron's x
-    static FLY_PRESS: Cell<Option<FlyPress>> = const { Cell::new(None) };
     static FLY_SCALE: Cell<f32> = const { Cell::new(1.0) };
     static FHOT: Cell<i32> = const { Cell::new(-1) };
 }
@@ -31,11 +30,10 @@ mod vol_osd;
 
 use notice::thumb_drop;
 use notice_draw::notice_geo;
-use overflow::FlyPress;
 pub(crate) use bright_osd::{brightness_osd_read, poll_brightness_osd};
-pub(crate) use fly_wnd::{fly_proc, tray_flyout_on_bar, tray_flyout_on_primary, tray_foreground_changed};
+pub(crate) use fly_wnd::{fly_proc, hide_tray_flyout_now, tray_flyout_on_bar, tray_flyout_on_primary, tray_foreground_changed};
 pub(crate) use notice::{pointer_on_tip, repaint_tip};
-pub(crate) use overflow::{choose_shown, fly_over, fly_px, fly_refresh, fly_toggle};
+pub(crate) use overflow::{choose_shown, fly_open_for_drag, fly_over, fly_px, fly_refresh, fly_toggle};
 #[cfg(test)]
 pub(crate) use overflow::{dedup_tray_entries, fly_dimensions};
 pub(crate) use tip_wnd::tip_proc;

@@ -77,7 +77,7 @@ unsafe fn global_reveal() -> bool {
         || is_visible(thumbs::PVWND.get())
         || is_visible(TIPWND.get())
         || BUTTON_DRAG.with_borrow(|d| d.is_some())
-        || TRAY_DRAG.with_borrow(|d| d.is_some())
+        || tray::drag_is_active()
         || own_ui_foreground()
 }
 

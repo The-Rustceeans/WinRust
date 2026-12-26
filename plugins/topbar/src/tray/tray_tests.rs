@@ -618,5 +618,70 @@ mod tray_cases {
         assert!(!rect_changed(Some(rc), rc));
         assert!(rect_changed(Some(rc), [0, 1032, 1920, 1079]));
     }
+
+    #[test]
+    fn promote_demote_and_bar_reorder_persist_visibility_and_order_across_restarts() {
+        let shown_path = std::env::temp_dir().join(format!("WinRust-shown-drag-test-{}.txt", std::process::id()));
+        let over_path = std::env::temp_dir().join(format!("WinRust-over-drag-test-{}.txt", std::process::id()));
+        std::fs::write(&shown_path, "offline.exe\na.exe\nb.exe").unwrap();
+        std::fs::write(&over_path, "offline-ov\n1:c.exe\n1:d.exe").unwrap();
+
+        let prior_shown_file = TEST_SHOWN_FILE.replace(Some(shown_path.clone()));
+        let prior_over = OVER_ORDER.replace(OverflowOrder::read(over_path.clone()));
+        let prior_all = TEST_SHOW_ALL.replace(Some(false));
+        let prior_shown = SHOWN.replace(Some(
+            std::fs::read_to_string(&shown_path).unwrap().lines().map(String::from).collect(),
+        ));
+        let icon = |uid, key: &str| TIcon {
+            hwnd: null_mut(), uid, guid: [0; 16], pid: 0, icon: null_mut(), cb: 0, ver: 0, hidden: false,
+            standard_tip: false, tip: String::new(), key: key.into(), overflow_key: format!("{uid}:{key}"),
+        };
+        let prior_apps = TAPPS.replace(vec![
+            icon(1, "a.exe"),
+            icon(1, "b.exe"),
+            icon(1, "c.exe"),
+            icon(1, "d.exe"),
+        ]);
+
+        // Initial: bar = [a, b], overflow = [c, d]
+        assert_eq!(bar_idx(), [0, 1]);
+        assert_eq!(over_idx(), [2, 3]);
+
+        // 1. Promote hidden "d.exe" between "a.exe" and "b.exe" (index 1)
+        move_to_bar_at("d.exe", 1);
+        assert_eq!(bar_idx(), [0, 3, 1]);
+        assert_eq!(over_idx(), [2]);
+
+        // 2. Reorder visible "b.exe" to front of bar (index 0)
+        move_to_bar_at("b.exe", 0);
+        assert_eq!(bar_idx(), [1, 0, 3]);
+
+        // 3. Demote visible "a.exe" into overflow before "c.exe" (index 0)
+        demote_to_overflow_at("a.exe", "1:a.exe", Some(0));
+        assert_eq!(bar_idx(), [1, 3]);
+        assert_eq!(over_idx(), [0, 2]);
+
+        // 4. Demote visible "d.exe" via chevron (None -> end of overflow)
+        demote_to_overflow_at("d.exe", "1:d.exe", None);
+        assert_eq!(bar_idx(), [1]);
+        assert_eq!(over_idx(), [0, 2, 3]);
+
+        // 5. Simulate restart: reload both files from disk and verify identical order & offline preservation
+        let reloaded_shown: Vec<String> = std::fs::read_to_string(&shown_path).unwrap().lines().map(String::from).collect();
+        assert!(reloaded_shown.contains(&"offline.exe".to_string()));
+        SHOWN.set(Some(reloaded_shown));
+        OVER_ORDER.set(OverflowOrder::read(over_path.clone()));
+        assert_eq!(bar_idx(), [1]);
+        assert_eq!(over_idx(), [0, 2, 3]);
+        assert!(OVER_ORDER.with_borrow(|o| o.keys.iter().any(|k| k == "offline-ov")));
+
+        TAPPS.set(prior_apps);
+        SHOWN.set(prior_shown);
+        TEST_SHOW_ALL.set(prior_all);
+        OVER_ORDER.set(prior_over);
+        TEST_SHOWN_FILE.set(prior_shown_file);
+        let _ = std::fs::remove_file(shown_path);
+        let _ = std::fs::remove_file(over_path);
+    }
 }
 
