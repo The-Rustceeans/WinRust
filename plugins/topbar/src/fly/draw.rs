@@ -8,7 +8,6 @@ use mac::*;
 pub(crate) mod win7;
 pub(crate) use win7::*;
 use super::*;
-
 /// A raised rounded surface: a hairline edge (a soft shadow on the light style) around `base`.
 pub(super) unsafe fn surface(dc: HDC, rc: RECT, base: u32, rad: i32) {
     let light = style().light();
@@ -18,7 +17,6 @@ pub(super) unsafe fn surface(dc: HDC, rc: RECT, base: u32, rad: i32) {
     fill(dc, rc, if light { mix(pal().bg, pal().line, 0.9) } else { mix(base, pal().text, 0.07) }, rad);
     fill(dc, RECT { left: rc.left + 1, top: rc.top + 1, right: rc.right - 1, bottom: rc.bottom - 1 }, base, (rad - 2).max(0));
 }
-
 /// The hairline edge of a card: the light style draws a line, the dark one lifts the base a little.
 pub(super) fn edge(base: u32) -> u32 {
     if style().light() { mix(pal().bg, pal().line, 0.9) } else { mix(base, pal().text, 0.07) }
@@ -102,6 +100,7 @@ thread_local! { static CANVAS: RefCell<crate::surface::Surface> = RefCell::defau
 pub(super) fn release_canvas() { CANVAS.take(); forget_moving(); }
 pub(super) unsafe fn paint(hw: HWND, k: Kind) {
     let _t = crate::liquid::Span::new("panel-frame");
+    let t_paint = std::time::Instant::now();
     let mut ps: PAINTSTRUCT = zeroed();
     let wdc = BeginPaint(hw, &mut ps);
     let mut cr: RECT = zeroed();
@@ -139,7 +138,7 @@ pub(super) unsafe fn paint(hw: HWND, k: Kind) {
     if !glass {
         winrust_common::style::backdrop(dc, inset(cr, 1), sc(100) as f32 / 100.0); // the style's pattern; glass has its own surface
     }
-    drop(_pb);
+    drop(_pb); let t_base = t_paint.elapsed().as_micros() as u64;
     let _pc = crate::liquid::Span::new("  p-content");
     SetBkMode(dc, TRANSPARENT as i32);
     let (face, gface) = (ui_face(), winrust_common::style::icon_face());
@@ -170,7 +169,7 @@ pub(super) unsafe fn paint(hw: HWND, k: Kind) {
         Kind::Tools => paint_tools(dc, w, h, f_glyph),
         Kind::Start if crate::start_win7() => paint_start_win7(dc, k, w, h, f_txt, f_small, f_glyph, f_semi, f_title),
         Kind::Start if crate::start_mac() => mac_start(dc, w, h, &hot, [f_txt, f_small, f_glyph, f_gs, f_semi]),
-        Kind::Start => paint_start(dc, k, w, h, f_txt, f_small, f_glyph, f_semi, f_title, f_label),
+        Kind::Start => paint_start(dc, bits, k, w, h, f_txt, f_small, f_glyph, f_semi, f_title, f_label),
     }
     if k == Kind::Start {
         start_bar::paint(dc);
@@ -178,13 +177,13 @@ pub(super) unsafe fn paint(hw: HWND, k: Kind) {
 
     if k != Kind::Cal { winrust_common::dwrite::finish_text_frame(); }
     panel_keys::ring(dc, k);
-    drop(_pc);
+    drop(_pc); let t_content = t_paint.elapsed().as_micros() as u64;
     if glass {
         crate::liquid::present(hw, dc, bits, cr.right, cr.bottom);
     } else {
         BitBlt(wdc, 0, 0, cr.right, cr.bottom, dc, 0, 0, SRCCOPY);
     }
-    SelectObject(dc, of);
+    let t_present = t_paint.elapsed().as_micros() as u64; SelectObject(dc, of);
     RestoreDC(dc, clean);
     CANVAS.set(canvas);
     if wants_frame() {
@@ -193,6 +192,7 @@ pub(super) unsafe fn paint(hw: HWND, k: Kind) {
         KillTimer(hw, 2);
     }
     EndPaint(hw, &ps);
+    if matches!(k, Kind::Start) { crate::gpu_panel::paint_done(t_paint.elapsed().as_micros() as u64, crate::gpu_panel::enabled(), t_base, t_content - t_base, t_present - t_content); }
 }
 
 /// The section captions of the open menu (a jump list's "Tasks", "Recently closed"): small dim text over their rows, a

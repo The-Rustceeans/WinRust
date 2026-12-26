@@ -84,7 +84,9 @@ fn choice<T: Copy + PartialEq + 'static>(label: &str, opts: &[(T, String)], cur:
     })
 }
 fn flip(o: Opt) {
-    crate::set_opt(o, (crate::opt(o) == 0) as u32);
+    // Start layout now lives in the shared typed preferences, not in the legacy options atomics.
+    let on = if matches!(o, Opt::StartGrid) { crate::start_prefs::grid() } else { crate::opt(o) != 0 };
+    crate::set_opt(o, (!on) as u32);
 }
 
 /// The timers of the settings window: the middle button's autoscroll, the section names' slide and the wheel's glide.
@@ -287,4 +289,3 @@ fn menu_preview_h() -> i32 {
     let preview = MENU_ROWS.with_borrow(|entries| crate::barmenu::shown(entries, |_| true));
     12 + preview.iter().map(|(_, sep)| if *sep { 9 } else { 0 } + crate::fly::menu_row_h()).sum::<i32>()
 }
-

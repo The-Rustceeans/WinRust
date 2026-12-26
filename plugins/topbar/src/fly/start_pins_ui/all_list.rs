@@ -79,7 +79,7 @@ pub(super) struct AllListEntry<'a> {
     pub(super) is_open_folder_child: bool,
 }
 
-fn letter_bucket(name: &str) -> String {
+pub(super) fn letter_bucket(name: &str) -> String {
     match name.trim_start().chars().next() {
         Some(c) if c.is_alphabetic() => c.to_uppercase().to_string(),
         _ => "#".to_string(),

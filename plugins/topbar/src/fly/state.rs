@@ -29,7 +29,7 @@ thread_local! {
     pub(super) static QUERY_GEN: Cell<u64> = const { Cell::new(0) };
     pub(super) static PINNED_GEN: Cell<u64> = const { Cell::new(0) };
     pub(super) static OPEN_GROUP_GEN: Cell<u64> = const { Cell::new(0) };
-    pub(super) static FILTER_CACHE: RefCell<Option<((u64, u64, u64, u64, u64), Vec<usize>, Seg)>> = const { RefCell::new(None) };
+    pub(super) static FILTER_CACHE: RefCell<Option<((u64, u64, u64, u64, u64, u64), Vec<usize>, Seg)>> = const { RefCell::new(None) };
     pub(super) static SEG: Cell<Seg> = const { Cell::new(Seg { at: 0, n: 0, new: 0 }) }; // the recent apps in the list as it is shown
     pub(super) static SCROLL: Cell<usize> = const { Cell::new(0) };
     pub(super) static SELALL: Cell<bool> = const { Cell::new(false) }; // Ctrl+A in the search: the next key replaces the query
@@ -234,4 +234,3 @@ pub(super) fn focus_when_shown(title: &'static str) {
         }
     });
 }
-

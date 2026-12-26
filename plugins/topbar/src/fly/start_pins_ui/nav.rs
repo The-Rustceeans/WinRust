@@ -2,8 +2,21 @@
 
 use super::*;
 use super::all_list::{NavDir, nav_items, next_start_sel, scroll_target_for_sel};
+use super::grouped::grid_neighbor;
 use super::layout::{pin_tile_rect, start_vp_h, visible_pin_count};
 use super::rename::cancel_group_rename;
+
+/// Starting entry for an arrow press. With nothing chosen yet, Down/Right selects the first item and Up/Left the last.
+/// SEL=0 is only a default-Enter slot, not a prior selection: treating it as one made the first Down jump to item 2.
+pub(super) fn navigation_origin(chosen: bool, selected: usize, total: usize, wp: usize) -> usize {
+    if chosen {
+        selected.min(total - 1)
+    } else if matches!(wp as u16, VK_DOWN | VK_RIGHT) {
+        0
+    } else {
+        total - 1
+    }
+}
 
 pub(in crate::fly) fn move_start_sel(w: i32, wp: usize) -> bool {
     // Win7: single-column linear list — Down/Up/Left/Right all move by one row.
@@ -46,23 +59,23 @@ pub(in crate::fly) fn move_start_sel(w: i32, wp: usize) -> bool {
     };
     let layout = start_layout(w);
     let items = nav_items(&layout.nodes, layout.pin_count);
+    let total = items.len();
+    if total == 0 { return false; }
+    let was_chosen = CHOSEN.get();
+    let cur = navigation_origin(was_chosen, SEL.get(), total, wp);
     let Some(next) = next_start_sel(
-        &items,
-        SEL.get(),
-        dir,
-        layout.pin_count,
-        layout.recent_count,
-        layout.horizontal_recent,
-        layout.all_cols,
-    ) else {
-        return false;
-    };
+        &items, cur, dir, layout.pin_count, layout.recent_count, layout.horizontal_recent, layout.all_cols,
+    ) else { return false; };
+    let next = if was_chosen { next } else { cur };
+    let next = if was_chosen && layout.all_grid && layout.grouped_grid && cur >= layout.pin_count + layout.recent_count {
+        grid_neighbor(&layout, cur, wp).unwrap_or(next)
+    } else { next };
     SEL.set(next);
+    CHOSEN.set(true);
     let next_sy = scroll_target_for_sel(&layout.nodes, layout.pin_count, next, SCROLL_Y.get(), start_vp_h(), layout.content_h);
     SCROLL_Y.set(next_sy);
     true
 }
-
 pub(in crate::fly) unsafe fn activate_start_sel(w: i32) -> bool {
     // Win7: sel is a row index (0..N in the left-column linear list).
     if crate::start_win7() {
@@ -137,4 +150,3 @@ pub(in crate::fly) unsafe fn open_pin_group_at(idx: usize, from: RECT) {
     reset_start_wheel();
     cancel_group_rename(FH.get());
 }
-
