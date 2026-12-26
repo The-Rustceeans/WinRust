@@ -123,16 +123,17 @@ pub(super) unsafe fn tray_msg(d: &[u8]) -> (bool, bool) {
                         }
                         // TaskbarCreated can change the window (#799). Apps can also re-add an
                         // existing icon with a new uid (e.g. Intel Graphics Software) or right
-                        // after destroying the old tray window before the 1s cleanup tick.
+                        // after destroying the old tray window before the 1s cleanup tick. While the old
+                        // window lives, the same uid on another one is a second icon (Qt, #3372).
                         let pid = window_pid(h);
                         let tip_str = tip.as_deref().unwrap_or("");
                         if let Some(j) = t.iter().position(|x| {
                             let owner_pid = window_pid(x.hwnd);
                             let dead = !x.hwnd.is_null() && owner_pid == 0;
                             let same_owner = pid != 0 && x.pid == pid && x.key == n && (owner_pid == pid || dead);
-                            let intel = n == "intelgraphicssoftware.exe" && x.hwnd == h;
+                            let intel = n == "intelgraphicssoftware.exe" && (x.hwnd == h || x.uid == uid);
                             let same_tip = !tip_str.is_empty() && x.tip == tip_str && (x.hwnd == h || dead);
-                            same_owner && x.guid == guid && (x.uid == uid || intel || same_tip)
+                            same_owner && x.guid == guid && ((x.uid == uid && dead) || intel || same_tip)
                         }) {
                             j
                         } else {

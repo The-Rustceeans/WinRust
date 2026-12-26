@@ -278,7 +278,7 @@ mod tray_cases {
     }
 
     #[test]
-    fn an_app_that_adds_its_icon_from_a_new_window_gets_one_icon() {
+    fn live_windows_of_one_app_keep_their_icons_apart_under_one_uid() {
         unsafe {
             let make = || CreateWindowExW(WS_EX_NOACTIVATE, wide("STATIC").as_ptr(), null(),
                 WS_POPUP, -28000, -24900, 10, 10, null_mut(), null_mut(), GetModuleHandleW(null()), null());
@@ -298,13 +298,19 @@ mod tray_cases {
             ask_missing(b, msg as LPARAM);
             assert_eq!(PeekMessageW(&mut m, a, msg, msg, PM_REMOVE), 0);
             assert_ne!(PeekMessageW(&mut m, b, msg, msg, PM_REMOVE), 0);
-            tray_msg(&add(b, 3)); // same process and uid from a new window: the same icon
-            assert_eq!(TAPPS.with_borrow(|t| (t.len(), t[0].hwnd)), (1, b));
+            // Qt gives every icon a window of its own and the uid 0: Windows tells them apart by the window (#3372)
+            assert_eq!(tray_msg(&add(b, 3)), (true, true));
+            assert_eq!(TAPPS.with_borrow(|t| (t.len(), t[0].hwnd, t[1].hwnd)), (2, a, b));
             tray_msg(&add(a, 4)); // another uid is another icon
-            assert_eq!(TAPPS.with_borrow(|t| t.len()), 2);
+            assert_eq!(TAPPS.with_borrow(|t| t.len()), 3);
+            // the window of one is gone: its icon moves to the new window, the living one keeps its own
+            DestroyWindow(b);
+            let c = make();
+            assert_eq!(tray_msg(&add(c, 3)), (true, false));
+            assert_eq!(TAPPS.with_borrow(|t| (t.len(), t[0].hwnd, t[1].hwnd)), (3, a, c));
             TAPPS.set(Vec::new());
             DestroyWindow(a);
-            DestroyWindow(b);
+            DestroyWindow(c);
         }
     }
 
@@ -322,6 +328,17 @@ mod tray_cases {
                 tray_msg(&m);
             }
             assert_eq!(TAPPS.with_borrow(|t| (t.len(), t[0].uid)), (1, 7));
+            // a new window while the old one still lives is the same icon too (#799)
+            let w2 = CreateWindowExW(WS_EX_NOACTIVATE, wide("STATIC").as_ptr(), null(),
+                WS_POPUP, -28000, -24900, 10, 10, null_mut(), null_mut(), GetModuleHandleW(null()), null());
+            EXE_CACHE.with_borrow_mut(|c| c.insert(w2 as usize, (window_pid(w2), "intelgraphicssoftware.exe".into())));
+            for x in [w2, w] {
+                m[12..16].copy_from_slice(&(x as i32).to_le_bytes());
+                tray_msg(&m);
+                assert_eq!(TAPPS.with_borrow(|t| (t.len(), t[0].hwnd)), (1, x));
+            }
+            EXE_CACHE.with_borrow_mut(|c| c.remove(&(w2 as usize)));
+            DestroyWindow(w2);
             m[4] = 2; // a late delete for an old ID must leave the current icon alone
             m[16] = 5;
             assert!(!tray_msg(&m).1);
